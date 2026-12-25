@@ -1,0 +1,2697 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cockpit">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pat's Hanger — RV-7 &amp; Hangar Management (KLOU)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #0b1117;
+      --bg-panel: #121a24;
+      --bg-elevated: #182330;
+      --bg-input: #0e1620;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.30);
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-cyan: #38bdf8;
+      --accent-cyan-soft: rgba(56, 189, 248, 0.14);
+      --accent-green: #22c55e;
+      --accent-green-soft: rgba(34, 197, 94, 0.14);
+      --accent-red: #ef4444;
+      --accent-red-soft: rgba(239, 68, 68, 0.15);
+    }
+
+    html[data-theme="daylight"] {
+      --bg-canvas: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-input: #ffffff;
+      --border-subtle: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(15, 23, 42, 0.24);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-amber: #d97706;
+      --accent-amber-soft: rgba(217, 119, 6, 0.12);
+      --accent-cyan: #0284c7;
+      --accent-cyan-soft: rgba(2, 132, 199, 0.12);
+      --accent-green: #16a34a;
+      --accent-green-soft: rgba(22, 163, 74, 0.12);
+      --accent-red: #dc2626;
+      --accent-red-soft: rgba(220, 38, 38, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+    }
+
+    .panel-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.625rem;
+    }
+
+    .input-tech {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-tech:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px var(--accent-cyan-soft);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.625rem 0.875rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background-color: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .badge-green { background: var(--accent-green-soft); color: var(--accent-green); }
+    .badge-amber { background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .badge-cyan { background: var(--accent-cyan-soft); color: var(--accent-cyan); }
+    .badge-red { background: var(--accent-red-soft); color: var(--accent-red); }
+    .badge-muted { background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border-subtle); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-amber);
+      color: #0b1117;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-cyan {
+      background-color: var(--accent-cyan-soft);
+      color: var(--accent-cyan);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .btn-cyan:hover {
+      background-color: rgba(56, 189, 248, 0.24);
+    }
+
+    .btn-ghost {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger {
+      background-color: var(--accent-red-soft);
+      color: var(--accent-red);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    .btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.25);
+    }
+
+    /* Subtle aviation blueprint grid for header banner */
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+    @media print {
+      aside, header, .no-print { display: none !important; }
+      main { padding: 0 !important; margin: 0 !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .panel-card { border: 1px solid #ccc !important; background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP STATUS BAR -->
+  <header class="sticky top-0 z-30 border-b px-4 py-2.5 flex flex-wrap items-center justify-between gap-3" style="background-color: var(--bg-panel); border-color: var(--border-subtle);">
+    <div class="flex items-center gap-3 min-w-0">
+      <button id="mobileMenuBtn" class="lg:hidden btn btn-ghost px-2.5 py-2" aria-label="Toggle Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- RV-7 Tailwheel Emblem -->
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background: var(--accent-amber-soft); border: 1px solid rgba(245,158,11,0.35);">
+          <svg class="w-5 h-5" style="color: var(--accent-amber);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v14m0-10l8 4v2l-8-2.5L4 13v-2l8-4zm-3 11l3-1.5 3 1.5"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Pat's Hanger</h1>
+            <span id="headerTailBadge" class="badge badge-amber font-mono-tech">N7RV</span>
+            <span class="hidden sm:inline-flex badge badge-cyan font-mono-tech">KLOU • 546'</span>
+          </div>
+          <p class="text-xs truncate" style="color: var(--text-secondary);">Van's RV-7 • Lycoming Powered • Bowman Field, Louisville KY</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <label class="flex items-center gap-1.5 text-xs whitespace-nowrap cursor-pointer" title="Toggle confirmation prompts for unverified resource links">
+        <input type="checkbox" data-resource-link-warning aria-label="Warn before opening unverified resource links" checked style="accent-color: var(--accent-amber);">
+        <span>Warn: <strong data-resource-link-warning-status>On</strong></span>
+      </label>
+      <div class="hidden md:flex items-center gap-3 mr-2 px-3 py-1 rounded-lg panel-elevated text-xs font-mono-tech">
+        <span>TACH <strong id="headerTach" style="color: var(--accent-cyan);">482.6</strong></span>
+        <span style="color: var(--border-strong);">|</span>
+        <span>HOBBS <strong id="headerHobbs" style="color: var(--accent-amber);">514.2</strong></span>
+        <span style="color: var(--border-strong);">|</span>
+        <span id="headerStoragePill" class="flex items-center gap-1.5" title="Ready for future REST API adapter swap">
+          <span class="w-2 h-2 rounded-full inline-block" style="background: var(--accent-green);"></span>
+          <span style="color: var(--text-secondary);">LocalStore</span>
+        </span>
+      </div>
+
+      <button id="quickLogFlightBtn" class="btn btn-primary text-xs">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span class="hidden sm:inline">Log Flight / Hrs</span>
+      </button>
+
+      <button id="themeToggleBtn" class="btn btn-ghost px-2.5" title="Toggle Cockpit Dark / Shop Daylight">
+        <svg id="themeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      </button>
+
+      <button id="dataModalBtn" class="btn btn-ghost px-2.5" title="Backup, Export, &amp; Server Adapter Info">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN SHELL -->
+  <div class="flex-1 flex relative">
+    <!-- SIDEBAR NAV -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-20 w-64 shrink-0 border-r p-3 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0" style="background-color: var(--bg-panel); border-color: var(--border-subtle); top: 57px;">
+      <nav class="space-y-1">
+        <a href="help.html" target="_blank" rel="noopener noreferrer" class="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-black/5" style="color: var(--text-muted);">Help</a>
+        <div class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Hanger Command</div>
+        <button class="nav-item active" data-tab="dashboard">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Flight Line &amp; Status</span>
+        </button>
+        <button class="nav-item" data-tab="aircraft">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          <span>RV-7 &amp; Lycoming Log</span>
+          <span id="navSquawkCount" class="ml-auto badge badge-red hidden">0</span>
+        </button>
+        <button class="nav-item" data-tab="projects">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>Projects &amp; Benches</span>
+        </button>
+        <button class="nav-item" data-tab="tools">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Tool Crib &amp; Parts</span>
+          <span id="navLowStockCount" class="ml-auto badge badge-amber hidden">0</span>
+        </button>
+
+        <div class="pt-3 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Technical &amp; Ops</div>
+        <button class="nav-item" data-tab="resources">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>RV-7 &amp; Lycoming Library</span>
+        </button>
+        <button class="nav-item" data-tab="hangar">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          <span>Checklists, W&amp;B &amp; Hanger</span>
+        </button>
+      </nav>
+
+      <!-- Bowman Field Mini Card in Sidebar -->
+      <div class="mt-4 p-3 rounded-lg panel-elevated text-xs space-y-1.5">
+        <div class="flex items-center justify-between font-semibold">
+          <span class="font-mono-tech" style="color: var(--accent-cyan);">KLOU • BOWMAN FLD</span>
+          <span style="color: var(--text-muted);">546' MSL</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono-tech text-[11px]" style="color: var(--text-secondary);">
+          <span>TWR/CTAF: <strong style="color: var(--text-primary);">119.5</strong></span>
+          <span>GND: <strong style="color: var(--text-primary);">121.8</strong></span>
+          <span>ATIS: <strong style="color: var(--text-primary);">124.15</strong></span>
+          <span>APP: <strong style="color: var(--text-primary);">132.075</strong></span>
+        </div>
+        <div class="pt-1 border-t text-[11px] font-mono-tech" style="border-color: var(--border-subtle); color: var(--text-muted);">
+          RWY 06/24 (4358') • 15/33 (3580')
+        </div>
+      </div>
+    </aside>
+
+    <!-- MOBILE BACKDROP -->
+    <div id="sidebarBackdrop" class="fixed inset-0 z-10 bg-black/60 hidden lg:hidden"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6 overflow-x-hidden">
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel space-y-6"></section>
+
+      <!-- TAB: AIRCRAFT & ENGINE -->
+      <section id="tab-aircraft" class="tab-panel hidden space-y-6"></section>
+
+      <!-- TAB: PROJECTS -->
+      <section id="tab-projects" class="tab-panel hidden space-y-6"></section>
+
+      <!-- TAB: TOOLS & INVENTORY -->
+      <section id="tab-tools" class="tab-panel hidden space-y-6"></section>
+
+      <!-- TAB: RESOURCES -->
+      <section id="tab-resources" class="tab-panel hidden space-y-6"></section>
+
+      <!-- TAB: HANGAR, CHECKLISTS & W&B -->
+      <section id="tab-hangar" class="tab-panel hidden space-y-6"></section>
+    </main>
+  </div>
+
+  <!-- GENERIC MODAL CONTAINER -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4">
+    <div id="modalCard" class="panel-card w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--border-subtle);">
+        <h3 id="modalTitle" class="text-base font-bold">Modal</h3>
+        <button id="modalCloseBtn" class="btn btn-ghost px-2 py-1 text-xs">ESC</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-lg text-sm font-medium shadow-lg border" style="background: var(--bg-elevated); border-color: var(--accent-cyan); color: var(--text-primary);"></div>
+
+  <script>
+    /* =========================================================================
+       PAT'S HANGER — SINGLE FILE SPA
+       Architecture Note for Future Server Upfit:
+       All persistence flows through `StorageAdapter`. Right now `LocalStorageAdapter`
+       is active for local/static hosting. To upfit to a backend server (Node/Go/Python),
+       implement `RestApiAdapter` with the exact same async interface (`load()`, `save(data)`)
+       and swap `const storage = new LocalStorageAdapter(...)` below.
+       ========================================================================= */
+
+    class LocalStorageAdapter {
+      constructor(storageKey) {
+        this.storageKey = storageKey;
+        this.name = "LocalStorageAdapter";
+      }
+      async load() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          return raw ? JSON.parse(raw) : null;
+        } catch (err) {
+          console.error("Failed reading localStorage:", err);
+          return null;
+        }
+      }
+      async save(state) {
+        state.updatedAt = new Date().toISOString();
+        localStorage.setItem(this.storageKey, JSON.stringify(state));
+        return true;
+      }
+      async clear() {
+        localStorage.removeItem(this.storageKey);
+      }
+    }
+
+    /* Example future server adapter (no plumbing required now):
+    class RestApiAdapter {
+      constructor(endpoint) { this.endpoint = endpoint; this.name = "RestApiAdapter"; }
+      async load() { const r = await fetch(this.endpoint); return r.ok ? r.json() : null; }
+      async save(state) {
+        state.updatedAt = new Date().toISOString();
+        await fetch(this.endpoint, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(state) });
+        return true;
+      }
+    }
+    */
+
+    const storage = new LocalStorageAdapter("pats_hanger_state_v1");
+
+    const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+
+    function daysUntil(dateStr) {
+      if (!dateStr) return null;
+      const target = new Date(dateStr + "T00:00:00");
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.round((target - now) / (1000 * 60 * 60 * 24));
+    }
+
+    function escapeHTML(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getDefaultState() {
+      return {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        settings: { warnUnverifiedResourceLinks: true },
+        aircraft: {
+          tailNumber: "N7RV",
+          model: "Van's RV-7 (Tailwheel)",
+          homeBase: "KLOU — Bowman Field, Louisville KY",
+          engineModel: "Lycoming O-360-A1A (180 HP)",
+          propModel: "Hartzell Constant Speed 74\"",
+          ignition: "Dual Slick Magnetos (1x Impulse)",
+          oilSpec: "AeroShell W100 / 15W-50 (8 qt sump)",
+          oilFilterSpec: "Tempest AA48108-2 / Champion CH48108-1",
+          sparkPlugSpec: "Tempest UREM38E / UREM37BY (0.016-0.022\")",
+          tachHours: 482.6,
+          hobbsHours: 514.2,
+          lastOilChangeTach: 458.0,
+          lastOilChangeDate: "2026-01-12",
+          oilIntervalHours: 50,
+          lastConditionDate: "2025-10-14",
+          conditionDueDate: "2026-10-31",
+          transponderDueDate: "2027-04-30",
+          eltBatteryDueDate: "2027-08-15",
+          emptyWeightLbs: 1114,
+          emptyArmIn: 78.4,
+          grossWeightLbs: 1800,
+          aerobaticGrossLbs: 1600,
+          fuelCapacityGal: 42
+        },
+        squawks: [
+          {
+            id: uid(),
+            title: "Right wheel pant slight vibration on roll-out",
+            system: "Airframe / Gear",
+            severity: "Monitor",
+            status: "Open",
+            reportedDate: "2026-03-18",
+            notes: "Check nutplate attach bracket & fiberglass clearance around Cleveland brake caliper."
+          },
+          {
+            id: uid(),
+            title: "#3 EGT reads ~45°F cooler at cruise LOP",
+            system: "Engine / Avionics",
+            severity: "Monitor",
+            status: "Open",
+            reportedDate: "2026-04-02",
+            notes: "Inspect EGT probe clamp tightness and intake gasket / induction tube clamp on #3 cylinder."
+          }
+        ],
+        maintenanceLogs: [
+          {
+            id: uid(),
+            date: "2026-01-12",
+            tach: 458.0,
+            category: "Oil & Filter",
+            summary: "50-Hr Oil & Filter Service + Oil Analysis",
+            details: "Drained hot oil, 8 qts AeroShell 15W-50. Installed Tempest AA48108-2 (DC-4 on gasket, torqued 18 ft-lbs, safety wired .032\"). Cut open old filter media: clean, zero ferrous chips. Pulled Blackstone sample.",
+            compressions: "",
+            performedBy: "Pat (Builder/Repairman)"
+          },
+          {
+            id: uid(),
+            date: "2025-10-14",
+            tach: 439.4,
+            category: "Condition Inspection",
+            summary: "Annual Condition Inspection Completed (FAR 43 App. D)",
+            details: "Completed full airframe, flight control, wheel bearing repack, brake lining check, and engine inspection. Spark plugs cleaned, gapped 0.018\", rotated, torqued 35 ft-lbs. Inspected HS & elevator spars per Van's SB 14-01-31 / 14-02-05 — no cracks found.",
+            compressions: "#1 76/80, #2 78/80, #3 75/80, #4 77/80",
+            performedBy: "Pat (Repairman Cert)"
+          },
+          {
+            id: uid(),
+            date: "2025-07-22",
+            tach: 412.0,
+            category: "Airframe",
+            summary: "Tailwheel spring & rod-end service",
+            details: "Replaced worn tailwheel steering chains/springs, lubricated tailwheel pivot fork and swivel assembly.",
+            compressions: "",
+            performedBy: "Pat"
+          }
+        ],
+        complianceItems: [
+          {
+            id: uid(),
+            source: "Van's SB 16-03-28",
+            title: "Wing Aft Spar Web Cracking at Inboard Aileron Hinge Bracket",
+            appliesTo: "RV-3, 4, 6, 7/7A, 8/8A, 9/9A",
+            interval: "Every Condition Inspection (unless doubler kit installed)",
+            status: "Compliant",
+            lastCheckedTach: 439.4,
+            notes: "Inspected with 10x loupe & mirror during Oct 2025 Condition Inspection. Clean."
+          },
+          {
+            id: uid(),
+            source: "Van's SB 14-01-31",
+            title: "Horizontal Stabilizer Front Spar Flange Cracking",
+            appliesTo: "RV-6, 7/7A, 8/8A",
+            interval: "Every Condition Inspection / Pre-Aerobatics",
+            status: "Compliant",
+            lastCheckedTach: 439.4,
+            notes: "No cracks near center attach rivets. Consider Anti-Splat stabilizer stiffener kit."
+          },
+          {
+            id: uid(),
+            source: "Van's SB 14-02-05",
+            title: "Elevator Spar Web Cracking at Inboard Horn",
+            appliesTo: "RV-4, 6, 7/7A, 8/8A",
+            interval: "Every Condition Inspection",
+            status: "Compliant",
+            lastCheckedTach: 439.4,
+            notes: "Inspected both elevators; zero cracking."
+          },
+          {
+            id: uid(),
+            source: "Lycoming SB 480F",
+            title: "Oil & Filter Change Recommendations (50 Hr / 4 Mo Max)",
+            appliesTo: "All Lycoming Piston Engines",
+            interval: "50 hrs or 4 calendar months",
+            status: "Due Soon",
+            lastCheckedTach: 458.0,
+            notes: "Last oil change 2026-01-12 at 458.0 tach. Approaching 4-month calendar limit."
+          },
+          {
+            id: uid(),
+            source: "Lycoming SI 1042AI",
+            title: "Approved Spark Plugs, Gap (0.016-0.022\") & Torque (420 in-lbs)",
+            appliesTo: "All Lycoming Piston Engines",
+            interval: "100 Hr / Annual",
+            status: "Compliant",
+            lastCheckedTach: 439.4,
+            notes: "Using Tempest UREM38E gapped to 0.018\", new STD-295 copper gaskets, copper anti-seize."
+          },
+          {
+            id: uid(),
+            source: "FAA AD 2015-19-07 / MSB 342G",
+            title: "Fuel Injection Line Inspection & Support Clamp Check",
+            appliesTo: "Fuel-Injected Lycoming (verify N/A if carbureted O-360)",
+            interval: "100 Hr / Annual",
+            status: "N/A",
+            lastCheckedTach: 439.4,
+            notes: "Mark Applicable if running IO-360; N/A for carbureted O-360-A1A."
+          }
+        ],
+        projects: [
+          {
+            id: uid(),
+            title: "Engine Baffle Seal Refresh (Silicone Cowl Seals)",
+            category: "Engine",
+            status: "On the Bench",
+            priority: "High",
+            hoursLogged: 3.5,
+            notes: "Replace stiffening aft baffle seals to drop #3/#4 CHT by ~15°F during summer climbs out of KLOU.",
+            subtasks: [
+              { id: uid(), text: "Measure old seal gaps with flashlight check in dark hanger", done: true },
+              { id: uid(), text: "Cut McFarlane orange silicone baffle material & punch rivet holes", done: true },
+              { id: uid(), text: "Rivet with aluminum pop rivets & RTV corners", done: false },
+              { id: uid(), text: "Ground run & cowling fitment check", done: false }
+            ]
+          },
+          {
+            id: uid(),
+            title: "Right Wheel Pant Bracket & Fairing Repair",
+            category: "Airframe",
+            status: "Backlog",
+            priority: "Medium",
+            hoursLogged: 0.5,
+            notes: "Eliminate minor wheel pant shimmy on Bowman RWY 24 roll-out.",
+            subtasks: [
+              { id: uid(), text: "Pull wheel pant and inspect AN3 bolts / nutplates", done: false },
+              { id: uid(), text: "Re-glass chafed inner lip with West System + flox", done: false },
+              { id: uid(), text: "Torque axle nut & cotter pin check", done: false }
+            ]
+          },
+          {
+            id: uid(),
+            title: "Hangar Workbench 5000K LED Task Lighting & Air Reel",
+            category: "Hanger / Shop",
+            status: "On the Bench",
+            priority: "Low",
+            hoursLogged: 2.0,
+            notes: "Mount overhead 5000K shop lights above the sheet-metal bench and relocate 3/8\" air hose reel.",
+            subtasks: [
+              { id: uid(), text: "Install ceiling Unistrut mounts", done: true },
+              { id: uid(), text: "Hang LED fixtures & tidy cord drop", done: false },
+              { id: uid(), text: "Bolt 50ft retractable air reel to truss post", done: false }
+            ]
+          },
+          {
+            id: uid(),
+            title: "G5 / Backup Battery & Pitot-Static Leak Check Prep",
+            category: "Avionics",
+            status: "Waiting Parts",
+            priority: "Medium",
+            hoursLogged: 1.0,
+            notes: "Ordered replacement O-rings for static port fittings before next IFR cert.",
+            subtasks: [
+              { id: uid(), text: "Verify backup battery discharge test (>45 min)", done: true },
+              { id: uid(), text: "Inspect static lines behind baggage bulkhead", done: false }
+            ]
+          }
+        ],
+        tools: [
+          { id: uid(), name: "CDI 3/8\" Torque Wrench (10-100 ft-lbs)", category: "Precision / Torque", location: "Roll-Cab Drawer 1", status: "In Drawer", calibrationDue: "2026-11-01", notes: "Used for spark plugs (35 ft-lbs) & oil filter (18 ft-lbs)." },
+          { id: uid(), name: "Precision 1/4\" Torque Wrench (20-200 in-lbs)", category: "Precision / Torque", location: "Roll-Cab Drawer 1", status: "In Drawer", calibrationDue: "2026-05-15", notes: "For mag lead nuts (80-90 in-lbs) and AN3/AN4 hardware." },
+          { id: uid(), name: "ATS Differential Cylinder Compression Tester", category: "Engine Specialty", location: "Engine Cabinet Shelf 2", status: "In Drawer", calibrationDue: "2027-01-15", notes: "80 PSI regulated master orifice." },
+          { id: uid(), name: "Sioux 2X Pneumatic Rivet Gun + Tungsten Bucking Bar", category: "Sheet Metal / RV", location: "Sheet Metal Bench", status: "In Drawer", calibrationDue: "", notes: "Includes flush set, AN470 3/32 & 1/8 cupped sets." },
+          { id: uid(), name: "Cleco Pliers & 1/8\" / 3/32\" Cleco Bin (~250 pcs)", category: "Sheet Metal / RV", location: "Roll-Cab Drawer 4", status: "In Drawer", calibrationDue: "", notes: "Copper (1/8\") and Silver (3/32\") + edge clamps." },
+          { id: uid(), name: "Milbar Reversible Safety Wire Pliers (9\")", category: "Safety & Rigging", location: "Roll-Cab Drawer 2", status: "On Bench", calibrationDue: "", notes: "Paired with .032\" & .020\" MS20995C stainless wire." },
+          { id: uid(), name: "Dual-Lens Articulating Borescope (1080p)", category: "Engine Specialty", location: "Avionics Case", status: "In Drawer", calibrationDue: "", notes: "Check exhaust valves every 100 hrs / condition inspection." },
+          { id: uid(), name: "Spark Plug Thread Chaser (18mm) & Deep 7/8\" Socket", category: "Engine Specialty", location: "Engine Cabinet Shelf 1", status: "In Drawer", calibrationDue: "", notes: "Keep non-magnetic thin-wall 7/8\" socket dedicated for aircraft plugs." }
+        ],
+        inventory: [
+          { id: uid(), name: "AeroShell 15W-50 Aviation Oil", partNumber: "AS-15W50-QT", category: "Oil & Fluids", qty: 10, minQty: 8, unit: "qts", location: "Flammable Cabinet" },
+          { id: uid(), name: "Tempest Spin-On Oil Filter", partNumber: "AA48108-2", category: "Engine Filters", qty: 2, minQty: 2, unit: "ea", location: "Engine Shelf 1" },
+          { id: uid(), name: "Tempest Spark Plug (Short Reach 5/8-24)", partNumber: "UREM38E", category: "Ignition", qty: 2, minQty: 2, unit: "ea", location: "Engine Shelf 1" },
+          { id: uid(), name: "Copper Spark Plug Gaskets", partNumber: "STD-295 / M674", category: "Ignition", qty: 14, minQty: 8, unit: "ea", location: "Engine Bin A2" },
+          { id: uid(), name: "MS20995C32 Stainless Safety Wire (.032\")", partNumber: "MS20995C32", category: "Hardware", qty: 1, minQty: 1, unit: "can", location: "Roll-Cab Drawer 2" },
+          { id: uid(), name: "AN3-5A / AN3-6A / AN960-10L Assortment", partNumber: "AN3-KIT", category: "AN Hardware", qty: 45, minQty: 20, unit: "pcs", location: "Akro-Mils Bin 1" },
+          { id: uid(), name: "Dow Corning DC-4 Silicone Compound", partNumber: "DC-4-5.3OZ", category: "Sealers & Lube", qty: 1, minQty: 1, unit: "tube", location: "Engine Shelf 2" },
+          { id: uid(), name: "AN470AD4 & AN426AD4 Rivet Pack", partNumber: "MS20470AD4", category: "Sheet Metal", qty: 300, minQty: 100, unit: "pcs", location: "Sheet Metal Bin" }
+        ],
+        resources: [
+          {
+            id: uid(),
+            title: "Van's Aircraft — RV-7 / 7A Official Service Info & Bulletins",
+            category: "Van's RV-7",
+            url: "https://www.vansaircraft.com/service-information-and-revisions/",
+            tags: ["Service Bulletins", "Notifications", "OEM"],
+            notes: "Official factory repository for SB 16-03-28, SB 14-01-31, SB 14-02-05, and plans revisions.",
+            pinned: true
+          },
+          {
+            id: uid(),
+            title: "Van's Air Force (VAF) — RV-7 / 7A Builder & Flyer Forum",
+            category: "Van's RV-7",
+            url: "https://vansairforce.net/",
+            tags: ["Community", "Troubleshooting", "Mods"],
+            notes: "Goldmine for RV-7 baffle tuning, canopy latch fixes, tailwheel rigging, and Lycoming FWF details.",
+            pinned: true
+          },
+          {
+            id: uid(),
+            title: "Lycoming Technical Publications (SBs, SIs & Manuals)",
+            category: "Lycoming Engine",
+            url: "https://www.lycoming.com/contact/knowledge-base/publications",
+            tags: ["SB 480", "SI 1042AI", "SI 1009BF"],
+            notes: "Direct lookup for Lycoming O-360/IO-360 TBO schedules, approved spark plugs, and oil filter guidance.",
+            pinned: true
+          },
+          {
+            id: uid(),
+            title: "KLOU Bowman Field — AirNav Airport & FBO Info",
+            category: "Bowman Field (KLOU)",
+            url: "https://www.airnav.com/airport/KLOU",
+            tags: ["Frequencies", "Runways", "Fuel"],
+            notes: "Runway lengths, displaced thresholds (RWY 06 848'), NOTAMs, and local fuel prices at Bowman.",
+            pinned: true
+          },
+          {
+            id: uid(),
+            title: "AviationWeather.gov — KLOU METAR & TAF",
+            category: "Bowman Field (KLOU)",
+            url: "https://aviationweather.gov/data/metar/?ids=KLOU,KSDF",
+            tags: ["Weather", "METAR", "KSDF"],
+            notes: "Check Bowman Field and Louisville Muhammad Ali (KSDF) Class C weather before pulling the plane out.",
+            pinned: false
+          },
+          {
+            id: uid(),
+            title: "FAA Airworthiness Directives (DRS Database)",
+            category: "FAA & Regulatory",
+            url: "https://drs.faa.gov/",
+            tags: ["ADs", "Engine", "Propeller"],
+            notes: "Search FAA ADs for Lycoming O-360/IO-360, Hartzell propellers, and Slick/Bendix magnetos.",
+            pinned: false
+          },
+          {
+            id: uid(),
+            title: "EAA Chapter 110 — Louisville / Bowman Field",
+            category: "Bowman Field (KLOU)",
+            url: "https://chapters.eaa.org/eaa110",
+            tags: ["Local EAA", "Tech Counselors", "Hangar Neighbors"],
+            notes: "Local Louisville EAA chapter based right at Bowman Field—great for Tech Counselor sign-offs & borrowed tools.",
+            pinned: false
+          },
+          {
+            id: uid(),
+            title: "Aircraft Spruce — Van's RV & Lycoming Parts",
+            category: "Parts & Suppliers",
+            url: "https://www.aircraftspruce.com/",
+            tags: ["AN Hardware", "Filters", "Spark Plugs"],
+            notes: "Primary supply for Tempest filters, AeroShell oil, AN hardware, and Poly-Fiber/fiberglass consumables.",
+            pinned: false
+          },
+          {
+            id: uid(),
+            title: "Anti-Splat Aero — RV Tail & Airframe Reinforcement Kits",
+            category: "Parts & Suppliers",
+            url: "https://antisplataero.com/",
+            tags: ["RV-7 Mods", "Oil Cooler Shutter", "HS Brace"],
+            notes: "Popular RV-7 upgrades: horizontal stabilizer brace, gust lock, oil cooler shutter, and cowl flap kits.",
+            pinned: false
+          },
+          {
+            id: uid(),
+            title: "FAR 43 Appendix D — Condition Inspection Scope & Detail",
+            category: "FAA & Regulatory",
+            url: "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-43/appendix-Appendix%20D%20to%20Part%2043",
+            tags: ["Condition Inspection", "Logbook Sign-off"],
+            notes: "Regulatory checklist scope for the annual Experimental Amateur-Built Condition Inspection.",
+            pinned: false
+          }
+        ],
+        hangarSystems: [
+          { id: uid(), name: "Hangar Halotron / ABC Fire Extinguisher", status: "Good", lastChecked: "2026-03-01", nextDue: "2027-03-01", notes: "Mounted by main man-door; gauge in green, inverted/fluffed powder." },
+          { id: uid(), name: "60-Gal Shop Air Compressor", status: "Good", lastChecked: "2026-03-20", nextDue: "2026-06-20", notes: "Drain moisture tank valve weekly; oil level topped up." },
+          { id: uid(), name: "BatteryMINDer Aviation Charger (12V Concorde)", status: "Active", lastChecked: "2026-04-05", nextDue: "2026-10-05", notes: "Connected via Anderson plug whenever parked >3 days." },
+          { id: uid(), name: "Reiff Engine Preheater (Sump + Bands)", status: "Standby", lastChecked: "2026-01-10", nextDue: "2026-11-01", notes: "Use below 35°F OAT; mandatory below 10°F per Lycoming SB." },
+          { id: uid(), name: "Bi-Fold Hangar Door Cables & Rollers", status: "Inspect Soon", lastChecked: "2025-10-01", nextDue: "2026-05-01", notes: "Lubricate tracks and check cable tension/fraying before summer." }
+        ],
+        checklists: {
+          "50hr_oil": [
+            { id: uid(), text: "Warm engine to operating temp (oil >140°F) then shut down & chock", done: false },
+            { id: uid(), text: "Pull lower cowl; drain sump oil into clean pan & inspect suction screen", done: false },
+            { id: uid(), text: "Remove spin-on oil filter; cut open with filter cutter & inspect pleats with magnet", done: false },
+            { id: uid(), text: "Apply thin film DC-4 (or dry lube if Spin-EZ) to Tempest AA48108-2 gasket", done: false },
+            { id: uid(), text: "Torque new filter 16-18 ft-lbs (max 20) and safety wire .032\" to lug", done: false },
+            { id: uid(), text: "Torque quick-drain / sump plug, verify safety wire, add 7-8 qts AeroShell", done: false },
+            { id: uid(), text: "Ground run for leaks & oil pressure check, clean belly, record in Engine Log", done: false }
+          ],
+          "condition_insp": [
+            { id: uid(), text: "Clean, gap (0.016-0.022\"), rotate, & torque spark plugs (420 in-lbs / 35 ft-lbs) w/ new copper gaskets", done: false },
+            { id: uid(), text: "Differential cylinder compression check (80 PSI master, record all 4 cyls) + borescope exhaust valves", done: false },
+            { id: uid(), text: "Check Slick magneto internal timing & P-lead grounds", done: false },
+            { id: uid(), text: "Inspect Van's SB 16-03-28 (aft wing spar aileron bracket) & SB 14-01-31 / 14-02-05 (HS & elevator spars)", done: false },
+            { id: uid(), text: "Inspect rudder/elevator/aileron rod ends, jam nuts, & cable/pushrod clearances", done: false },
+            { id: uid(), text: "Jack aircraft, inspect wheel bearings/repack grease, brake pads, & tailwheel chains", done: false },
+            { id: uid(), text: "Test ELT (first 5 mins of hour), verify battery exp date, & enter FAR 43 App. D sign-off", done: false }
+          ],
+          "hangar_closeout": [
+            { id: uid(), text: "Master switch OFF, Avionics OFF, Fuel selector OFF or balanced", done: false },
+            { id: uid(), text: "Install pitot cover, cowl plugs, & control gust lock", done: false },
+            { id: uid(), text: "Wheel chocks placed & BatteryMINDer plugged in", done: false },
+            { id: uid(), text: "Drain air compressor moisture valve & shut off compressor power", done: false },
+            { id: uid(), text: "Oil rags in sealed metal fire bin; hangar bi-fold door latched & locked", done: false }
+          ]
+        }
+      };
+    }
+
+    let state = null;
+    let activeTab = "dashboard";
+    let metarCache = { status: "idle", raw: "", flightCat: "", fetchedAt: "" };
+
+    // =========================================================================
+    // INIT & NAVIGATION
+    // =========================================================================
+    async function initApp() {
+      const saved = await storage.load();
+      state = saved && saved.schemaVersion ? saved : getDefaultState();
+      if (!saved) {
+        await storage.save(state);
+      }
+
+      const savedTheme = localStorage.getItem("pats_hanger_theme") || "cockpit";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+
+      bindGlobalEvents();
+      renderAll();
+    }
+
+    async function persist() {
+      await storage.save(state);
+      renderHeaderBadges();
+    }
+
+    function resourceLinkWarningsEnabled() {
+      return state.settings?.warnUnverifiedResourceLinks !== false;
+    }
+
+    function isTrustedResourceLinkHost(hostname) {
+      const host = hostname.toLowerCase().replace(/\.$/, "");
+      return host.endsWith(".gov") || host.endsWith(".org") ||
+        ["vansaircraft.com", "lycoming.com"].some(domain => host === domain || host.endsWith("." + domain));
+    }
+
+    function updateResourceLinkWarningControl() {
+      const enabled = resourceLinkWarningsEnabled();
+      const toggle = document.querySelector("[data-resource-link-warning]");
+      if (toggle) toggle.checked = enabled;
+      const status = document.querySelector("[data-resource-link-warning-status]");
+      if (status) status.textContent = enabled ? "On" : "Off";
+    }
+
+    function handleResourceLinkWarningClick(event) {
+      const link = event.target instanceof Element ? event.target.closest("#tab-resources a[href]") : null;
+      if (!link) return;
+      let url;
+      try { url = new URL(link.href, window.location.href); }
+      catch {
+        event.preventDefault();
+        window.alert("This resource link has an invalid address and was blocked.");
+        return;
+      }
+      if (url.protocol !== "http:" && url.protocol !== "https:") {
+        event.preventDefault();
+        window.alert("This resource link does not use HTTP or HTTPS and was blocked.");
+        return;
+      }
+      if (resourceLinkWarningsEnabled() && !isTrustedResourceLinkHost(url.hostname) &&
+          !window.confirm("This link has not been checked by a human. Continue only if you trust this destination:\n\n" + url.href)) {
+        event.preventDefault();
+      }
+    }
+
+    async function handleResourceLinkWarningChange(event) {
+      const toggle = event.target instanceof Element ? event.target.closest("[data-resource-link-warning]") : null;
+      if (!toggle) return;
+      state.settings = state.settings || {};
+      state.settings.warnUnverifiedResourceLinks = toggle.checked;
+      updateResourceLinkWarningControl();
+      await persist();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+
+      // Close mobile drawer
+      document.getElementById("sidebar").classList.add("-translate-x-full");
+      document.getElementById("sidebarBackdrop").classList.add("hidden");
+
+      renderCurrentTab();
+    }
+
+    function renderAll() {
+      updateResourceLinkWarningControl();
+      renderHeaderBadges();
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      if (activeTab === "dashboard") renderDashboard();
+      else if (activeTab === "aircraft") renderAircraftTab();
+      else if (activeTab === "projects") renderProjectsTab();
+      else if (activeTab === "tools") renderToolsTab();
+      else if (activeTab === "resources") renderResourcesTab();
+      else if (activeTab === "hangar") renderHangarTab();
+    }
+
+    function renderHeaderBadges() {
+      const ac = state.aircraft;
+      document.getElementById("headerTailBadge").textContent = ac.tailNumber;
+      document.getElementById("headerTach").textContent = Number(ac.tachHours).toFixed(1);
+      document.getElementById("headerHobbs").textContent = Number(ac.hobbsHours).toFixed(1);
+
+      const openSquawks = state.squawks.filter(s => s.status === "Open").length;
+      const sqBadge = document.getElementById("navSquawkCount");
+      if (openSquawks > 0) {
+        sqBadge.textContent = openSquawks;
+        sqBadge.classList.remove("hidden");
+      } else {
+        sqBadge.classList.add("hidden");
+      }
+
+      const lowStock = state.inventory.filter(i => Number(i.qty) <= Number(i.minQty)).length;
+      const lsBadge = document.getElementById("navLowStockCount");
+      if (lowStock > 0) {
+        lsBadge.textContent = lowStock;
+        lsBadge.classList.remove("hidden");
+      } else {
+        lsBadge.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // MODAL HELPERS
+    // =========================================================================
+    function openModal(title, htmlContent, onMount) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = htmlContent;
+      const overlay = document.getElementById("modalOverlay");
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+      if (onMount) onMount();
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById("modalOverlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+
+    function bindGlobalEvents() {
+      document.addEventListener("click", handleResourceLinkWarningClick, true);
+      document.addEventListener("change", handleResourceLinkWarningChange);
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        sidebar.classList.toggle("-translate-x-full");
+        backdrop.classList.toggle("hidden");
+      });
+      backdrop.addEventListener("click", () => {
+        sidebar.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      });
+
+      document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+      document.getElementById("modalOverlay").addEventListener("click", (e) => {
+        if (e.target.id === "modalOverlay") closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        const next = cur === "cockpit" ? "daylight" : "cockpit";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("pats_hanger_theme", next);
+        showToast(next === "cockpit" ? "Cockpit Night Mode" : "Shop-Floor Daylight Mode");
+      });
+
+      document.getElementById("quickLogFlightBtn").addEventListener("click", openLogFlightModal);
+      document.getElementById("dataModalBtn").addEventListener("click", openDataModal);
+    }
+
+    // =========================================================================
+    // TAB 1: DASHBOARD (FLIGHT LINE & STATUS)
+    // =========================================================================
+    function renderDashboard() {
+      const ac = state.aircraft;
+      const hrsSinceOil = Math.max(0, ac.tachHours - ac.lastOilChangeTach);
+      const hrsToOil = ac.oilIntervalHours - hrsSinceOil;
+      const oilPct = Math.min(100, Math.round((hrsSinceOil / ac.oilIntervalHours) * 100));
+      const oilDays = ac.lastOilChangeDate ? Math.abs(daysUntil(ac.lastOilChangeDate)) : 0;
+
+      const condDays = daysUntil(ac.conditionDueDate);
+      const txpDays = daysUntil(ac.transponderDueDate);
+      const eltDays = daysUntil(ac.eltBatteryDueDate);
+
+      const openSquawks = state.squawks.filter(s => s.status === "Open");
+      const groundingSquawks = openSquawks.filter(s => s.severity === "Grounding");
+      const activeProjects = state.projects.filter(p => p.status !== "Complete");
+      const lowStockItems = state.inventory.filter(i => Number(i.qty) <= Number(i.minQty));
+      const calWarnings = state.tools.filter(t => t.calibrationDue && daysUntil(t.calibrationDue) <= 30);
+
+      const airworthyBadge = groundingSquawks.length > 0
+        ? `<span class="badge badge-red">GROUNDED — SQUAWK</span>`
+        : (condDays !== null && condDays < 0)
+          ? `<span class="badge badge-red">CONDITION INSP EXPIRED</span>`
+          : `<span class="badge badge-green">AIRWORTHY • FLIGHT LINE READY</span>`;
+
+      document.getElementById("tab-dashboard").innerHTML = `
+        <!-- HERO BANNER -->
+        <div class="panel-card blueprint-grid p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              ${airworthyBadge}
+              <span class="badge badge-muted font-mono-tech">${escapeHTML(ac.homeBase)}</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">${escapeHTML(ac.tailNumber)} — ${escapeHTML(ac.model)}</h2>
+            <p class="text-sm" style="color: var(--text-secondary);">
+              ${escapeHTML(ac.engineModel)} • ${escapeHTML(ac.propModel)} • ${escapeHTML(ac.oilSpec)}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openLogFlightModal()" class="btn btn-primary">Update Tach / Hobbs</button>
+            <button onclick="openEditAircraftModal()" class="btn btn-ghost">Aircraft Profile</button>
+            <button onclick="switchTab('hangar')" class="btn btn-cyan">W&amp;B / Checklists</button>
+          </div>
+        </div>
+
+        <!-- KPI STRIP -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- TACH & HOBBS -->
+          <div class="panel-card p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs uppercase tracking-wider" style="color: var(--text-muted);">
+              <span>Time In Service</span>
+              <span class="font-mono-tech" style="color: var(--accent-cyan);">TACH / HOBBS</span>
+            </div>
+            <div class="flex items-baseline gap-4 font-mono-tech">
+              <div>
+                <div class="text-2xl font-bold" style="color: var(--accent-cyan);">${Number(ac.tachHours).toFixed(1)}</div>
+                <div class="text-[11px]" style="color: var(--text-muted);">Tach Hrs</div>
+              </div>
+              <div class="border-l pl-4" style="border-color: var(--border-subtle);">
+                <div class="text-2xl font-bold" style="color: var(--accent-amber);">${Number(ac.hobbsHours).toFixed(1)}</div>
+                <div class="text-[11px]" style="color: var(--text-muted);">Hobbs Hrs</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- OIL & FILTER COUNTDOWN -->
+          <div class="panel-card p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs uppercase tracking-wider" style="color: var(--text-muted);">
+              <span>Oil Service (SB 480)</span>
+              <span class="badge ${hrsToOil <= 5 ? 'badge-red' : hrsToOil <= 12 ? 'badge-amber' : 'badge-green'} font-mono-tech">
+                ${hrsToOil > 0 ? hrsToOil.toFixed(1) + 'h left' : 'DUE NOW'}
+              </span>
+            </div>
+            <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--bg-elevated);">
+              <div class="h-full rounded-full transition-all" style="width: ${oilPct}%; background: ${hrsToOil <= 5 ? 'var(--accent-red)' : hrsToOil <= 12 ? 'var(--accent-amber)' : 'var(--accent-green)'};"></div>
+            </div>
+            <div class="flex justify-between text-xs font-mono-tech" style="color: var(--text-secondary);">
+              <span>Since: ${hrsSinceOil.toFixed(1)} / ${ac.oilIntervalHours}h</span>
+              <span>${oilDays}d ago (4 mo max)</span>
+            </div>
+          </div>
+
+          <!-- CONDITION & IFR DATES -->
+          <div class="panel-card p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs uppercase tracking-wider" style="color: var(--text-muted);">
+              <span>Inspections &amp; Certs</span>
+              <span class="font-mono-tech">${condDays !== null ? condDays + 'd' : '—'}</span>
+            </div>
+            <div class="space-y-1 text-xs font-mono-tech">
+              <div class="flex justify-between">
+                <span style="color: var(--text-secondary);">Condition Insp:</span>
+                <span class="${condDays < 30 ? 'text-amber-400 font-semibold' : ''}">${escapeHTML(ac.conditionDueDate)}</span>
+              </div>
+              <div class="flex justify-between">
+                <span style="color: var(--text-secondary);">Txp / Pitot-Static:</span>
+                <span class="${txpDays < 30 ? 'text-amber-400' : ''}">${escapeHTML(ac.transponderDueDate)}</span>
+              </div>
+              <div class="flex justify-between">
+                <span style="color: var(--text-secondary);">ELT Battery:</span>
+                <span class="${eltDays < 30 ? 'text-amber-400' : ''}">${escapeHTML(ac.eltBatteryDueDate)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SHOP ALERTS -->
+          <div class="panel-card p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs uppercase tracking-wider" style="color: var(--text-muted);">
+              <span>Hanger Alerts</span>
+              <span class="font-mono-tech">${openSquawks.length + lowStockItems.length + calWarnings.length} active</span>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between items-center">
+                <span>Open Squawks</span>
+                <span class="badge ${openSquawks.length ? 'badge-red' : 'badge-green'}">${openSquawks.length}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span>Low Stock Parts</span>
+                <span class="badge ${lowStockItems.length ? 'badge-amber' : 'badge-green'}">${lowStockItems.length}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span>Tool Calibrations (&le;30d)</span>
+                <span class="badge ${calWarnings.length ? 'badge-amber' : 'badge-green'}">${calWarnings.length}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOWMAN FIELD + SQUAWKS + PROJECTS -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- KLOU BOWMAN FIELD BRIEFING -->
+          <div class="panel-card p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full" style="background: var(--accent-cyan);"></span>
+                  Bowman Field (KLOU) Ops
+                </h3>
+                <p class="text-xs" style="color: var(--text-secondary);">Louisville, KY • Class D (0700-2200L)</p>
+              </div>
+              <button onclick="fetchKLOUMetar()" class="btn btn-cyan text-xs">Fetch METAR</button>
+            </div>
+
+            <div class="panel-elevated p-3 space-y-1.5 text-xs font-mono-tech">
+              <div class="flex justify-between"><span style="color: var(--text-muted);">Tower / CTAF</span><strong>119.500</strong></div>
+              <div class="flex justify-between"><span style="color: var(--text-muted);">Ground</span><strong>121.800</strong></div>
+              <div class="flex justify-between"><span style="color: var(--text-muted);">ATIS / ASOS</span><strong>124.15 / (502) 473-0693</strong></div>
+              <div class="flex justify-between"><span style="color: var(--text-muted);">Clearance Del</span><strong>118.900</strong></div>
+              <div class="flex justify-between"><span style="color: var(--text-muted);">Louisville App</span><strong>132.075</strong></div>
+              <div class="flex justify-between"><span style="color: var(--text-muted);">Runways</span><strong>06/24 (4358') • 15/33 (3580')</strong></div>
+            </div>
+
+            <div class="panel-elevated p-3 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold" style="color: var(--text-secondary);">KLOU Weather Feed</span>
+                ${metarCache.flightCat ? `<span class="badge badge-cyan font-mono-tech">${escapeHTML(metarCache.flightCat)}</span>` : ''}
+              </div>
+              <div id="metarBox" class="font-mono-tech text-[11px] leading-relaxed break-words" style="color: var(--text-primary);">
+                ${metarCache.status === "loading"
+                  ? "Querying AviationWeather.gov for KLOU..."
+                  : metarCache.status === "ok"
+                    ? `${escapeHTML(metarCache.raw)}<div class="mt-1 text-[10px]" style="color: var(--text-muted);">Fetched ${escapeHTML(metarCache.fetchedAt)}</div>`
+                    : metarCache.status === "error"
+                      ? `<span style="color: var(--accent-amber);">Direct browser fetch blocked or offline.</span> <a href="https://aviationweather.gov/data/metar/?ids=KLOU,KSDF" target="_blank" rel="noopener" class="underline" style="color: var(--accent-cyan);">Open KLOU METAR &rarr;</a>`
+                      : `Click <strong>Fetch METAR</strong> for live KLOU weather, or open <a href="https://aviationweather.gov/data/metar/?ids=KLOU,KSDF" target="_blank" rel="noopener" class="underline" style="color: var(--accent-cyan);">AviationWeather.gov</a>.`
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- ACTIVE SQUAWKS -->
+          <div class="panel-card p-4 space-y-3 flex flex-col">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">Open Aircraft Squawks</h3>
+              <button onclick="openAddSquawkModal()" class="btn btn-ghost text-xs">+ Squawk</button>
+            </div>
+            <div class="space-y-2.5 flex-1">
+              ${openSquawks.length === 0
+                ? `<div class="panel-elevated p-4 text-center text-xs" style="color: var(--text-secondary);">No open squawks on ${escapeHTML(ac.tailNumber)}. Clear to fly!</div>`
+                : openSquawks.map(s => `
+                  <div class="panel-elevated p-3 space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="text-xs font-semibold">${escapeHTML(s.title)}</span>
+                      <span class="badge ${s.severity === 'Grounding' ? 'badge-red' : s.severity === 'Monitor' ? 'badge-amber' : 'badge-muted'}">${escapeHTML(s.severity)}</span>
+                    </div>
+                    <p class="text-xs" style="color: var(--text-secondary);">${escapeHTML(s.notes)}</p>
+                    <div class="flex items-center justify-between pt-1 text-[11px]" style="color: var(--text-muted);">
+                      <span>${escapeHTML(s.system)} • ${escapeHTML(s.reportedDate)}</span>
+                      <button onclick="resolveSquawk('${s.id}')" class="underline font-medium" style="color: var(--accent-green);">Resolve &amp; Log</button>
+                    </div>
+                  </div>
+                `).join("")
+              }
+            </div>
+          </div>
+
+          <!-- WORKBENCH PROJECTS -->
+          <div class="panel-card p-4 space-y-3 flex flex-col">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">Active Hanger Projects</h3>
+              <button onclick="switchTab('projects')" class="btn btn-ghost text-xs">View All</button>
+            </div>
+            <div class="space-y-2.5 flex-1">
+              ${activeProjects.slice(0, 4).map(p => {
+                const done = p.subtasks.filter(t => t.done).length;
+                const tot = p.subtasks.length || 1;
+                return `
+                  <div class="panel-elevated p-3 space-y-1.5 cursor-pointer hover:border-slate-500" onclick="switchTab('projects')">
+                    <div class="flex items-start justify-between gap-2">
+                      <span class="text-xs font-semibold">${escapeHTML(p.title)}</span>
+                      <span class="badge ${p.status === 'On the Bench' ? 'badge-cyan' : p.status === 'Waiting Parts' ? 'badge-amber' : 'badge-muted'}">${escapeHTML(p.status)}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px]" style="color: var(--text-secondary);">
+                      <span>${escapeHTML(p.category)}</span>
+                      <span class="font-mono-tech">${done}/${p.subtasks.length} steps • ${p.hoursLogged}h</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function fetchKLOUMetar() {
+      metarCache = { status: "loading", raw: "", flightCat: "", fetchedAt: "" };
+      renderDashboard();
+      try {
+        const res = await fetch("https://aviationweather.gov/api/data/metar?ids=KLOU&format=json");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          metarCache = {
+            status: "ok",
+            raw: data[0].rawOb || JSON.stringify(data[0]),
+            flightCat: data[0].fltCat || "",
+            fetchedAt: new Date().toLocaleTimeString()
+          };
+        } else {
+          throw new Error("No METAR returned");
+        }
+      } catch (err) {
+        metarCache = { status: "error", raw: "", flightCat: "", fetchedAt: "" };
+      }
+      if (activeTab === "dashboard") renderDashboard();
+    }
+
+    // =========================================================================
+    // TAB 2: RV-7 & LYCOMING LOGBOOK + SB/AD + SQUAWKS
+    // =========================================================================
+    let logSearch = "";
+    let logCatFilter = "All";
+
+    function renderAircraftTab() {
+      const ac = state.aircraft;
+      const filteredLogs = state.maintenanceLogs.filter(l => {
+        const matchesCat = logCatFilter === "All" || l.category === logCatFilter;
+        const q = logSearch.toLowerCase();
+        const matchesQ = !q || l.summary.toLowerCase().includes(q) || l.details.toLowerCase().includes(q) || (l.compressions || "").toLowerCase().includes(q);
+        return matchesCat && matchesQ;
+      });
+
+      document.getElementById("tab-aircraft").innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold">${escapeHTML(ac.tailNumber)} — Airframe &amp; Lycoming Maintenance</h2>
+            <p class="text-xs" style="color: var(--text-secondary);">Logbook entries, cylinder compressions, Service Bulletins, FAA ADs, and squawk sheet.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openAddLogModal()" class="btn btn-primary">+ Log Maintenance</button>
+            <button onclick="openAddSquawkModal()" class="btn btn-ghost">+ New Squawk</button>
+            <button onclick="openAddComplianceModal()" class="btn btn-ghost">+ SB / AD</button>
+            <button onclick="window.print()" class="btn btn-ghost no-print">Print Log</button>
+          </div>
+        </div>
+
+        <!-- QUICK SPECS STRIP FOR RV-7 + LYCOMING -->
+        <div class="panel-card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-amber);">RV-7 &amp; Lycoming Workbench Tolerances</h3>
+            <button onclick="openEditAircraftModal()" class="text-xs underline" style="color: var(--accent-cyan);">Edit Tail &amp; Specs</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs font-mono-tech">
+            <div class="panel-elevated p-2.5"><div style="color: var(--text-muted);">Plug Torque</div><div class="font-bold mt-0.5">420 in-lbs (35 ft-lbs)</div></div>
+            <div class="panel-elevated p-2.5"><div style="color: var(--text-muted);">Plug Gap (SI 1042AI)</div><div class="font-bold mt-0.5">0.016" – 0.022"</div></div>
+            <div class="panel-elevated p-2.5"><div style="color: var(--text-muted);">Oil Filter Torque</div><div class="font-bold mt-0.5">16–18 ft-lbs (max 20)</div></div>
+            <div class="panel-elevated p-2.5"><div style="color: var(--text-muted);">Mag Lead Nuts</div><div class="font-bold mt-0.5">5/8": 80–90 in-lbs</div></div>
+            <div class="panel-elevated p-2.5"><div style="color: var(--text-muted);">RV-7 Vne / Gross</div><div class="font-bold mt-0.5">200 kt / 1800 lbs</div></div>
+            <div class="panel-elevated p-2.5"><div style="color: var(--text-muted);">Fuel / Aero Gross</div><div class="font-bold mt-0.5">42 gal / 1600 lbs</div></div>
+          </div>
+        </div>
+
+        <!-- MAINTENANCE LOGBOOK -->
+        <div class="panel-card p-4 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="text-sm font-bold">Maintenance &amp; Engine Logbook (<span id="logCountNum">${filteredLogs.length}</span>)</h3>
+            <div class="flex flex-wrap gap-2">
+              <input id="logSearchInput" type="text" placeholder="Search logs, plugs, compressions..." value="${escapeHTML(logSearch)}" oninput="logSearch=this.value; updateLogsList();" class="input-tech sm:w-56" />
+              <select onchange="logCatFilter=this.value; updateLogsList();" class="input-tech sm:w-44">
+                ${["All", "Oil & Filter", "Condition Inspection", "Engine", "Airframe", "Avionics", "Propeller"].map(c => `<option value="${c}" ${logCatFilter === c ? 'selected' : ''}>${c}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div id="logsListContainer" class="space-y-3">
+            ${filteredLogs.length === 0 ? `<div class="text-xs py-6 text-center" style="color: var(--text-muted);">No logbook entries match your filter.</div>` :
+              filteredLogs.map(log => `
+                <div class="panel-elevated p-3.5 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono-tech text-xs font-bold" style="color: var(--accent-cyan);">${escapeHTML(log.date)}</span>
+                      <span class="badge badge-muted font-mono-tech">Tach ${Number(log.tach).toFixed(1)}</span>
+                      <span class="badge badge-amber">${escapeHTML(log.category)}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs">
+                      <span style="color: var(--text-muted);">By: ${escapeHTML(log.performedBy)}</span>
+                      <button onclick="deleteLog('${log.id}')" class="text-red-400 hover:underline no-print">Delete</button>
+                    </div>
+                  </div>
+                  <div class="text-sm font-semibold">${escapeHTML(log.summary)}</div>
+                  <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">${escapeHTML(log.details)}</p>
+                  ${log.compressions ? `<div class="text-xs font-mono-tech px-2.5 py-1.5 rounded bg-black/20 inline-block" style="color: var(--accent-green);">Compressions: ${escapeHTML(log.compressions)}</div>` : ''}
+                </div>
+              `).join("")
+            }
+          </div>
+        </div>
+
+        <!-- SB & AD COMPLIANCE TRACKER -->
+        <div class="panel-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Van's Service Bulletins &amp; Lycoming / FAA AD Compliance</h3>
+            <span class="text-xs" style="color: var(--text-muted);">Click status badge to cycle</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                  <th class="py-2 pr-3">Reference</th>
+                  <th class="py-2 pr-3">Subject &amp; Notes</th>
+                  <th class="py-2 pr-3">Interval</th>
+                  <th class="py-2 pr-3">Last Tach</th>
+                  <th class="py-2">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color: var(--border-subtle);">
+                ${state.complianceItems.map(c => {
+                  const cls = c.status === "Compliant" ? "badge-green" : c.status === "Due Soon" ? "badge-amber" : c.status === "Action Req" ? "badge-red" : "badge-muted";
+                  return `
+                    <tr>
+                      <td class="py-2.5 pr-3 font-mono-tech font-semibold whitespace-nowrap">${escapeHTML(c.source)}</td>
+                      <td class="py-2.5 pr-3">
+                        <div class="font-semibold">${escapeHTML(c.title)}</div>
+                        <div style="color: var(--text-secondary);">${escapeHTML(c.notes)}</div>
+                      </td>
+                      <td class="py-2.5 pr-3 whitespace-nowrap" style="color: var(--text-secondary);">${escapeHTML(c.interval)}</td>
+                      <td class="py-2.5 pr-3 font-mono-tech">${c.lastCheckedTach ? Number(c.lastCheckedTach).toFixed(1) : '—'}</td>
+                      <td class="py-2.5 whitespace-nowrap">
+                        <button onclick="cycleComplianceStatus('${c.id}')" class="badge ${cls} cursor-pointer">${escapeHTML(c.status)}</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ALL SQUAWKS HISTORY -->
+        <div class="panel-card p-4 space-y-3">
+          <h3 class="text-sm font-bold">Squawk Sheet (Open &amp; Resolved)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${state.squawks.map(s => `
+              <div class="panel-elevated p-3 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-xs font-semibold ${s.status === 'Resolved' ? 'line-through opacity-60' : ''}">${escapeHTML(s.title)}</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="badge ${s.status === 'Resolved' ? 'badge-green' : s.severity === 'Grounding' ? 'badge-red' : 'badge-amber'}">${s.status === 'Resolved' ? 'Resolved' : escapeHTML(s.severity)}</span>
+                  </div>
+                </div>
+                <p class="text-xs" style="color: var(--text-secondary);">${escapeHTML(s.notes)}</p>
+                <div class="flex items-center justify-between text-[11px] pt-1" style="color: var(--text-muted);">
+                  <span>${escapeHTML(s.system)} • ${escapeHTML(s.reportedDate)}</span>
+                  <div class="flex gap-3">
+                    ${s.status === 'Open' ? `<button onclick="resolveSquawk('${s.id}')" style="color: var(--accent-green);" class="underline">Resolve</button>` : ''}
+                    <button onclick="deleteSquawk('${s.id}')" class="text-red-400 underline">Delete</button>
+                  </div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 3: HANGAR PROJECTS & WORKBENCHES
+    // =========================================================================
+    let projCatFilter = "All";
+
+    function renderProjectsTab() {
+      const cats = ["All", "Airframe", "Engine", "Avionics", "Hanger / Shop"];
+      const filtered = state.projects.filter(p => projCatFilter === "All" || p.category === projCatFilter);
+
+      document.getElementById("tab-projects").innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold">Projects &amp; Workbenches</h2>
+            <p class="text-xs" style="color: var(--text-secondary);">Manage airplane mods, engine work, avionics, and hangar shop projects.</p>
+          </div>
+          <button onclick="openAddProjectModal()" class="btn btn-primary">+ New Project</button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          ${cats.map(c => `
+            <button onclick="projCatFilter='${c}'; renderProjectsTab();" class="btn ${projCatFilter === c ? 'btn-cyan' : 'btn-ghost'} text-xs">${c}</button>
+          `).join("")}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          ${filtered.map(p => {
+            const done = p.subtasks.filter(t => t.done).length;
+            const total = p.subtasks.length;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            const statusCls = p.status === "Complete" ? "badge-green" : p.status === "On the Bench" ? "badge-cyan" : p.status === "Waiting Parts" ? "badge-amber" : "badge-muted";
+            return `
+              <div class="panel-card p-4 space-y-3 flex flex-col">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                      <span class="badge badge-muted">${escapeHTML(p.category)}</span>
+                      <span class="badge ${p.priority === 'High' ? 'badge-red' : p.priority === 'Medium' ? 'badge-amber' : 'badge-muted'}">${escapeHTML(p.priority)}</span>
+                    </div>
+                    <h3 class="text-base font-bold">${escapeHTML(p.title)}</h3>
+                  </div>
+                  <select onchange="updateProjectStatus('${p.id}', this.value)" class="input-tech w-auto text-xs py-1 px-2">
+                    ${["Backlog", "On the Bench", "Waiting Parts", "Complete"].map(s => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join("")}
+                  </select>
+                </div>
+
+                <p class="text-xs" style="color: var(--text-secondary);">${escapeHTML(p.notes)}</p>
+
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px] font-mono-tech" style="color: var(--text-muted);">
+                    <span>Checklist ${done}/${total} (${pct}%)</span>
+                    <span>Shop Hours: ${Number(p.hoursLogged).toFixed(1)}h</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--bg-elevated);">
+                    <div class="h-full rounded-full" style="width: ${pct}%; background: var(--accent-cyan);"></div>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5 flex-1">
+                  ${p.subtasks.map(st => `
+                    <label class="flex items-start gap-2 text-xs cursor-pointer panel-elevated px-2.5 py-1.5">
+                      <input type="checkbox" ${st.done ? 'checked' : ''} onchange="toggleSubtask('${p.id}', '${st.id}')" class="mt-0.5 accent-amber-500" />
+                      <span class="${st.done ? 'line-through opacity-60' : ''}">${escapeHTML(st.text)}</span>
+                    </label>
+                  `).join("")}
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t text-xs" style="border-color: var(--border-subtle);">
+                  <div class="flex gap-2">
+                    <button onclick="addSubtaskPrompt('${p.id}')" class="btn btn-ghost text-xs py-1 px-2">+ Step</button>
+                    <button onclick="logProjectHours('${p.id}', 0.5)" class="btn btn-ghost text-xs py-1 px-2">+0.5h</button>
+                  </div>
+                  <button onclick="deleteProject('${p.id}')" class="text-red-400 hover:underline">Delete</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 4: TOOL CRIB & PARTS INVENTORY
+    // =========================================================================
+    let toolSearch = "";
+
+    function renderToolsTab() {
+      const q = toolSearch.toLowerCase();
+      const tools = state.tools.filter(t => !q || t.name.toLowerCase().includes(q) || t.location.toLowerCase().includes(q) || t.category.toLowerCase().includes(q));
+      const inv = state.inventory.filter(i => !q || i.name.toLowerCase().includes(q) || i.partNumber.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+
+      document.getElementById("tab-tools").innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold">Tool Crib &amp; Consumables Inventory</h2>
+            <p class="text-xs" style="color: var(--text-secondary);">Track RV sheet-metal tools, torque wrench calibration dates, oil filters, spark plugs, &amp; AN hardware.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="toolSearchInput" type="text" placeholder="Search tools, P/N, drawers..." value="${escapeHTML(toolSearch)}" oninput="toolSearch=this.value; renderToolsTabPreserveFocus();" class="input-tech sm:w-56" />
+            <button onclick="openAddToolModal()" class="btn btn-ghost">+ Add Tool</button>
+            <button onclick="openAddInventoryModal()" class="btn btn-primary">+ Add Part</button>
+          </div>
+        </div>
+
+        <!-- CONSUMABLES & PARTS -->
+        <div class="panel-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Parts, Oil &amp; Consumables (${inv.length})</h3>
+            <span class="text-xs" style="color: var(--text-muted);">Use +/- to update bench stock</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b" style="border-color: var(--border-subtle); color: var(--text-muted);">
+                  <th class="py-2 pr-3">Item &amp; P/N</th>
+                  <th class="py-2 pr-3">Category</th>
+                  <th class="py-2 pr-3">Bin / Location</th>
+                  <th class="py-2 pr-3">On Hand</th>
+                  <th class="py-2">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color: var(--border-subtle);">
+                ${inv.map(item => {
+                  const isLow = Number(item.qty) <= Number(item.minQty);
+                  return `
+                    <tr>
+                      <td class="py-2.5 pr-3">
+                        <div class="font-semibold flex items-center gap-2">
+                          ${escapeHTML(item.name)}
+                          ${isLow ? `<span class="badge badge-amber">LOW STOCK</span>` : ''}
+                        </div>
+                        <div class="font-mono-tech text-[11px]" style="color: var(--text-muted);">${escapeHTML(item.partNumber)}</div>
+                      </td>
+                      <td class="py-2.5 pr-3" style="color: var(--text-secondary);">${escapeHTML(item.category)}</td>
+                      <td class="py-2.5 pr-3 font-mono-tech">${escapeHTML(item.location)}</td>
+                      <td class="py-2.5 pr-3 font-mono-tech">
+                        <span class="font-bold ${isLow ? 'text-amber-400' : ''}">${item.qty}</span> ${escapeHTML(item.unit)}
+                        <span class="text-[10px]" style="color: var(--text-muted);">(min ${item.minQty})</span>
+                      </td>
+                      <td class="py-2.5 whitespace-nowrap">
+                        <div class="flex items-center gap-1.5">
+                          <button onclick="adjustStock('${item.id}', -1)" class="btn btn-ghost py-0.5 px-2">-</button>
+                          <button onclick="adjustStock('${item.id}', 1)" class="btn btn-ghost py-0.5 px-2">+</button>
+                          <button onclick="deleteInventory('${item.id}')" class="text-red-400 text-[11px] ml-2 hover:underline">Del</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SPECIALTY TOOLS -->
+        <div class="panel-card p-4 space-y-3">
+          <h3 class="text-sm font-bold">Specialty Aircraft &amp; Shop Tools (${tools.length})</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${tools.map(t => {
+              const calDays = t.calibrationDue ? daysUntil(t.calibrationDue) : null;
+              const calBadge = calDays === null ? '' : calDays < 0 ? `<span class="badge badge-red">CAL OVERDUE</span>` : calDays <= 30 ? `<span class="badge badge-amber">CAL DUE ${calDays}d</span>` : `<span class="badge badge-green">CAL ${escapeHTML(t.calibrationDue)}</span>`;
+              return `
+                <div class="panel-elevated p-3 space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold">${escapeHTML(t.name)}</div>
+                      <div class="text-[11px] font-mono-tech" style="color: var(--accent-cyan);">${escapeHTML(t.location)} • ${escapeHTML(t.category)}</div>
+                    </div>
+                    <select onchange="updateToolStatus('${t.id}', this.value)" class="input-tech w-auto text-[11px] py-0.5 px-1.5">
+                      ${["In Drawer", "On Bench", "Loaned Out"].map(s => `<option value="${s}" ${t.status === s ? 'selected' : ''}>${s}</option>`).join("")}
+                    </select>
+                  </div>
+                  <p class="text-xs" style="color: var(--text-secondary);">${escapeHTML(t.notes)}</p>
+                  <div class="flex items-center justify-between pt-1">
+                    <div>${calBadge}</div>
+                    <button onclick="deleteTool('${t.id}')" class="text-red-400 text-[11px] hover:underline">Delete</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 5: RV-7 & LYCOMING RESOURCE LIBRARY
+    // =========================================================================
+    let resSearch = "";
+    let resCatFilter = "All";
+
+    function renderResourcesTab() {
+      const cats = ["All", "Van's RV-7", "Lycoming Engine", "Bowman Field (KLOU)", "FAA & Regulatory", "Parts & Suppliers", "Personal / Local"];
+      const q = resSearch.toLowerCase();
+      const sorted = [...state.resources].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      const filtered = sorted.filter(r => {
+        const catOk = resCatFilter === "All" || r.category === resCatFilter;
+        const qOk = !q || r.title.toLowerCase().includes(q) || r.notes.toLowerCase().includes(q) || r.tags.join(" ").toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      document.getElementById("tab-resources").innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold">Van's RV-7, Lycoming &amp; KLOU Resource Collection</h2>
+            <p class="text-xs" style="color: var(--text-secondary);">Curated manuals, service bulletins, VAF threads, Bowman Field references, and your own saved links.</p>
+          </div>
+          <button onclick="openAddResourceModal()" class="btn btn-primary">+ Add Resource</button>
+        </div>
+
+        <!-- EMBEDDED QUICK-REFERENCE TECHNICAL GUIDE -->
+        <div class="panel-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-amber);">Pat's Hangar Quick-Reference Sheet (RV-7 + Lycoming 360)</h3>
+            <span class="badge badge-muted">Always Offline-Ready</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="panel-elevated p-3 space-y-1">
+              <div class="font-bold" style="color: var(--accent-cyan);">Van's RV-7 Key Numbers</div>
+              <ul class="space-y-0.5 font-mono-tech text-[11px]" style="color: var(--text-secondary);">
+                <li>• Span: 25'0" | Wing Area: 121 sq ft</li>
+                <li>• Normal Gross: 1800 lbs | Aero: 1600 lbs (+6/-3G)</li>
+                <li>• Fuel Capacity: 42 gal (21 gal/side)</li>
+                <li>• Vne: 200 kt (230 mph) | Vso: ~44 kt</li>
+                <li>• Key SBs: 16-03-28 (Wing), 14-01-31 (HS), 14-02-05 (Elev)</li>
+              </ul>
+            </div>
+            <div class="panel-elevated p-3 space-y-1">
+              <div class="font-bold" style="color: var(--accent-cyan);">Lycoming O-360 / IO-360 Specs</div>
+              <ul class="space-y-0.5 font-mono-tech text-[11px]" style="color: var(--text-secondary);">
+                <li>• Oil Change: 50h (filter) / 25h (screen) or 4 mo max</li>
+                <li>• Preheat: Recommended &lt;10°F (SB/OM)</li>
+                <li>• Spark Plugs (SI 1042AI): Gap 0.016"-0.022"</li>
+                <li>• Plug Torque: 420 in-lbs (35 ft-lbs), copper anti-seize</li>
+                <li>• TBO (SI 1009BF): 2000h (12 calendar yrs)</li>
+              </ul>
+            </div>
+            <div class="panel-elevated p-3 space-y-1">
+              <div class="font-bold" style="color: var(--accent-cyan);">Bowman Field (KLOU) Quick Brief</div>
+              <ul class="space-y-0.5 font-mono-tech text-[11px]" style="color: var(--text-secondary);">
+                <li>• Elev: 546' | TPA: ~1500' MSL (1000' AGL)</li>
+                <li>• RWY 06/24: 4358x75' (06 dsplcd 848', 24 dsplcd 310')</li>
+                <li>• RWY 15/33: 3580x75' (15 dsplcd 206', 33 dsplcd 342')</li>
+                <li>• Tower/CTAF: 119.5 | Gnd: 121.8 | ATIS: 124.15</li>
+                <li>• Note: KSDF Class C shelf nearby — verify App 132.075</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEARCH & FILTER -->
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <div id="resCatBar" class="flex flex-wrap gap-1.5">
+            ${cats.map((c, idx) => `
+              <button onclick="selectResourceCategory(${idx})" class="btn ${resCatFilter === c ? 'btn-cyan' : 'btn-ghost'} text-xs py-1 px-2.5">${escapeHTML(c)}</button>
+            `).join("")}
+          </div>
+          <input id="resSearchInput" type="text" placeholder="Search title, tags, notes..." value="${escapeHTML(resSearch)}" oninput="resSearch=this.value; updateResourcesGrid();" class="input-tech sm:w-64" />
+        </div>
+
+        <!-- RESOURCE CARDS -->
+        <div id="resourcesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${filtered.map(r => `
+            <div class="panel-card p-4 space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="badge badge-cyan">${escapeHTML(r.category)}</span>
+                    ${r.pinned ? `<span class="badge badge-amber">PINNED</span>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2 text-xs">
+                    <button onclick="togglePinResource('${r.id}')" class="hover:underline" style="color: var(--accent-amber);">${r.pinned ? 'Unpin' : 'Pin'}</button>
+                    <button onclick="deleteResource('${r.id}')" class="text-red-400 hover:underline">Del</button>
+                  </div>
+                </div>
+                <a href="${escapeHTML(r.url)}" target="_blank" rel="noopener" class="block text-sm font-bold hover:underline" style="color: var(--text-primary);">
+                  ${escapeHTML(r.title)} &#8599;
+                </a>
+                <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">${escapeHTML(r.notes)}</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-2">
+                ${r.tags.map(t => `<span class="badge badge-muted">${escapeHTML(t)}</span>`).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 6: CHECKLISTS, WEIGHT & BALANCE, & HANGAR SAFETY
+    // =========================================================================
+    let activeChecklistKey = "50hr_oil";
+    let wbInputs = { pilot: 185, passenger: 170, baggage: 35, fuelGal: 36 };
+
+    function renderHangarTab() {
+      const ac = state.aircraft;
+      const list = state.checklists[activeChecklistKey] || [];
+      const doneCount = list.filter(i => i.done).length;
+
+      // RV-7 typical moment arms (approx builder baseline; user can verify against own POH):
+      // Empty: ac.emptyArmIn (~78.4"), Pilot/Pax: 97.5", Baggage: 126.0", Fuel: 80.0" (6 lbs/gal)
+      const fuelLbs = wbInputs.fuelGal * 6;
+      const emptyMom = ac.emptyWeightLbs * ac.emptyArmIn;
+      const pilotMom = wbInputs.pilot * 97.5;
+      const paxMom = wbInputs.passenger * 97.5;
+      const bagMom = wbInputs.baggage * 126.0;
+      const fuelMom = fuelLbs * 80.0;
+      const totalWt = ac.emptyWeightLbs + wbInputs.pilot + wbInputs.passenger + wbInputs.baggage + fuelLbs;
+      const cgArm = (emptyMom + pilotMom + paxMom + bagMom + fuelMom) / totalWt;
+      const inNormal = totalWt <= ac.grossWeightLbs && cgArm >= 78.7 && cgArm <= 86.8;
+      const inAero = totalWt <= ac.aerobaticGrossLbs && cgArm >= 78.7 && cgArm <= 84.8;
+
+      document.getElementById("tab-hangar").innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold">Checklists, Weight &amp; Balance &amp; Hanger Systems</h2>
+            <p class="text-xs" style="color: var(--text-secondary);">Interactive shop procedures, pre-flight W&amp;B estimator, and hangar facility safety.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- INTERACTIVE CHECKLISTS -->
+          <div class="panel-card p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">Interactive Hanger Checklists</h3>
+              <div class="flex gap-1.5">
+                <button onclick="activeChecklistKey='50hr_oil'; renderHangarTab();" class="btn ${activeChecklistKey === '50hr_oil' ? 'btn-primary' : 'btn-ghost'} text-xs py-1 px-2.5">50-Hr Oil</button>
+                <button onclick="activeChecklistKey='condition_insp'; renderHangarTab();" class="btn ${activeChecklistKey === 'condition_insp' ? 'btn-primary' : 'btn-ghost'} text-xs py-1 px-2.5">Condition Insp</button>
+                <button onclick="activeChecklistKey='hangar_closeout'; renderHangarTab();" class="btn ${activeChecklistKey === 'hangar_closeout' ? 'btn-primary' : 'btn-ghost'} text-xs py-1 px-2.5">Lock-Up</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs font-mono-tech">
+              <span style="color: var(--text-secondary);">Completed: ${doneCount} / ${list.length}</span>
+              <button onclick="resetChecklist('${activeChecklistKey}')" class="underline" style="color: var(--accent-cyan);">Reset Checklist</button>
+            </div>
+
+            <div class="space-y-2">
+              ${list.map(item => `
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg panel-elevated cursor-pointer text-xs">
+                  <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${activeChecklistKey}', '${item.id}')" class="mt-0.5 accent-amber-500" />
+                  <span class="${item.done ? 'line-through opacity-60' : ''}">${escapeHTML(item.text)}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- RV-7 WEIGHT & BALANCE ESTIMATOR -->
+          <div class="panel-card p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold">RV-7 Weight &amp; Balance Quick Check</h3>
+                <p class="text-[11px]" style="color: var(--text-muted);">Empty: ${ac.emptyWeightLbs} lbs @ ${ac.emptyArmIn}" (verify against your POH arms)</p>
+              </div>
+              <span id="wbEnvelopeBadge" class="badge ${inNormal ? 'badge-green' : 'badge-red'}">${inNormal ? 'WITHIN ENVELOPE' : 'OVER WEIGHT / CG'}</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block mb-1" style="color: var(--text-secondary);">Pilot (lbs) @ 97.5"</label>
+                <input type="number" value="${wbInputs.pilot}" oninput="wbInputs.pilot=Number(this.value)||0; updateWBResults();" class="input-tech font-mono-tech" />
+              </div>
+              <div>
+                <label class="block mb-1" style="color: var(--text-secondary);">Passenger (lbs) @ 97.5"</label>
+                <input type="number" value="${wbInputs.passenger}" oninput="wbInputs.passenger=Number(this.value)||0; updateWBResults();" class="input-tech font-mono-tech" />
+              </div>
+              <div>
+                <label class="block mb-1" style="color: var(--text-secondary);">Baggage (lbs, max 100) @ 126"</label>
+                <input type="number" max="100" value="${wbInputs.baggage}" oninput="wbInputs.baggage=Number(this.value)||0; updateWBResults();" class="input-tech font-mono-tech" />
+              </div>
+              <div>
+                <label class="block mb-1" style="color: var(--text-secondary);">Fuel (gal, max ${ac.fuelCapacityGal}) @ 80"</label>
+                <input type="number" max="${ac.fuelCapacityGal}" value="${wbInputs.fuelGal}" oninput="wbInputs.fuelGal=Number(this.value)||0; updateWBResults();" class="input-tech font-mono-tech" />
+              </div>
+            </div>
+
+            <div id="wbResults" class="panel-elevated p-3.5 grid grid-cols-3 gap-3 text-center font-mono-tech">
+              <div>
+                <div class="text-[11px]" style="color: var(--text-muted);">Total Weight</div>
+                <div class="text-lg font-bold ${totalWt > ac.grossWeightLbs ? 'text-red-400' : ''}">${totalWt.toFixed(0)} lbs</div>
+                <div class="text-[10px]" style="color: var(--text-muted);">Max ${ac.grossWeightLbs}</div>
+              </div>
+              <div>
+                <div class="text-[11px]" style="color: var(--text-muted);">CG Arm</div>
+                <div class="text-lg font-bold" style="color: var(--accent-cyan);">${cgArm.toFixed(2)}"</div>
+                <div class="text-[10px]" style="color: var(--text-muted);">78.7" – 86.8"</div>
+              </div>
+              <div>
+                <div class="text-[11px]" style="color: var(--text-muted);">Aerobatic</div>
+                <div class="text-lg font-bold ${inAero ? 'text-green-400' : 'text-amber-400'}">${inAero ? 'OK' : 'NO'}</div>
+                <div class="text-[10px]" style="color: var(--text-muted);">&le;${ac.aerobaticGrossLbs} lbs</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HANGAR FACILITY & SAFETY -->
+        <div class="panel-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Hanger Equipment &amp; Safety Tracker</h3>
+            <button onclick="openAddHangarSystemModal()" class="btn btn-ghost text-xs">+ Add Equipment</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${state.hangarSystems.map(h => {
+              const d = daysUntil(h.nextDue);
+              const cls = h.status === 'Inspect Soon' || (d !== null && d < 15) ? 'badge-amber' : 'badge-green';
+              return `
+                <div class="panel-elevated p-3 space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-xs font-bold">${escapeHTML(h.name)}</span>
+                    <span class="badge ${cls}">${escapeHTML(h.status)}</span>
+                  </div>
+                  <p class="text-xs" style="color: var(--text-secondary);">${escapeHTML(h.notes)}</p>
+                  <div class="flex items-center justify-between text-[11px] font-mono-tech pt-1" style="color: var(--text-muted);">
+                    <span>Due: ${escapeHTML(h.nextDue || '—')}</span>
+                    <button onclick="markHangarSystemChecked('${h.id}')" class="underline" style="color: var(--accent-cyan);">Check Today</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INTERACTIVE ACTIONS & MODALS
+    // =========================================================================
+    function openLogFlightModal() {
+      const ac = state.aircraft;
+      openModal("Update Tach & Hobbs Hours", `
+        <form id="flightForm" class="space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--text-secondary);">New Tach Hours</label>
+              <input id="fTach" type="number" step="0.1" value="${ac.tachHours}" class="input-tech font-mono-tech" required />
+            </div>
+            <div>
+              <label class="block text-xs mb-1" style="color: var(--text-secondary);">New Hobbs Hours</label>
+              <input id="fHobbs" type="number" step="0.1" value="${ac.hobbsHours}" class="input-tech font-mono-tech" required />
+            </div>
+          </div>
+          <p class="text-xs" style="color: var(--text-muted);">Updating Tach automatically recalculates your 50-hour Lycoming oil service countdown.</p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Hours</button>
+          </div>
+        </form>
+      `, () => {
+        document.getElementById("flightForm").onsubmit = async (e) => {
+          e.preventDefault();
+          state.aircraft.tachHours = parseFloat(document.getElementById("fTach").value) || state.aircraft.tachHours;
+          state.aircraft.hobbsHours = parseFloat(document.getElementById("fHobbs").value) || state.aircraft.hobbsHours;
+          await persist();
+          closeModal();
+          renderAll();
+          showToast("Tach & Hobbs updated");
+        };
+      });
+    }
+
+    function openEditAircraftModal() {
+      const ac = state.aircraft;
+      openModal("Edit Aircraft Profile", `
+        <form id="acForm" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block mb-1">Tail Number</label><input id="acTail" value="${escapeHTML(ac.tailNumber)}" class="input-tech font-mono-tech" required /></div>
+            <div><label class="block mb-1">Model</label><input id="acModel" value="${escapeHTML(ac.model)}" class="input-tech" required /></div>
+            <div><label class="block mb-1">Engine Model</label><input id="acEngine" value="${escapeHTML(ac.engineModel)}" class="input-tech" required /></div>
+            <div><label class="block mb-1">Propeller</label><input id="acProp" value="${escapeHTML(ac.propModel)}" class="input-tech" /></div>
+            <div><label class="block mb-1">Condition Insp Due</label><input id="acCondDue" type="date" value="${escapeHTML(ac.conditionDueDate)}" class="input-tech font-mono-tech" /></div>
+            <div><label class="block mb-1">Txp / Pitot-Static Due</label><input id="acTxpDue" type="date" value="${escapeHTML(ac.transponderDueDate)}" class="input-tech font-mono-tech" /></div>
+            <div><label class="block mb-1">ELT Battery Due</label><input id="acEltDue" type="date" value="${escapeHTML(ac.eltBatteryDueDate)}" class="input-tech font-mono-tech" /></div>
+            <div><label class="block mb-1">Oil Interval (Hrs)</label><input id="acOilInt" type="number" value="${ac.oilIntervalHours}" class="input-tech font-mono-tech" /></div>
+            <div><label class="block mb-1">Empty Weight (lbs)</label><input id="acEmptyWt" type="number" value="${ac.emptyWeightLbs}" class="input-tech font-mono-tech" /></div>
+            <div><label class="block mb-1">Empty CG Arm (in)</label><input id="acEmptyArm" type="number" step="0.1" value="${ac.emptyArmIn}" class="input-tech font-mono-tech" /></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </div>
+        </form>
+      `, () => {
+        document.getElementById("acForm").onsubmit = async (e) => {
+          e.preventDefault();
+          Object.assign(state.aircraft, {
+            tailNumber: document.getElementById("acTail").value.trim().toUpperCase(),
+            model: document.getElementById("acModel").value.trim(),
+            engineModel: document.getElementById("acEngine").value.trim(),
+            propModel: document.getElementById("acProp").value.trim(),
+            conditionDueDate: document.getElementById("acCondDue").value,
+            transponderDueDate: document.getElementById("acTxpDue").value,
+            eltBatteryDueDate: document.getElementById("acEltDue").value,
+            oilIntervalHours: parseFloat(document.getElementById("acOilInt").value) || 50,
+            emptyWeightLbs: parseFloat(document.getElementById("acEmptyWt").value) || 1114,
+            emptyArmIn: parseFloat(document.getElementById("acEmptyArm").value) || 78.4
+          });
+          await persist();
+          closeModal();
+          renderAll();
+          showToast("Aircraft profile saved");
+        };
+      });
+    }
+
+    function openAddLogModal() {
+      openModal("New Maintenance Log Entry", `
+        <form id="logForm" class="space-y-3 text-xs">
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="block mb-1">Date</label><input id="lDate" type="date" value="${todayISO()}" class="input-tech font-mono-tech" required /></div>
+            <div><label class="block mb-1">Tach</label><input id="lTach" type="number" step="0.1" value="${state.aircraft.tachHours}" class="input-tech font-mono-tech" required /></div>
+            <div>
+              <label class="block mb-1">Category</label>
+              <select id="lCat" class="input-tech">
+                <option>Oil & Filter</option><option>Condition Inspection</option><option>Engine</option><option>Airframe</option><option>Avionics</option><option>Propeller</option>
+              </select>
+            </div>
+          </div>
+          <div><label class="block mb-1">Summary</label><input id="lSum" placeholder="e.g. 50-Hr Oil & Filter Service" class="input-tech" required /></div>
+          <div><label class="block mb-1">Details / Torque / Part Numbers</label><textarea id="lDet" rows="3" placeholder="Drained oil, Tempest AA48108-2 torqued 18 ft-lbs, safety wired..." class="input-tech" required></textarea></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block mb-1">Compressions (optional)</label><input id="lComp" placeholder="#1 77/80, #2 76/80..." class="input-tech font-mono-tech" /></div>
+            <div><label class="block mb-1">Performed By</label><input id="lBy" value="Pat (Builder/Repairman)" class="input-tech" /></div>
+          </div>
+          <label class="flex items-center gap-2 pt-1 cursor-pointer">
+            <input id="lResetOil" type="checkbox" class="accent-amber-500" />
+            <span>Reset Oil Change Tach baseline to this entry</span>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Entry</button>
+          </div>
+        </form>
+      `, () => {
+        document.getElementById("logForm").onsubmit = async (e) => {
+          e.preventDefault();
+          const tach = parseFloat(document.getElementById("lTach").value) || state.aircraft.tachHours;
+          const date = document.getElementById("lDate").value;
+          state.maintenanceLogs.unshift({
+            id: uid(),
+            date,
+            tach,
+            category: document.getElementById("lCat").value,
+            summary: document.getElementById("lSum").value.trim(),
+            details: document.getElementById("lDet").value.trim(),
+            compressions: document.getElementById("lComp").value.trim(),
+            performedBy: document.getElementById("lBy").value.trim()
+          });
+          if (document.getElementById("lResetOil").checked) {
+            state.aircraft.lastOilChangeTach = tach;
+            state.aircraft.lastOilChangeDate = date;
+          }
+          await persist();
+          closeModal();
+          renderAll();
+          showToast("Log entry recorded");
+        };
+      });
+    }
+
+    async function deleteLog(id) {
+      state.maintenanceLogs = state.maintenanceLogs.filter(l => l.id !== id);
+      await persist();
+      renderAll();
+      showToast("Log deleted");
+    }
+
+    function openAddSquawkModal() {
+      openModal("Report Aircraft Squawk", `
+        <form id="sqForm" class="space-y-3 text-xs">
+          <div><label class="block mb-1">Squawk Title</label><input id="sqTitle" placeholder="e.g. Right brake spongy after landing" class="input-tech" required /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block mb-1">System</label><input id="sqSys" value="Airframe / Gear" class="input-tech" /></div>
+            <div>
+              <label class="block mb-1">Severity</label>
+              <select id="sqSev" class="input-tech"><option>Monitor</option><option>Grounding</option><option>Cosmetic</option></select>
+            </div>
+          </div>
+          <div><label class="block mb-1">Notes / Troubleshooting</label><textarea id="sqNotes" rows="3" class="input-tech"></textarea></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Squawk</button>
+          </div>
+        </form>
+      `, () => {
+        document.getElementById("sqForm").onsubmit = async (e) => {
+          e.preventDefault();
+          state.squawks.unshift({
+            id: uid(),
+            title: document.getElementById("sqTitle").value.trim(),
+            system: document.getElementById("sqSys").value.trim(),
+            severity: document.getElementById("sqSev").value,
+            status: "Open",
+            reportedDate: todayISO(),
+            notes: document.getElementById("sqNotes").value.trim()
+          });
+          await persist();
+          closeModal();
+          renderAll();
+          showToast("Squawk added");
+        };
+      });
+    }
+
+    async function resolveSquawk(id) {
+      const sq = state.squawks.find(s => s.id === id);
+      if (!sq) return;
+      sq.status = "Resolved";
+      state.maintenanceLogs.unshift({
+        id: uid(),
+        date: todayISO(),
+        tach: state.aircraft.tachHours,
+        category: "Airframe",
+        summary: `Resolved Squawk: ${sq.title}`,
+        details: sq.notes || "Inspected, corrected, and returned to service.",
+        compressions: "",
+        performedBy: "Pat"
+      });
+      await persist();
+      renderAll();
+      showToast("Squawk resolved & added to Logbook");
+    }
+
+    async function deleteSquawk(id) {
+      state.squawks = state.squawks.filter(s => s.id !== id);
+      await persist();
+      renderAll();
+    }
+
+    async function cycleComplianceStatus(id) {
+      const order = ["Compliant", "Due Soon", "Action Req", "N/A"];
+      const item = state.complianceItems.find(c => c.id === id);
+      if (!item) return;
+      const idx = (order.indexOf(item.status) + 1) % order.length;
+      item.status = order[idx];
+      if (item.status === "Compliant") item.lastCheckedTach = state.aircraft.tachHours;
+      await persist();
+      renderAircraftTab();
+    }
+
+    function openAddComplianceModal() {
+      openModal("Add Service Bulletin / AD", `
+        <form id="sbForm" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block mb-1">SB / AD Number</label><input id="sbSrc" placeholder="e.g. Van's SB 20-05-01" class="input-tech font-mono-tech" required /></div>
+            <div><label class="block mb-1">Interval</label><input id="sbInt" placeholder="e.g. Every 100 hrs" class="input-tech" required /></div>
+          </div>
+          <div><label class="block mb-1">Subject</label><input id="sbTitle" class="input-tech" required /></div>
+          <div><label class="block mb-1">Compliance Notes</label><textarea id="sbNotes" rows="2" class="input-tech"></textarea></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Item</button>
+          </div>
+        </form>
+      `, () => {
+        document.getElementById("sbForm").onsubmit = async (e) => {
+          e.preventDefault();
+          state.complianceItems.unshift({
+            id: uid(),
+            source: document.getElementById("sbSrc").value.trim(),
+            title: document.getElementById("sbTitle").value.trim(),
+            appliesTo: "RV-7 / Lycoming",
+            interval: document.getElementById("sbInt").value.trim(),
+            status: "Due Soon",
+            lastCheckedTach: state.aircraft.tachHours,
+            notes: document.getElementById("sbNotes").value.trim()
+          });
+          await persist();
+          closeModal();
+          renderAircraftTab();
+        };
+      });
+    }
+
+    // PROJECTS ACTIONS
+    function openAddProjectModal() {
+      openModal("New Hanger Project", `
+        <form id="projForm" class="space-y-3 text-xs">
+          <div><label class="block mb-1">Project Title</label><input id="pTitle" placeholder="e.g. Install Anti-Splat Oil Cooler Shutter" class="input-tech" required /></div>
+          <div class="grid grid-cols-3 gap-3">
+            <div><label class="block mb-1">Category</label><select id="pCat" class="input-tech"><option>Airframe</option><option>Engine</option><option>Avionics</option><option>Hanger / Shop</option></select></div>
+            <div><label class="block mb-1">Status</label><select id="pStat" class="input-tech"><option>Backlog</option><option>On the Bench</option><option>Waiting Parts</option></select></div>
+            <div><label class="block mb-1">Priority</label><select id="pPri" class="input-tech"><option>Medium</option><option>High</option><option>Low</option></select></div>
+          </div>
+          <div><label class="block mb-1">Notes</label><textarea id="pNotes" rows="2" class="input-tech"></textarea></div>
+          <div><label class="block mb-1">Initial Steps (comma-separated)</label><input id="pSteps" placeholder="Order kit, Pull cowl, Fit brackets" class="input-tech" /></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Project</button>
+          </div>
+        </form>
+      `, () => {
+        document.getElementById("projForm").onsubmit = async (e) => {
+          e.preventDefault();
+          const stepsRaw = document.getElementById("pSteps").value.split(",").map(s => s.trim()).filter(Boolean);
+          state.projects.unshift({
+            id: uid(),
+            title: document.getElementById("pTitle").value.trim(),
+            category: document.getElementById("pCat").value,
+            status: document.getElementById("pStat").value,
+            priority: document.getElementById("pPri").value,
+            hoursLogged: 0,
+            notes: document.getElementById("pNotes").value.trim(),
+            subtasks: stepsRaw.map(text => ({ id: uid(), text, done: false }))
+          });
+          await persist();
+          closeModal();
+          renderProjectsTab();
+          showToast("Project created");
+        };
+      });
+    }
+
+    async function updateProjectStatus(id, val) {
+      const p = state.projects.find(x => x.id === id);
+      if (p) { p.status = val; await persist(); renderProjectsTab(); }
+    }
+
+    async function toggleSubtask(pid, sid) {
+      const p = state.projects.find(x => x.id === pid);
+      const st = p?.subtasks.find(s => s.id === sid);
+      if (st) { st.done = !st.done; await persist(); renderProjectsTab(); }
+    }
+
+    async function addSubtaskPrompt(pid) {
+      const text = prompt("New project step:");
+      if (!text || !text.trim()) return;
+      const p = state.projects.find(x => x.id === pid);
+      if (p) { p.subtasks.push({ id: uid(), text: text.trim(), done: false }); await persist(); renderProjectsTab(); }
+    }
+
+    async function logProjectHours(pid, hrs) {
+      const p = state.projects.find(x => x.id === pid);
+      if (p) { p.hoursLogged = Number(p.hoursLogged || 0) + hrs; await persist(); renderProjectsTab(); }
+    }
+
+    async function deleteProject(pid) {
+      state.projects = state.projects.filter(x => x.id !== pid);
+      await persist();
+      renderProjectsTab();
+    }
+
+    // TOOLS & INVENTORY ACTIONS
+    async function adjustStock(id, delta) {
+      const item = state.inventory.find(i => i.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, Number(item.qty) + delta);
+      await persist();
+      renderAll();
+    }
+
+    async function deleteInventory(id) {
+      state.inventory = state.inventory.filter(i => i.id !== id);
+      await persist();
+      renderAll();
+    }
+
+    function openAddInventoryModal() {
+      openModal("Add Part / Consumable", `
+        <form id="invForm" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block mb-1">Item Name</label><input id="iName" placeholder="Tempest Oil Filter" class="input-tech" required /></div>
+            <div><label class="block mb-1">Part Number</label><input id="iPn" placeholder="AA48108-2" class="input-tech font-mono-tech" /></div>
+            <div><label class="block mb-1">Category</label><input id="iCat" value="Engine Filters" class="input-tech" /></div>
+            <div><label class="block mb-1">Location / Bin</label><input id="iLoc" value="Engine Shelf 1" class="input-tech" /></div>
+            <div><label class="block mb-1">Qty On Hand</label><input id="iQty" type="number" value="2" class="input-tech font-mono-tech" required /></div>
+            <div><label class="block mb-1">Min Alert Qty</label><input id="iMin" type="number" value="1" class="input-tech font-mono-tech" required /></div>
+          </div>
+          <div><label class="block mb-1">Unit (ea, qts, pcs)</label><input id="iUnit" value="ea" class="input-tech" /></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Part</button>
+          </div>
+        </form>
+      `, () => {
+        document.getElementById("invForm").onsubmit = async (e) => {
+          e.preventDefault();
+          state.inventory.unshift({
+            id: uid(),
+            name: document.getElementById("iName").value.trim(),
+            partNumber: document.getElementById("iPn").value.trim(),
+            category: document.getElementById("iCat").value.trim(),
+            location: document.getElementById("iLoc").value.trim(),
+            qty: Number(document.getElementById("iQty").value) || 0,
+            minQty: Number(document.getElementById("iMin").value) || 0,
+            unit: document.getElementById("iUnit").value.trim() || "ea"
+          });
+          await persist();
+          closeModal();
+          renderAll();
+          showToast("Part added to inventory");
+        };
+      });
+    }
+
+    function openAddToolModal() {
+      openModal("Add Specialty Tool", `
+        <form id="toolForm" class="space-y-3 text-xs">
+          <div><label class="block mb-1">Tool Name</label><input id="tName" placeholder="e.g. Pneumatic Squeezer (3\" Yoke)" class="input-tech" required /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block mb-1">Category</label><input id="tCat" value="Sheet Metal / RV" class="input-tech" /></div>
+            <div><label class="block mb-1">Drawer / Shelf Location</label><input id="tLoc" value="Roll-Cab Drawer 3" class="input-tech" required /></div>
+          </div>
+          <div><label class="block mb-1">Calibration Due (optional)</label><input id="tCal" type="date" class="input-tech font-mono-tech" /></div>
+          <div><label class="block mb-1">Notes</label><textarea id="tNotes" rows="2" class="input-tech"></textarea></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Tool</button>
+          </div>
+        </form>
+      `, () => {
+        document.getElementById("toolForm").onsubmit = async (e) => {
+          e.preventDefault();
+          state.tools.unshift({
+            id: uid(),
+            name: document.getElementById("tName").value.trim(),
+            category: document.getElementById("tCat").value.trim(),
+            location: document.getElementById("tLoc").value.trim(),
+            status: "In Drawer",
+            calibrationDue: document.getElementById("tCal").value,
+            notes: document.getElementById("tNotes").value.trim()
+          });
+          await persist();
+          closeModal();
+          renderToolsTab();
+          showToast("Tool added to crib");
+        };
+      });
+    }
+
+    async function updateToolStatus(id, val) {
+      const t = state.tools.find(x => x.id === id);
+      if (t) { t.status = val; await persist(); renderToolsTab(); }
+    }
+
+    async function deleteTool(id) {
+      state.tools = state.tools.filter(x => x.id !== id);
+      await persist();
+      renderToolsTab();
+    }
+
+    // RESOURCES ACTIONS
+    function openAddResourceModal() {
+      openModal("Add Resource to Library", `
+        <form id="resForm" class="space-y-3 text-xs">
+          <div><label class="block mb-1">Title</label><input id="rTitle" placeholder="e.g. VAF Thread: IO-360 Cold Start Technique" class="input-tech" required /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block mb-1">Category</label>
+              <select id="rCat" class="input-tech">
+                <option>Van's RV-7</option><option>Lycoming Engine</option><option>Bowman Field (KLOU)</option><option>FAA & Regulatory</option><option>Parts & Suppliers</option><option>Personal / Local</option>
+              </select>
+            </div>
+            <div><label class="block mb-1">Tags (comma-separated)</label><input id="rTags" placeholder="Baffles, Wiring, Local" class="input-tech" /></div>
+          </div>
+          <div><label class="block mb-1">URL</label><input id="rUrl" type="url" placeholder="https://..." class="input-tech font-mono-tech" required /></div>
+          <div><label class="block mb-1">Notes</label><textarea id="rNotes" rows="2" class="input-tech"></textarea></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Resource</button>
+          </div>
+        </form>
+      `, () => {
+        document.getElementById("resForm").onsubmit = async (e) => {
+          e.preventDefault();
+          state.resources.unshift({
+            id: uid(),
+            title: document.getElementById("rTitle").value.trim(),
+            category: document.getElementById("rCat").value,
+            url: document.getElementById("rUrl").value.trim(),
+            tags: document.getElementById("rTags").value.split(",").map(s => s.trim()).filter(Boolean),
+            notes: document.getElementById("rNotes").value.trim(),
+            pinned: false
+          });
+          await persist();
+          closeModal();
+          renderResourcesTab();
+          showToast("Resource saved to library");
+        };
+      });
+    }
+
+    async function togglePinResource(id) {
+      const r = state.resources.find(x => x.id === id);
+      if (r) { r.pinned = !r.pinned; await persist(); renderResourcesTab(); }
+    }
+
+    async function deleteResource(id) {
+      state.resources = state.resources.filter(x => x.id !== id);
+      await persist();
+      renderResourcesTab();
+    }
+
+    // CHECKLISTS & HANGAR ACTIONS
+    async function toggleChecklistItem(key, id) {
+      const item = (state.checklists[key] || []).find(i => i.id === id);
+      if (item) { item.done = !item.done; await persist(); renderHangarTab(); }
+    }
+
+    async function resetChecklist(key) {
+      (state.checklists[key] || []).forEach(i => i.done = false);
+      await persist();
+      renderHangarTab();
+      showToast("Checklist reset");
+    }
+
+    async function markHangarSystemChecked(id) {
+      const h = state.hangarSystems.find(x => x.id === id);
+      if (!h) return;
+      h.lastChecked = todayISO();
+      h.status = "Good";
+      await persist();
+      renderHangarTab();
+      showToast("Equipment marked checked today");
+    }
+
+    function openAddHangarSystemModal() {
+      openModal("Add Hanger Equipment", `
+        <form id="hsForm" class="space-y-3 text-xs">
+          <div><label class="block mb-1">Equipment Name</label><input id="hsName" placeholder="e.g. CO Detector / Engine Hoist" class="input-tech" required /></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block mb-1">Status</label><select id="hsStat" class="input-tech"><option>Good</option><option>Active</option><option>Standby</option><option>Inspect Soon</option></select></div>
+            <div><label class="block mb-1">Next Inspection Due</label><input id="hsDue" type="date" class="input-tech font-mono-tech" /></div>
+          </div>
+          <div><label class="block mb-1">Notes</label><textarea id="hsNotes" rows="2" class="input-tech"></textarea></div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>
+      `, () => {
+        document.getElementById("hsForm").onsubmit = async (e) => {
+          e.preventDefault();
+          state.hangarSystems.unshift({
+            id: uid(),
+            name: document.getElementById("hsName").value.trim(),
+            status: document.getElementById("hsStat").value,
+            lastChecked: todayISO(),
+            nextDue: document.getElementById("hsDue").value,
+            notes: document.getElementById("hsNotes").value.trim()
+          });
+          await persist();
+          closeModal();
+          renderHangarTab();
+        };
+      });
+    }
+
+    // =========================================================================
+    // DATA BACKUP, RESTORE & SERVER ADAPTER INFO MODAL
+    // =========================================================================
+    function openDataModal() {
+      openModal("Data Backup & Server Upfit Architecture", `
+        <div class="space-y-4 text-xs">
+          <div class="panel-elevated p-3 space-y-1.5">
+            <div class="font-bold flex items-center justify-between">
+              <span>Active Storage Adapter: <span class="font-mono-tech" style="color: var(--accent-green);">${storage.name}</span></span>
+              <span class="badge badge-cyan font-mono-tech">Schema v${state.schemaVersion}</span>
+            </div>
+            <p style="color: var(--text-secondary);">
+              Last saved: <span class="font-mono-tech">${escapeHTML(state.updatedAt)}</span>. All reads/writes flow through an async <code>StorageAdapter</code> interface—swap <code>LocalStorageAdapter</code> for <code>RestApiAdapter</code> when you move to a server.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportBackupJSON()" class="btn btn-primary">Export JSON Backup</button>
+            <label class="btn btn-cyan cursor-pointer">
+              Import JSON Backup
+              <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+            </label>
+            <button onclick="exportPersonalData()" class="btn btn-primary">Export Personal Data</button>
+            <label class="btn btn-cyan cursor-pointer">
+              Import Personal Data
+              <input type="file" accept=".json,application/json" class="hidden" onchange="importPersonalData(event)" />
+            </label>
+            <button onclick="downloadDataOverview()" class="btn">Download Overview (.html)</button>
+            <button onclick="clearSampleRecords()" class="btn">Clear Sample Records</button>
+            <button onclick="reloadSampleRecords()" class="btn">Reload Sample Records</button>
+            <button onclick="resetDemoData()" class="btn btn-danger ml-auto">Full Reset</button>
+          </div>
+          <p class="mt-3" style="color:var(--text-secondary)">Personal JSON includes section annotations for review and reimport. Import replaces personal records while preserving unchanged sample records. Edited or uncertain records are kept. Sample controls affect records only; aircraft profile and settings remain.</p>
+        </div>
+      `);
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `pats-hanger-${state.aircraft.tailNumber}-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON downloaded");
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.aircraft || !parsed.maintenanceLogs) throw new Error("Invalid backup file");
+          state = parsed;
+          await persist();
+          closeModal();
+          renderAll();
+          showToast("Hangar data restored from JSON!");
+        } catch (err) {
+          alert("Could not import backup: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function resetDemoData() {
+      if (!confirm("Replace the entire workspace, including personal data, with defaults? Export a backup first.")) return;
+      state = getDefaultState();
+      await persist();
+      closeModal();
+      renderAll();
+      showToast("Full workspace reset");
+    }
+
+    function dataCopy(value) { return JSON.parse(JSON.stringify(value)); }
+    function dataCanonical(value) {
+      if (Array.isArray(value)) return value.map(dataCanonical);
+      if (value && typeof value === "object") {
+        const out = {};
+        Object.keys(value).filter(k => !["id", "createdAt", "updatedAt", "_demoRecord", "_demoFingerprint"].includes(k)).sort().forEach(k => Object.defineProperty(out, k, { value: dataCanonical(value[k]), enumerable: true, writable: true, configurable: true }));
+        return out;
+      }
+      return value;
+    }
+    function dataFingerprint(value) { return JSON.stringify(dataCanonical(value)); }
+    function dataStripMeta(value) {
+      if (Array.isArray(value)) return value.map(dataStripMeta);
+      if (value && typeof value === "object") {
+        const out = {};
+        Object.keys(value).filter(k => !["_demoRecord", "_demoFingerprint"].includes(k)).forEach(k => Object.defineProperty(out, k, { value: dataStripMeta(value[k]), enumerable: true, writable: true, configurable: true }));
+        return out;
+      }
+      return value;
+    }
+    function dataTaggedSeed(seed) {
+      const out = dataCopy(seed);
+      Object.keys(out).forEach(key => {
+        if (Array.isArray(out[key])) out[key] = out[key].map(item => {
+          if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+          const row = dataStripMeta(item);
+          return { ...row, _demoRecord: true, _demoFingerprint: dataFingerprint(row) };
+        });
+      });
+      return out;
+    }
+    function dataSplitRows(rows, seedRows) {
+      const remaining = new Map();
+      (Array.isArray(seedRows) ? seedRows : []).forEach(row => {
+        const fp = dataFingerprint(row);
+        remaining.set(fp, (remaining.get(fp) || 0) + 1);
+      });
+      const demo = [], personal = [];
+      (Array.isArray(rows) ? rows : []).forEach(row => {
+        const fp = dataFingerprint(row);
+        const tagged = !!(row && typeof row === "object" && row._demoRecord === true && row._demoFingerprint === fp);
+        const count = remaining.get(fp) || 0;
+        if (tagged || count > 0) {
+          demo.push(dataStripMeta(row));
+          if (count > 0) remaining.set(fp, count - 1);
+        } else personal.push(dataStripMeta(row));
+      });
+      return { demo, personal };
+    }
+    function dataPersonalState(current, seed) {
+      const out = dataStripMeta(dataCopy(current));
+      Object.keys(current).forEach(key => {
+        if (Array.isArray(current[key])) out[key] = dataSplitRows(current[key], seed[key]).personal;
+      });
+      return out;
+    }
+    function dataPreserveResources(currentRows, seedRows) {
+      const resources = (Array.isArray(currentRows) ? currentRows : []).map(dataStripMeta);
+      const keyOf = resource => JSON.stringify([
+        resource && typeof resource === "object" ? (resource.title || resource.t || "") : "",
+        resource && typeof resource === "object" ? (resource.url || resource.u || "") : ""
+      ]);
+      const present = new Set(resources.map(keyOf));
+      (Array.isArray(seedRows) ? seedRows : []).forEach(resource => {
+        const clean = dataStripMeta(resource), key = keyOf(clean);
+        if (!present.has(key)) { resources.push(clean); present.add(key); }
+      });
+      return resources;
+    }
+    function dataDescriptions(data) {
+      const known = {
+        aircraft: "Aircraft identity, configuration, and user-entered operating details.",
+        settings: "Personal application preferences and local workspace settings.",
+        maintenanceLogs: "Maintenance records and notes entered by the user.",
+        squawks: "Discrepancies, status, and resolution details.",
+        projects: "User projects and associated planning details.",
+        flights: "Flight entries and associated times, routes, and notes.",
+        tools: "Tools and equipment tracked in the hangar.",
+        resources: "Personal resource entries; unchanged built-in sample references are omitted.",
+        hangarSystems: "Hangar equipment and maintenance details tracked by the user.",
+        checklists: "User-authored or edited checklist records."
+      };
+      return Object.fromEntries(Object.keys(data).map(key => [key, known[key] || "User-editable workspace data stored under this category."]));
+    }
+    function dataPayload() {
+      const seed = dataTaggedSeed(getDefaultState()), data = dataPersonalState(state, seed);
+      return { format: "pats-hanger-personal-data", version: 1, app: "hydrogen", exportedAt: new Date().toISOString(),
+        annotations: { purpose: "Personal records only; unchanged demo records are omitted.", sections: dataDescriptions(data),
+          commonFields: { id: "Record identifier.", notes: "User-entered notes.", status: "Current user-selected status.", date: "Associated date." } }, data };
+    }
+    function dataDownload(name, content, type) {
+      const url = URL.createObjectURL(new Blob([content], { type }));
+      const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function exportPersonalData() {
+      dataDownload("pats-hangar-hydrogen-personal-" + todayISO() + ".json", JSON.stringify(dataPayload(), null, 2), "application/json");
+      showToast("Annotated personal data downloaded.");
+    }
+    function dataEscapeHtml(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function downloadDataOverview() {
+      const payload = dataPayload();
+      const sections = Object.entries(payload.data).map(([key, value]) => {
+        const title = key.replace(/([A-Z])/g, " $1").replace(/^./, c => c.toUpperCase());
+        const rows = Array.isArray(value) ? (value.map((record, index) => {
+          const item = record && typeof record === "object" ? record : { value: record };
+          const label = item.title || item.name || item.text || item.id || ("Entry " + (index + 1));
+          const fields = Object.entries(item).map(([field, val]) => `<tr><th>${dataEscapeHtml(field)}</th><td><pre>${dataEscapeHtml(typeof val === "object" && val !== null ? JSON.stringify(val, null, 2) : val)}</pre></td></tr>`).join("");
+          return `<details><summary>${dataEscapeHtml(label)}</summary><table>${fields}</table></details>`;
+        }).join("") || "<p>None.</p>") : value && typeof value === "object" ? `<table>${Object.entries(value).map(([field, val]) => `<tr><th>${dataEscapeHtml(field)}</th><td><pre>${dataEscapeHtml(typeof val === "object" && val !== null ? JSON.stringify(val, null, 2) : val)}</pre></td></tr>`).join("")}</table>` : `<p>${dataEscapeHtml(value)}</p>`;
+        return `<section><h2>${dataEscapeHtml(title)} <small>(${Array.isArray(value) ? value.length : ""})</small></h2><p>${dataEscapeHtml(payload.annotations.sections[key])}</p>${rows}</section>`;
+      }).join("");
+      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pat's Hanger Hydrogen data overview</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#17212b}h1{border-bottom:2px solid #526779;padding-bottom:.5rem}section{margin:2rem 0}details{margin:.6rem 0;border:1px solid #ccd5dc;padding:.7rem}summary{cursor:pointer;font-weight:650}table{border-collapse:collapse;width:100%;margin-top:.6rem}th,td{border:1px solid #d7dfe5;padding:.5rem;text-align:left;vertical-align:top}th{width:20%;background:#f2f5f7}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}small{color:#637381;font-size:.75em}</style></head><body><h1>Pat's Hanger — Hydrogen Personal Data Overview</h1><p>Generated ${dataEscapeHtml(payload.exportedAt)}. Includes personal records and user-editable profile/settings. Unchanged demo records are omitted; edited or uncertain records are retained as personal.</p>${sections}</body></html>`;
+      dataDownload("pats-hangar-hydrogen-overview-" + todayISO() + ".html", html, "text/html");
+      showToast("Self-contained overview report downloaded.");
+    }
+    function dataRestorePersonal(current, seed, payload) {
+      if (!payload || payload.format !== "pats-hanger-personal-data" || payload.version !== 1 || payload.app !== "hydrogen" || !payload.data || typeof payload.data !== "object" || Array.isArray(payload.data)) throw new Error("This is not a supported Hydrogen personal-data file.");
+      const next = dataCopy(current), input = payload.data;
+      const unknown = Object.keys(input).filter(key => !Object.prototype.hasOwnProperty.call(seed, key) && !["createdAt", "updatedAt"].includes(key));
+      if (unknown.length) throw new Error("Unsupported data section: " + unknown[0]);
+      Object.keys(seed).forEach(key => {
+        if (!Object.prototype.hasOwnProperty.call(input, key)) throw new Error("Missing data section: " + key);
+        const expected = seed[key], value = input[key];
+        if (Array.isArray(expected)) {
+          if (!Array.isArray(value) || value.some(item => !item || typeof item !== "object" || Array.isArray(item))) throw new Error("Missing or invalid collection: " + key);
+          next[key] = [...dataSplitRows(current[key], seed[key]).demo, ...value.map(dataStripMeta)];
+        } else if (Object.prototype.hasOwnProperty.call(input, key)) {
+          if (expected && typeof expected === "object") {
+            if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid data section: " + key);
+          } else if (typeof value !== typeof expected) throw new Error("Invalid data field: " + key);
+          next[key] = dataStripMeta(value);
+        }
+      });
+      return next;
+    }
+    async function importPersonalData(event) {
+      const file = event.target.files && event.target.files[0]; if (!file) return;
+      try {
+        const payload = JSON.parse(await file.text()), seed = dataTaggedSeed(getDefaultState());
+        state = dataRestorePersonal(state, seed, payload);
+        await persist(); closeModal(); renderAll();
+        showToast("Personal data replaced; demo records were preserved.");
+      } catch (err) { alert("Could not import personal data: " + (err.message || "invalid file") + ". Nothing was changed."); }
+      event.target.value = "";
+    }
+    async function clearSampleRecords() {
+      if (!confirm("Clear unchanged sample/demo records? Edited or uncertain records and built-in resources/references will be preserved. Aircraft profile and settings remain.")) return;
+      const seed = dataTaggedSeed(getDefaultState()), out = dataPersonalState(state, seed);
+      out.resources = dataPreserveResources(state.resources, seed.resources);
+      state = out;
+      await persist(); closeModal(); renderAll(); showToast("Sample data cleared; built-in resources and references retained.");
+    }
+    async function reloadSampleRecords() {
+      if (!confirm("Reload sample/demo records? Personal records and edits to sample records will be preserved as personal records. An edited sample may remain alongside a fresh sample copy.")) return;
+      const seed = dataTaggedSeed(getDefaultState()), out = dataCopy(state);
+      Object.keys(seed).forEach(key => {
+        if (Array.isArray(seed[key])) out[key] = [...dataCopy(seed[key]), ...dataSplitRows(state[key], seed[key]).personal];
+      });
+      state = out; await persist(); closeModal(); renderAll(); showToast("Sample records reloaded.");
+    }
+
+    const RESOURCE_CATEGORIES = ["All", "Van's RV-7", "Lycoming Engine", "Bowman Field (KLOU)", "FAA & Regulatory", "Parts & Suppliers", "Personal / Local"];
+
+    function selectResourceCategory(idx) {
+      resCatFilter = RESOURCE_CATEGORIES[idx] || "All";
+      renderResourcesTab();
+    }
+
+    function updateResourcesGrid() {
+      const q = resSearch.toLowerCase();
+      const sorted = [...state.resources].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      const filtered = sorted.filter(r => {
+        const catOk = resCatFilter === "All" || r.category === resCatFilter;
+        const qOk = !q || r.title.toLowerCase().includes(q) || r.notes.toLowerCase().includes(q) || r.tags.join(" ").toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+      const grid = document.getElementById("resourcesGrid");
+      if (!grid) return;
+      grid.innerHTML = filtered.length === 0
+        ? `<div class="col-span-full panel-card p-6 text-center text-xs" style="color: var(--text-muted);">No resources match your search.</div>`
+        : filtered.map(r => `
+            <div class="panel-card p-4 space-y-2.5 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="badge badge-cyan">${escapeHTML(r.category)}</span>
+                    ${r.pinned ? `<span class="badge badge-amber">PINNED</span>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2 text-xs">
+                    <button onclick="togglePinResource('${r.id}')" class="hover:underline" style="color: var(--accent-amber);">${r.pinned ? 'Unpin' : 'Pin'}</button>
+                    <button onclick="deleteResource('${r.id}')" class="text-red-400 hover:underline">Del</button>
+                  </div>
+                </div>
+                <a href="${escapeHTML(r.url)}" target="_blank" rel="noopener" class="block text-sm font-bold hover:underline" style="color: var(--text-primary);">
+                  ${escapeHTML(r.title)} &#8599;
+                </a>
+                <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">${escapeHTML(r.notes)}</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-2">
+                ${r.tags.map(t => `<span class="badge badge-muted">${escapeHTML(t)}</span>`).join("")}
+              </div>
+            </div>
+          `).join("");
+    }
+
+    function updateLogsList() {
+      const filteredLogs = state.maintenanceLogs.filter(l => {
+        const matchesCat = logCatFilter === "All" || l.category === logCatFilter;
+        const q = logSearch.toLowerCase();
+        const matchesQ = !q || l.summary.toLowerCase().includes(q) || l.details.toLowerCase().includes(q) || (l.compressions || "").toLowerCase().includes(q);
+        return matchesCat && matchesQ;
+      });
+      const countEl = document.getElementById("logCountNum");
+      if (countEl) countEl.textContent = filteredLogs.length;
+      const box = document.getElementById("logsListContainer");
+      if (!box) return;
+      box.innerHTML = filteredLogs.length === 0
+        ? `<div class="text-xs py-6 text-center" style="color: var(--text-muted);">No logbook entries match your filter.</div>`
+        : filteredLogs.map(log => `
+            <div class="panel-elevated p-3.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono-tech text-xs font-bold" style="color: var(--accent-cyan);">${escapeHTML(log.date)}</span>
+                  <span class="badge badge-muted font-mono-tech">Tach ${Number(log.tach).toFixed(1)}</span>
+                  <span class="badge badge-amber">${escapeHTML(log.category)}</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                  <span style="color: var(--text-muted);">By: ${escapeHTML(log.performedBy)}</span>
+                  <button onclick="deleteLog('${log.id}')" class="text-red-400 hover:underline no-print">Delete</button>
+                </div>
+              </div>
+              <div class="text-sm font-semibold">${escapeHTML(log.summary)}</div>
+              <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">${escapeHTML(log.details)}</p>
+              ${log.compressions ? `<div class="text-xs font-mono-tech px-2.5 py-1.5 rounded bg-black/20 inline-block" style="color: var(--accent-green);">Compressions: ${escapeHTML(log.compressions)}</div>` : ''}
+            </div>
+          `).join("");
+    }
+
+    function renderToolsTabPreserveFocus() {
+      const inp = document.getElementById("toolSearchInput");
+      const pos = inp ? inp.selectionStart : null;
+      renderToolsTab();
+      const nextInp = document.getElementById("toolSearchInput");
+      if (nextInp) {
+        nextInp.focus();
+        if (pos !== null) nextInp.setSelectionRange(pos, pos);
+      }
+    }
+
+    function updateWBResults() {
+      const ac = state.aircraft;
+      const fuelLbs = wbInputs.fuelGal * 6;
+      const emptyMom = ac.emptyWeightLbs * ac.emptyArmIn;
+      const pilotMom = wbInputs.pilot * 97.5;
+      const paxMom = wbInputs.passenger * 97.5;
+      const bagMom = wbInputs.baggage * 126.0;
+      const fuelMom = fuelLbs * 80.0;
+      const totalWt = ac.emptyWeightLbs + wbInputs.pilot + wbInputs.passenger + wbInputs.baggage + fuelLbs;
+      const cgArm = (emptyMom + pilotMom + paxMom + bagMom + fuelMom) / totalWt;
+      const inNormal = totalWt <= ac.grossWeightLbs && cgArm >= 78.7 && cgArm <= 86.8;
+      const inAero = totalWt <= ac.aerobaticGrossLbs && cgArm >= 78.7 && cgArm <= 84.8;
+
+      const badge = document.getElementById("wbEnvelopeBadge");
+      if (badge) {
+        badge.className = `badge ${inNormal ? 'badge-green' : 'badge-red'}`;
+        badge.textContent = inNormal ? 'WITHIN ENVELOPE' : 'OVER WEIGHT / CG';
+      }
+      const box = document.getElementById("wbResults");
+      if (box) {
+        box.innerHTML = `
+          <div>
+            <div class="text-[11px]" style="color: var(--text-muted);">Total Weight</div>
+            <div class="text-lg font-bold ${totalWt > ac.grossWeightLbs ? 'text-red-400' : ''}">${totalWt.toFixed(0)} lbs</div>
+            <div class="text-[10px]" style="color: var(--text-muted);">Max ${ac.grossWeightLbs}</div>
+          </div>
+          <div>
+            <div class="text-[11px]" style="color: var(--text-muted);">CG Arm</div>
+            <div class="text-lg font-bold" style="color: var(--accent-cyan);">${cgArm.toFixed(2)}"</div>
+            <div class="text-[10px]" style="color: var(--text-muted);">78.7" – 86.8"</div>
+          </div>
+          <div>
+            <div class="text-[11px]" style="color: var(--text-muted);">Aerobatic</div>
+            <div class="text-lg font-bold ${inAero ? 'text-green-400' : 'text-amber-400'}">${inAero ? 'OK' : 'NO'}</div>
+            <div class="text-[10px]" style="color: var(--text-muted);">&le;${ac.aerobaticGrossLbs} lbs</div>
+          </div>
+        `;
+      }
+    }
+
+    // Boot
+    initApp();
+  </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline Resource Review — Help</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212b;
+      --muted: #52606d;
+      --line: #d6dde4;
+      --panel: #fff;
+      --paper: #f2f5f7;
+      --blue: #1858a8;
+      --amber: #80520a;
+      --green: #205c39;
+      --red: #a32626;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    header { background: #17212b; color: #fff; padding: 24px max(20px, calc((100vw - 980px) / 2)); border-bottom: 4px solid #e4a32b; }
+    header h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 3vw, 2.2rem); }
+    header p { max-width: 800px; margin: 0; color: #dce3e9; }
+    main { max-width: 980px; margin: 20px auto 44px; padding: 0 18px; }
+    nav, section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+    nav { padding: 14px 18px; margin-bottom: 16px; }
+    nav ul { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; }
+    nav a { color: var(--blue); font-weight: 700; }
+    section { margin: 16px 0; padding: 20px; scroll-margin-top: 12px; }
+    h2 { margin: 0 0 10px; font-size: 1.35rem; }
+    h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+    p { margin: 8px 0; }
+    ul, ol { margin-top: 8px; }
+    li { margin: 5px 0; }
+    code { font-family: ui-monospace, Consolas, monospace; background: #edf1f4; padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th, td { border: 1px solid var(--line); padding: 9px; text-align: left; vertical-align: top; }
+    th { background: #e7edf2; }
+    .notice { border-left: 5px solid #e2c26e; background: #fff7df; padding: 12px 14px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .stat { border: 1px solid var(--line); border-radius: 7px; padding: 10px; background: #f8fafb; }
+    .stat strong { display: block; font-size: 1.25rem; }
+    .label { font-weight: 700; }
+    .good { color: var(--green); }
+    .warn { color: var(--amber); }
+    .bad { color: var(--red); }
+    footer { color: var(--muted); font-size: .9rem; }
+    @media (max-width: 680px) {
+      main { padding: 0 10px; }
+      section { padding: 16px; }
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Offline Resource Review — Help</h1>
+    <p>Review an embedded inventory of source-defined resource-page links, search and filter it, add annotations, and export the results.</p>
+  </header>
+  <main>
+    <nav aria-label="Help contents">
+      <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#inventory">Inventory</a></li>
+        <li><a href="#filters">Search and filters</a></li>
+        <li><a href="#assessments">Address assessments</a></li>
+        <li><a href="#decisions">Decisions and notes</a></li>
+        <li><a href="#exports">Exports</a></li>
+        <li><a href="#workflow">Workflow</a></li>
+        <li><a href="#limits">Storage and limits</a></li>
+      </ul>
+    </nav>
+
+    <section id="overview">
+      <h2>Overview</h2>
+      <p><strong>Pat's Hanger — Offline Resource Review</strong> is a static report that shows 92 embedded resource-page entries. The source text says the inventory covers the four apps' Resource Library, Resource Collection, and Research Library pages. It excludes app assets, fonts and CDNs, images, API calls, other-screen links, and custom browser-data links.</p>
+      <p>The URL text is not clickable in the report. The report does not open links or make network requests.</p>
+      <div class="notice">
+        <strong>Scope and safety:</strong> this report is only an address-oriented review and annotation tool. Assessments use URL text already embedded in <code>resource-review.html</code>; they do not verify live content or destinations. Decisions are annotations only and do not change either app source or the four apps.
+      </div>
+    </section>
+
+    <section id="inventory">
+      <h2>Inventory</h2>
+      <p>The embedded inventory contains exactly <strong>92 entries</strong>, grouped by the app label stored in the report:</p>
+      <div class="stat-grid" aria-label="Inventory counts">
+        <div class="stat"><strong>22</strong>Agent</div>
+        <div class="stat"><strong>10</strong>Hydrogen</div>
+        <div class="stat"><strong>18</strong>Luna</div>
+        <div class="stat"><strong>42</strong>Sonnet</div>
+      </div>
+      <p>Each entry supplies an ID, app name and title, source file, label or labels, category or categories, URL, host, source-reference details, address assessment, and confidence text. Source-reference details include a line, kind, and embedded context where present.</p>
+      <p>The report's table has five columns: Parent app, Resource / reference, Actual URL, Address-only quality / safety assessment, and Your decision.</p>
+    </section>
+
+    <section id="filters">
+      <h2>Search and filters</h2>
+      <h3>Search</h3>
+      <p>Type in <strong>Search app, URL, source context</strong>. The search is case-insensitive and compares the text with app name, labels, categories, URL, host, assessment, confidence, source context, source kind, and source line.</p>
+      <h3>Filter by app</h3>
+      <p><strong>App</strong> lists Agent, Hydrogen, Luna, and Sonnet, plus <strong>All apps</strong>.</p>
+      <h3>Filter by decision</h3>
+      <p><strong>Decision</strong> offers Unreviewed, Keep, Disable, and Remove, plus <strong>All decisions</strong>.</p>
+      <p>The status line reports matching entries out of the 92-entry inventory and the number marked Disable or Remove. With no matching rows, the table shows <strong>No matching entries.</strong></p>
+    </section>
+
+    <section id="assessments">
+      <h2>Address-only safety assessments</h2>
+      <p>These classifications are based only on the URL strings. The report performs no DNS, certificate, reputation, malware, account-identity, or live-page check.</p>
+      <table>
+        <thead><tr><th>Assessment</th><th>Count</th><th>Meaning in the report</th></tr></thead>
+        <tbody>
+          <tr><td><span class="warn">UNVERIFIED — HTTPS is present…</span></td><td>57</td><td>HTTPS text is present, but the address alone cannot establish trust or content quality.</td></tr>
+          <tr><td><span class="good">Lower apparent address concern…</span></td><td>33</td><td>The address uses HTTPS text and a .gov-style hostname, but identity and content are not verified.</td></tr>
+          <tr><td><span class="bad">FLAG — plain HTTP…</span></td><td>2</td><td>The address is plain HTTP and is described as not protected by TLS.</td></tr>
+        </tbody>
+      </table>
+      <p>The two plain-HTTP entries are <code>www.heilmannpub.com</code> and <code>www.rv7factory.com</code>. Neither address is opened or checked by the report.</p>
+      <p>HTTPS text and a .gov-style hostname are not authentication or reputation checks. The report also does not establish link availability, redirects, certificates, DNS identity, malware status, or live page content.</p>
+    </section>
+
+    <section id="decisions">
+      <h2>Decisions and notes</h2>
+      <p>Each row has a decision select and an optional note area labeled with the app name and URL.</p>
+      <table>
+        <thead><tr><th>Decision</th><th>Effect in this report</th></tr></thead>
+        <tbody>
+          <tr><td>Unreviewed</td><td>The initial state stored for each inventory entry.</td></tr>
+          <tr><td>Keep</td><td>Marks the entry as kept in the in-page review.</td></tr>
+          <tr><td>Disable</td><td>Marks the entry for disable in the in-page review; no app link is changed.</td></tr>
+          <tr><td>Remove</td><td>Marks the entry for remove in the in-page review; no app link is changed.</td></tr>
+        </tbody>
+      </table>
+      <p>Changing the select updates the matching entry immediately and rerenders the table and status. Typing a note updates that entry immediately. Closing or reloading the page starts from the embedded inventory again, with decisions reset and notes cleared.</p>
+      <p><strong>Reset decisions</strong> changes every entry to Unreviewed, clears every note, and rerenders the report. It has no confirmation step and does not change app files or links.</p>
+    </section>
+
+    <section id="exports">
+      <h2>Exports</h2>
+      <h3>Export decisions (JSON)</h3>
+      <p><strong>Export decisions (JSON)</strong> downloads <code>hanger-resource-review-decisions.json</code>. The source sets the format to <code>pat-hanger-resource-review-v2</code>, adds an ISO export timestamp, and exports every inventory entry with its ID, app fields, source file, labels, categories, URL, host, source references, assessment, confidence, decision, and note.</p>
+      <h3>Export report (CSV)</h3>
+      <p><strong>Export report (CSV)</strong> downloads <code>hanger-resource-review.csv</code>. The file is UTF-8 with a BOM; all fields are quoted. Columns include app, app title, source file, labels, categories, URL, host, assessment, confidence, decision, note, source lines, and source kinds.</p>
+      <h3>What exports do not do</h3>
+      <p>The download only creates a local browser file. It does not send or import data, merge with an app, or modify app source files. The report footer says to provide the exported JSON file to send edits back for processing.</p>
+    </section>
+
+    <section id="workflow">
+      <h2>User workflow</h2>
+      <ol>
+        <li>Choose <strong>All apps</strong> or select Agent, Hydrogen, Luna, or Sonnet.</li>
+        <li>Use <strong>Search</strong> or <strong>Decision</strong> to narrow the rows.</li>
+        <li>Open <strong>Source context</strong> on an entry to inspect its embedded source-reference line, kind, and text.</li>
+        <li>Read the address assessment and confidence text.</li>
+        <li>Set the row to Unreviewed, Keep, Disable, or Remove.</li>
+        <li>Add an optional note for the row.</li>
+        <li>Use JSON for the complete handoff record or CSV for a quoted spreadsheet-oriented report.</li>
+        <li>Use <strong>Reset decisions</strong> if all decisions and notes should be cleared.</li>
+      </ol>
+      <p>For a focused unfinished queue, select <strong>Unreviewed</strong> in the Decision filter. To review marked entries, select Disable or Remove.</p>
+    </section>
+
+    <section id="limits">
+      <h2>Storage and limitations</h2>
+      <p>The inventory is embedded in <code>resource-review.html</code>; the report does not load or synchronize a separate inventory.</p>
+      <p>Decisions and notes exist only in the page's JavaScript memory. The source does not show browser-storage or server persistence calls. Reloading or closing the page discards unexported annotations. Export is the only implemented way to retain them outside the open page.</p>
+      <p>The address text is a snapshot embedded in this report. This help audit reviewed <code>resource-review.html</code> only and could not confirm the current state of any parent app file or live resource page.</p>
+      <p>Exported data is not automatically sent anywhere or imported back into a report or app. The implemented Reset action only clears the in-memory decisions and notes.</p>
+    </section>
+
+    <footer>
+      This help page describes behavior visible in <code>resource-review.html</code>. No external links or assets are used.
+    </footer>
+  </main>
+</body>
+</html>

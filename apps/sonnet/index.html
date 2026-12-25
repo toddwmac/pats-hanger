@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pat's Hanger — Hangar 12, Bowman Field (KLOU)</title>
+<meta name="description" content="Private hangar, aircraft, tool and project management for a Lycoming-powered Van's RV-7 at Bowman Field, Louisville KY.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EDE7DA; --paper-2:#E5DDCC; --paper-3:#D9D0BB; --rule:#C9BFA8; --inset:#F6F2E8;
+  --ink:#16130F; --ink-2:#4A443A; --ink-3:#7C7466;
+  --steel:#22272A; --steel-2:#2C3236; --steel-3:#3A4145;
+  --zinc:#B6AE33; --zinc-dk:#8A8324; --zinc-lt:#DCD66E;
+  --orange:#D9531E; --orange-pale:#F6E7DE;
+  --rail:212px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:Archivo,"Helvetica Neue",Arial,sans-serif; font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.055;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1,h2,h3,h4{margin:0;font-weight:700}
+a{color:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.num{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+
+/* ─────────── RAIL ─────────── */
+.rail{
+  position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:50;
+  background:var(--steel);color:#A9A497;display:flex;flex-direction:column;
+  border-right:1px solid #000; box-shadow:2px 0 6px rgba(0,0,0,.14);
+}
+.rail .brand{padding:17px 16px 13px;border-bottom:1px solid var(--steel-3)}
+.brand .mark{font:800 25px/1 Archivo;letter-spacing:-.03em;color:#EDE7DA}
+.brand .mark span{color:var(--zinc)}
+.brand .sub{font:500 9px/1.5 "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--zinc);margin-top:7px}
+.nav{flex:1;overflow-y:auto;padding:8px 0}
+.nav a{
+  display:flex;gap:9px;align-items:baseline;padding:9px 15px;text-decoration:none;
+  font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.15em;text-transform:uppercase;
+  color:#A9A497;border-left:3px solid transparent;transition:background .14s,color .14s;
+}
+.nav a .n{color:#5E656A;font-size:9.5px;letter-spacing:.1em}
+.nav a:hover{background:var(--steel-2);color:#EDE7DA}
+.nav a.active{background:var(--zinc);color:var(--ink);border-left-color:#100E0B}
+.nav a.active .n{color:var(--ink);opacity:.55}
+.railfoot{padding:13px 16px 15px;border-top:1px solid var(--steel-3);font:400 10px/1.75 "IBM Plex Mono",monospace;color:#7E858A;letter-spacing:.05em}
+.railfoot .np{display:block;font:700 18px/1 Archivo;color:#EDE7DA;letter-spacing:.01em;margin-bottom:7px}
+.railfoot .np em{font-style:normal;color:var(--zinc)}
+.railfoot .dot{display:inline-block;width:6px;height:6px;background:var(--zinc);border-radius:50%;margin-right:5px}
+
+/* ─────────── SHELL ─────────── */
+.shell{margin-left:var(--rail);min-height:100vh;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:2px solid var(--ink);
+  display:flex;align-items:center;gap:16px;padding:9px 26px;
+}
+.link-warning-control{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--rule);font:500 10px/1 "IBM Plex Mono",monospace;white-space:nowrap;cursor:pointer}
+.link-warning-control input{width:15px;height:15px;margin:0;accent-color:var(--zinc-dk)}
+.crumb{font:500 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.19em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+.crumb b{color:var(--ink)}
+.crumb i{font-style:normal;color:var(--zinc-dk);padding:0 6px}
+.spacer{flex:1}
+.gsearch{
+  width:246px;background:var(--inset);border:1px solid var(--rule);border-bottom:2px solid var(--ink);
+  padding:7px 9px;font:400 11px/1 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);
+}
+.gsearch:focus{outline:none;border-color:var(--zinc-dk);box-shadow:0 0 0 2px rgba(182,174,51,.35)}
+.clock{font:500 11.5px/1 "IBM Plex Mono",monospace;letter-spacing:.07em;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.view{flex:1;width:100%;max-width:1260px;padding:24px 26px 54px}
+
+/* ─────────── MANUAL SPREAD ─────────── */
+.spread{
+  display:grid;grid-template-columns:172px minmax(0,1fr);gap:30px;
+  border-top:2px solid var(--ink);padding-top:13px;margin-top:36px;
+  animation:rise .32s ease-out backwards;animation-delay:calc(var(--i,0)*55ms);
+}
+.spread:first-child{margin-top:0;border-top:0;padding-top:0}
+.sec-no{font:500 10.5px/1.5 "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.sec-no b{display:block;font:800 20px/1.08 Archivo;letter-spacing:-.02em;color:var(--ink);margin-top:6px}
+.mnote{font:400 11px/1.65 "IBM Plex Mono",monospace;color:var(--ink-3);margin-top:14px;border-left:2px solid var(--zinc);padding-left:9px}
+.mnote b{color:var(--ink-2)}
+.h-sec{font:700 26px/1.08 Archivo;letter-spacing:-.02em;text-transform:uppercase}
+.h-sub{font:600 15px/1.3 Archivo;letter-spacing:-.01em;margin-top:22px}
+.kicker{font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin-bottom:9px}
+.lede{font-size:14.5px;color:var(--ink-2);max-width:74ch;margin-top:9px}
+.hr{height:0;border-top:1px solid var(--rule);margin:20px 0}
+.hr-heavy{height:0;border-top:2px solid var(--ink);margin:22px 0}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+
+/* ─────────── DATA PLATE ─────────── */
+.plate{
+  position:relative;overflow:hidden;padding:24px 26px 20px;border:1px solid #5E6360;
+  background:linear-gradient(152deg,#D2D4CF 0%,#AAAEA9 34%,#C0C4BE 56%,#9BA09C 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.28),0 2px 0 rgba(0,0,0,.13);
+}
+.plate::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background:repeating-linear-gradient(92deg,rgba(255,255,255,.07) 0 2px,rgba(0,0,0,.035) 2px 4px);
+}
+.rivet{position:absolute;width:12px;height:12px;border-radius:50%;z-index:2;
+  background:radial-gradient(circle at 33% 28%,#F4F5F2,#9DA29E 52%,#575C59);
+  box-shadow:0 1px 1.5px rgba(0,0,0,.4),inset 0 0 2px rgba(0,0,0,.45)}
+.rivet.tl{top:9px;left:9px}.rivet.tr{top:9px;right:9px}.rivet.bl{bottom:9px;left:9px}.rivet.br{bottom:9px;right:9px}
+.plate .p-top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;position:relative;z-index:3}
+.plate .p-n{font:800 clamp(46px,7.4vw,84px)/.86 Archivo;letter-spacing:-.035em;color:#3B403E;text-shadow:0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(0,0,0,.22)}
+.plate .p-model{font:500 11px/1.7 "IBM Plex Mono",monospace;letter-spacing:.17em;text-transform:uppercase;color:#2E3331;position:relative;z-index:3}
+.plate .p-tag{font:600 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.15em;text-transform:uppercase;background:#22272A;color:var(--zinc);padding:5px 8px;white-space:nowrap;position:relative;z-index:3}
+.plate .p-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:12px 20px;margin-top:20px;position:relative;z-index:3;border-top:1px solid rgba(0,0,0,.28);padding-top:14px}
+.p-grid .k{font:500 9px/1.3 "IBM Plex Mono",monospace;letter-spacing:.17em;text-transform:uppercase;color:#4C514F}
+.p-grid .v{font:600 14px/1.35 Archivo;color:#141715;margin-top:3px;font-variant-numeric:tabular-nums}
+.p-grid .v.mono{font-family:"IBM Plex Mono",monospace;font-size:13px}
+
+/* ─────────── GAUGES ─────────── */
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:12px;margin-top:12px}
+.gauge{background:var(--paper-2);border:1px solid var(--ink);padding:13px 15px 14px;position:relative;overflow:hidden}
+.gauge .g-l{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font:500 9.5px/1.3 "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--rule);padding-bottom:7px}
+.gauge .g-l b{color:var(--ink);letter-spacing:.1em}
+.gauge svg{display:block;width:100%;height:auto;margin-top:6px;overflow:visible}
+.gauge .g-foot{display:flex;justify-content:space-between;gap:10px;margin-top:2px;font:400 10.5px/1.5 "IBM Plex Mono",monospace;color:var(--ink-2)}
+.gauge .g-foot b{font:800 20px/1 Archivo;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.gauge.warn .g-foot b,.gauge.warn .g-big{color:var(--orange)}
+.arc-bg{fill:none;stroke:#D2C9B3;stroke-width:11}
+.arc-ok{fill:none;stroke:var(--zinc);stroke-width:11;transition:stroke-dashoffset 1.15s cubic-bezier(.2,.85,.25,1)}
+.arc-hot{fill:none;stroke:var(--orange);stroke-width:11}
+.tick{stroke:#8B8474;stroke-width:1.4}
+.needle{transition:transform 1.15s cubic-bezier(.2,.85,.25,1.04);transform-origin:100px 92px}
+.n-hub{fill:#22272A;stroke:#EDE7DA;stroke-width:2}
+.g-big{font:800 34px/1 Archivo;letter-spacing:-.03em;fill:var(--ink);font-variant-numeric:tabular-nums}
+.g-unit{font:500 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;fill:var(--ink-3)}
+
+/* ─────────── PLACARDS ─────────── */
+.placards{display:grid;grid-template-columns:repeat(auto-fit,minmax(166px,1fr));gap:10px}
+.placard{background:var(--paper-2);border:1px solid var(--ink);padding:10px 12px 12px}
+.placard .pl-l{font:500 9px/1.35 "IBM Plex Mono",monospace;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--rule);padding-bottom:6px;margin-bottom:9px}
+.placard .pl-v{font:800 29px/1 Archivo;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.placard .pl-s{font:400 10.5px/1.5 "IBM Plex Mono",monospace;color:var(--ink-2);margin-top:7px}
+.placard.warn{border-color:var(--orange);background:var(--orange-pale)}
+.placard.warn .pl-v,.placard.warn .pl-l{color:var(--orange)}
+.placard.good .pl-v{color:var(--zinc-dk)}
+
+/* ─────────── TABLES ─────────── */
+.tw{overflow-x:auto;border:1px solid var(--ink);background:var(--paper-2)}
+table.dt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
+table.dt caption{text-align:left;padding:9px 11px;background:var(--steel);color:#EDE7DA;font:600 10px/1 "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase}
+table.dt th{background:var(--paper-3);font:500 9.5px/1.4 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;text-align:left;padding:8px 10px;border-bottom:2px solid var(--ink);color:var(--ink-2);white-space:nowrap}
+table.dt td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.dt tbody tr:last-child td{border-bottom:0}
+table.dt tbody tr:hover{background:rgba(182,174,51,.17)}
+table.dt td.r,table.dt th.r{text-align:right}
+.t-ref{font:600 12.5px/1.4 "IBM Plex Mono",monospace;white-space:nowrap}
+.t-sub{font-weight:600}
+.t-dim{color:var(--ink-2);font-size:12.5px;margin-top:2px}
+
+/* ─────────── TAGS / BUTTONS ─────────── */
+.tag{display:inline-block;font:500 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.13em;text-transform:uppercase;border:1px solid var(--ink);padding:4px 7px;background:transparent;white-space:nowrap}
+.tag.ok{background:var(--zinc);border-color:var(--zinc-dk)}
+.tag.hot{background:var(--orange);border-color:#A83C14;color:#fff}
+.tag.mut{color:var(--ink-3);border-color:var(--rule);background:#EFE9DD}
+.tag.steel{background:var(--steel);border-color:var(--steel);color:#EDE7DA}
+.btn{
+  display:inline-block;text-decoration:none;
+  font:600 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.15em;text-transform:uppercase;
+  padding:10px 15px;background:var(--steel);color:#EDE7DA;border:1px solid var(--steel);cursor:pointer;transition:.14s;
+}
+button.tag{cursor:pointer}
+.btn:hover{background:#000;border-color:#000}
+.btn.pri{background:var(--zinc);color:var(--ink);border-color:var(--zinc-dk)}
+.btn.pri:hover{background:var(--zinc-lt);border-color:var(--zinc-dk)}
+.btn.gh{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.gh:hover{background:var(--ink);color:var(--paper)}
+.btn.sm{padding:6px 10px;font-size:9.5px;letter-spacing:.13em}
+.btn.xs{padding:4px 7px;font-size:9px;letter-spacing:.12em}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ─────────── FORMS ─────────── */
+.f-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(184px,1fr));gap:13px}
+label.f{display:block;font:500 9.5px/1 "IBM Plex Mono",monospace;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-3);margin:0 0 6px}
+input,select,textarea{
+  width:100%;font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--inset);
+  border:1px solid var(--rule);border-bottom:2px solid var(--ink);padding:8px 9px;color:var(--ink);
+}
+textarea{resize:vertical;min-height:78px;line-height:1.55}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--zinc-dk);box-shadow:0 0 0 2px rgba(182,174,51,.32)}
+input[type=checkbox]{width:auto;accent-color:var(--zinc-dk)}
+.form-bar{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.hint{font:400 11px/1.6 "IBM Plex Mono",monospace;color:var(--ink-3);margin-top:8px}
+
+/* ─────────── PANELS / LISTS ─────────── */
+.panel{background:var(--paper-2);border:1px solid var(--ink);padding:15px 16px}
+.panel-h{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--steel);color:#EDE7DA;padding:9px 13px;font:600 10px/1 "IBM Plex Mono",monospace;letter-spacing:.19em;text-transform:uppercase}
+.panel-h .tag{border-color:var(--zinc);color:var(--zinc)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.cols-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+
+/* squawk rows */
+.squawk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:13px;align-items:start;padding:12px 14px;border-bottom:1px solid var(--rule);background:var(--paper-2);transition:.14s}
+.squawk:last-child{border-bottom:0}
+.squawk:hover{background:rgba(182,174,51,.14)}
+.squawk .sq-t{font-weight:700;font-size:14.5px}
+.squawk .sq-d{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+.squawk .sq-m{font:400 10.5px/1.6 "IBM Plex Mono",monospace;color:var(--ink-3);margin-top:5px}
+.squawk.done .sq-t{text-decoration:line-through;color:var(--ink-3)}
+
+/* logbook */
+.log{border:1px solid var(--ink);background:#F3EEE2}
+.log-e{display:grid;grid-template-columns:126px minmax(0,1fr);gap:16px;padding:13px 15px;border-bottom:1px solid var(--rule);
+  background-image:repeating-linear-gradient(transparent,transparent 25px,rgba(22,19,15,.05) 25px,rgba(22,19,15,.05) 26px)}
+.log-e:last-child{border-bottom:0}
+.log-e .l-d{font:500 11px/1.7 "IBM Plex Mono",monospace;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.log-e .l-d b{display:block;color:var(--ink);font-size:13px}
+.log-e .l-t{font-size:14px;line-height:1.62}
+.log-e .l-s{font:400 10.5px/1.6 "IBM Plex Mono",monospace;color:var(--ink-3);margin-top:6px;letter-spacing:.05em}
+.log-e .l-c{display:inline-block;margin-bottom:6px}
+
+/* projects */
+.proj{border:1px solid var(--ink);background:var(--paper-2);margin-bottom:14px}
+.proj-h{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;background:var(--paper-3);border-bottom:1px solid var(--ink)}
+.proj-h .p-t{font:700 17px/1.2 Archivo;letter-spacing:-.015em}
+.proj-h .p-m{font:400 10.5px/1.6 "IBM Plex Mono",monospace;color:var(--ink-2);margin-top:4px}
+.proj-h .p-pct{font:800 30px/1 Archivo;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.bar{height:9px;background:#DED6C2;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--zinc);transition:width .55s cubic-bezier(.2,.85,.25,1)}
+.bar i.hot{background:var(--orange)}
+.task{display:flex;gap:11px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid var(--rule);cursor:pointer;transition:.13s}
+.task:last-of-type{border-bottom:0}
+.task:hover{background:rgba(182,174,51,.16)}
+.task .\boxed{width:16px;height:16px;flex:0 0 auto;margin-top:2px;border:1.5px solid var(--ink);background:var(--inset);display:grid;place-items:center;font:700 11px/1 Archivo;color:transparent;transition:.13s}
+.task.done .\boxed{background:var(--zinc);color:var(--ink)}
+.task.done .t-txt{color:var(--ink-3);text-decoration:line-through}
+.task .t-txt{font-size:14px}
+.task .t-meta{font:400 10.5px/1.5 "IBM Plex Mono",monospace;color:var(--ink-3);margin-top:3px}
+
+/* resources */
+.res-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--paper-2);border:1px solid var(--ink);padding:11px 12px}
+.chip{
+  font:500 10px/1 "IBM Plex Mono",monospace;letter-spacing:.13em;text-transform:uppercase;
+  padding:7px 10px;border:1px solid var(--rule);background:var(--inset);color:var(--ink-2);cursor:pointer;transition:.13s;
+}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip.on{background:var(--zinc);border-color:var(--zinc-dk);color:var(--ink)}
+.res-group{margin-top:26px}
+.res-h{position:sticky;top:47px;z-index:8;background:var(--paper);display:flex;gap:12px;align-items:center;
+  padding:7px 0 6px;border-bottom:2px solid var(--ink);font:600 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase}
+.res-h span{color:var(--ink-3);letter-spacing:.1em}
+.res{display:grid;grid-template-columns:70px minmax(0,1fr) 78px;gap:15px;padding:12px 4px;border-bottom:1px solid var(--rule);align-items:start;transition:.14s}
+.res:hover{background:rgba(182,174,51,.17);padding-left:9px}
+.res .r-t{font-weight:700;font-size:15px;letter-spacing:-.01em;text-decoration:none;border-bottom:1px solid transparent}
+.res:hover .r-t{border-bottom-color:var(--ink)}
+.res .r-d{font-size:13px;color:var(--ink-2);margin-top:4px;max-width:76ch}
+.res .r-u{font:400 10.5px/1.5 "IBM Plex Mono",monospace;color:var(--ink-3);margin-top:5px;word-break:break-all}
+.res .r-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.res .r-go{font:600 10px/1.4 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;text-align:right;color:var(--ink-3);text-decoration:none}
+.res:hover .r-go{color:var(--ink)}
+.res .r-go span{display:block;font-size:17px;line-height:1}
+.empty{border:1px dashed var(--rule);background:var(--inset);padding:26px 20px;text-align:center;
+  font:400 12.5px/1.7 "IBM Plex Mono",monospace;color:var(--ink-3)}
+
+/* ─────────── MATERIAL BAND ─────────── */
+.band{position:relative;margin:0 -26px 30px;height:206px;overflow:hidden;background:var(--steel);
+  border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.band img{width:100%;height:100%;object-fit:cover;object-position:center 58%;
+  filter:grayscale(1) contrast(1.12) brightness(.88);opacity:.8}
+.band::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:multiply;
+  background:linear-gradient(103deg,rgba(182,174,51,.5) 0%,rgba(34,39,42,.35) 52%,rgba(217,83,30,.3) 100%)}
+.band::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.16;
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 1px,transparent 1px 3px)}
+.band .cap{position:absolute;left:16px;bottom:14px;z-index:4;max-width:calc(100% - 32px);
+  font:500 10px/1.7 "IBM Plex Mono",monospace;letter-spacing:.17em;text-transform:uppercase;color:#EDE7DA;
+  background:rgba(18,16,13,.78);border-left:3px solid var(--zinc);padding:8px 12px}
+.band + .spread{margin-top:0;border-top:0;padding-top:16px}
+
+/* hangar plan */
+.plan-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.65fr);gap:14px}
+.plan{border:1px solid var(--ink);background:#E7E0D0;padding:12px;position:relative}
+.plan svg{display:block;width:100%;height:auto}
+.zone{cursor:pointer}
+.zone .z-fill{fill:rgba(182,174,51,0);pointer-events:all;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:5 4;transition:fill .16s}
+.zone:hover .z-fill{fill:rgba(182,174,51,.32)}
+.zone.on .z-fill{fill:rgba(182,174,51,.55);stroke-width:2;stroke-dasharray:none}
+.zone text{font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:.14em;fill:#16130F;text-transform:uppercase;pointer-events:none}
+.zone.on text.z-n{font-weight:600}
+.pl-tag{font-family:"IBM Plex Mono",monospace;font-size:7.5px;letter-spacing:.1em;fill:#4A443A}
+.check{display:flex;gap:11px;align-items:flex-start;padding:10px 13px;border-bottom:1px solid var(--rule);cursor:pointer;transition:.13s}
+.check:last-child{border-bottom:0}
+.check:hover{background:rgba(182,174,51,.16)}
+.check.done .c-txt{color:var(--ink-3);text-decoration:line-through}
+.check .\boxed{width:16px;height:16px;flex:0 0 auto;margin-top:2px;border:1.5px solid var(--ink);background:var(--inset);display:grid;place-items:center;font:700 11px/1 Archivo;color:transparent}
+.check.done .\boxed{background:var(--zinc);color:var(--ink)}
+.c-txt{font-size:14px}
+
+/* meters (qty) */
+.qty{display:flex;gap:0;align-items:stretch;border:1px solid var(--rule);width:max-content;background:var(--inset)}
+.qty button{border:0;background:var(--paper-3);width:26px;cursor:pointer;font:700 13px/1 Archivo;color:var(--ink);border-right:1px solid var(--rule)}
+.qty button:last-child{border-right:0;border-left:1px solid var(--rule)}
+.qty button:hover{background:var(--zinc)}
+.qty span{min-width:44px;display:grid;place-items:center;font:600 12.5px/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.low{color:var(--orange);font-weight:700}
+
+/* footer */
+.foot{margin-top:auto;border-top:2px solid var(--ink);padding:18px 26px 28px;
+  display:flex;gap:26px;flex-wrap:wrap;justify-content:space-between;
+  font:400 11.5px/1.85 "IBM Plex Mono",monospace;color:var(--ink-2)}
+.foot b{color:var(--ink);letter-spacing:.09em}
+.foot .fm{color:var(--zinc-dk)}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(20,18,15,.58)}
+.modal[hidden]{display:none}
+.sheet{background:var(--paper);border:1px solid var(--ink);box-shadow:0 22px 48px rgba(0,0,0,.4);width:100%;max-width:660px;max-height:88vh;overflow:auto;animation:rise .22s ease-out}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--steel);color:#EDE7DA;
+  padding:11px 15px;font:600 10.5px/1 "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;position:sticky;top:0}
+.sheet-h button{background:transparent;border:1px solid var(--steel-3);color:#EDE7DA;font:600 10px/1 "IBM Plex Mono",monospace;
+  letter-spacing:.14em;padding:6px 9px;cursor:pointer}
+.sheet-h button:hover{background:var(--orange);border-color:var(--orange)}
+.sheet-b{padding:18px 17px 20px}
+.x{background:none;border:0;font:400 11px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-3);cursor:pointer;padding:6px 8px}
+.x:hover{color:var(--orange)}
+
+@media (max-width:1080px){
+  .spread{grid-template-columns:148px minmax(0,1fr);gap:22px}
+  .plan-wrap{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  :root{--rail:0px}
+  .rail{position:static;width:100%;flex-direction:row;align-items:stretch;overflow-x:auto;border-right:0;border-bottom:1px solid #000}
+  .rail .brand{border-bottom:0;border-right:1px solid var(--steel-3);display:flex;flex-direction:column;justify-content:center;padding:10px 14px}
+  .brand .sub{display:none}
+  .nav{display:flex;padding:0;overflow-x:auto}
+  .nav a{border-left:0;border-bottom:3px solid transparent;padding:14px 13px;white-space:nowrap}
+  .nav a.active{border-left:0;border-bottom-color:#100E0B}
+  .railfoot{display:none}
+  .shell{margin-left:0}
+  .band{margin-left:-16px;margin-right:-16px;height:172px}
+  .topbar{flex-wrap:wrap;gap:10px;padding:9px 16px}
+  .gsearch{width:100%;order:5}
+  .view{padding:20px 16px 44px}
+  .spread{grid-template-columns:1fr;gap:12px;margin-top:30px}
+  .sec-no b{display:inline-block;margin-left:10px;font-size:22px}
+  .res-h{top:0}
+  .foot{padding:16px 16px 26px}
+}
+@media (max-width:620px){
+  .log-e{grid-template-columns:1fr;gap:6px}
+  .res{grid-template-columns:56px minmax(0,1fr);gap:11px}
+  .res .r-go{display:none}
+  .plate .p-top{flex-direction:column;gap:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+@media print{
+  .rail,.topbar,.modal,.btn,.res-bar{display:none!important}
+  .shell{margin-left:0}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<aside class="rail">
+  <div class="brand">
+    <div class="mark">PAT'S <span>HANGER</span></div>
+    <div class="sub">Hangar 12 · KLOU</div>
+  </div>
+  <nav class="nav" id="nav">
+    <a href="help.html" target="_blank" rel="noopener noreferrer"><span class="n">?</span><span>Help</span></a>
+    <a href="#/board"><span class="n">01</span><span>Board</span></a>
+    <a href="#/aircraft"><span class="n">02</span><span>Aircraft</span></a>
+    <a href="#/maintenance"><span class="n">03</span><span>Maintenance</span></a>
+    <a href="#/projects"><span class="n">04</span><span>Projects</span></a>
+    <a href="#/tools"><span class="n">05</span><span>Tools</span></a>
+    <a href="#/hangar"><span class="n">06</span><span>Hangar</span></a>
+    <a href="#/resources"><span class="n">07</span><span>Resources</span></a>
+    <a href="#/data"><span class="n">08</span><span>Data &amp; reports</span></a>
+  </nav>
+  <div class="railfoot">
+    <span class="np" id="railN">N—</span>
+    <span class="dot"></span>Hangar 12 · 40 × 36 ft<br>
+    Bowman Field · LOU, KY<br>
+    Elev 546 ft · Var 04W
+  </div>
+</aside>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="crumb">Pat's Hanger <i>/</i> <b id="crumb">Board</b></div>
+    <div class="spacer"></div>
+    <label class="link-warning-control" title="Toggle confirmation prompts for unverified resource links">
+      <input type="checkbox" data-resource-link-warning aria-label="Warn before opening unverified resource links" checked>
+      <span>Warnings: <b data-resource-link-warning-status>On</b></span>
+    </label>
+    <input id="gsearch" class="gsearch" placeholder="Search the resource library…" aria-label="Search resources">
+    <div class="clock" id="clock">—</div>
+    <button class="btn pri" data-act="open-log">+ Log entry</button>
+  </header>
+
+  <main class="view" id="view">
+    <noscript><div class="empty">Pat's Hanger needs JavaScript enabled — it runs entirely in the browser.</div></noscript>
+  </main>
+
+  <footer class="foot">
+    <div>
+      <b>PAT'S HANGER</b> — private hangar management for a Lycoming-powered Van's RV-7<br>
+      Hangar 12 · Bowman Field (KLOU), 38°13.68′N 085°39.82′W · Louisville, Kentucky<br>
+      Seeded sample data lives in your browser behind one <span class="mono">Store</span> object — swap it for
+      <span class="mono">fetch()</span> when the server lands; no other plumbing changes.
+    </div>
+    <div>
+      Not an aircraft record book. Verify everything against your logbooks, operating limitations,<br>
+      the current FAA Airworthiness Directive search and Van's service documentation.<br>
+      <span class="fm">Build model: Claude Sonnet 4.5 (Anthropic)</span> · single-file HTML/CSS/JS · no build step
+    </div>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   PAT'S HANGER — data seed
+   Sample records for Pat's RV-7 at Hangar 12, Bowman Field.
+   Replace with API responses later; shape stays identical.
+   ═══════════════════════════════════════════════════════════ */
+</script>
+<script id="seed">
+"use strict";
+const D = function(n){ const d = new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+const HANGAR_SOURCES = "https://www.vansaircraft.com/service-information-and-revisions/?aircraft=rv-7&doctype=all&sort=undefined";
+
+const SEED = {
+  meta:{ name:"Pat's Hanger", hangar:"Hangar 12", base:"KLOU", rev:"1.0" },
+  settings:{ warnUnverifiedResourceLinks:true },
+
+  aircraft:{
+    n:"N717PL", model:"Van's RV-7", gear:"Tailwheel", kitSn:"73418", year:"2019",
+    cert:"Experimental — Amateur-Built", certDate:D(-2450),
+    repairman:"Repairman certificate on file (does not transfer on sale)",
+    owner:"Patrick — hangar tenant, Hangar 12",
+    engine:"Lycoming O-360-A1A", hp:"180 hp", engineSn:"L-360-71A-4482", engineTso:"218.6",
+    prop:"Sensenich 72FM8S9-1 (85) — fixed pitch", propSn:"S-88214", propTso:"218.6",
+    empty:"1,114 lb", gross:"1,800 lb (1,600 lb aerobatic)", fuel:"42 gal total, 100LL, wing tanks",
+    oil:"8 qt max / 5–6 qt normal, Phillips 20W-50", baggage:"100 lb",
+    cg:"88.7 – 94.6 in (see your W&B record)", base:"KLOU — Bowman Field, Louisville KY",
+    note:"Seeded sample record — edit every field below and it sticks."
+  },
+
+  meters:{ taf:612.4, tach:182.4, hobbs:402.7, last100:96.4, lastOil:168.4 },
+
+  klou:{
+    elev:"546 ft MSL (surveyed)", var:"04W", twr:"0700–2200 local (Class D; Class E when closed)",
+    freqs:[["ATIS","124.15"],["Tower / CTAF","119.5"],["Ground","121.8"],["Clearance","118.9"],
+           ["UNICOM","122.95"],["App / Dep","132.075"],["ASOS (voice)","502-473-0693"]],
+    rwys:[["06/24","4,358 × 75","asphalt, grooved, MIRL"],["15/33","3,580 × 75","asphalt, MIRL"]],
+    svc:"100LL · Jet A · S4 airframe & powerplant · OX 1–4 · hangars & tiedowns"
+  },
+
+  inspections:[
+    {id:"cond",  name:"Condition inspection", basis:"Operating Limitations — every 12 calendar months. E-AB is exempt from the 91.409 annual/100-hour.", due:D(63),  last:D(-302)},
+    {id:"hr100", name:"100-hour inspection (voluntary)", basis:"Not required by 91.409(b) for experimental — owner policy on this airframe.", dueH:196.4, lastH:96.4},
+    {id:"oil",   name:"Oil & filter change", basis:"Owner practice — 25 hr on oil, filter monitor read each change.", dueH:193.4, lastH:168.4},
+    {id:"elt",   name:"ELT battery replacement", basis:"ELT manual / 47 CFR 83 — 36 months from manufacture.", due:D(12), last:D(-1080), hot:true},
+    {id:"mag",   name:"Magnetos, ignition, spark plugs", basis:"Lycoming Operator's Manual — 100 hr.", dueH:196.4, lastH:96.4},
+    {id:"prop",  name:"Propeller inspection", basis:"Sensenich manual — 100 hr / annual visual.", dueH:196.4, lastH:96.4},
+    {id:"xpdr",  name:"Transponder — 14 CFR 91.413", basis:"24 calendar months. Required in Class D and above 10,000 ft — KLOU is Class D.", due:D(120), last:D(-600)},
+    {id:"ps",    name:"Pitot-static / altimeter — 14 CFR 91.411", basis:"24 calendar months. Required for IFR; not required for day VFR.", due:D(412), last:D(-308)},
+    {id:"brake", name:"Brake fluid, lines & pads", basis:"Owner practice — annually with condition inspection.", due:D(150), last:D(-215)},
+    {id:"batt",  name:"Avionics & starter battery", basis:"Owner practice — 24 months.", due:D(200), last:D(-530)}
+  ],
+
+  adsb:[
+    {ref:"AD 2004-10-14", src:"FAA", subject:"Propeller strike — replace crankshaft gear bolt per Lycoming MSB 475C; disassembly per MSB 533A",
+     applies:"All Lycoming direct-drive reciprocating engines (verify by S/N)", status:"N/A", when:"", note:"No prop strike on record."},
+    {ref:"AD 2006-06-16", src:"FAA", subject:"Crankshaft replacement — engines/crankshafts listed in Lycoming MSB 566",
+     applies:"O-360 series built or overhauled after 1 Mar 1999, S/N listed", status:"Complied", when:D(-610), note:"Verified against MSB 566 tables at purchase."},
+    {ref:"AD 2006-20-09", src:"FAA", subject:"Crankshaft replacement — engines/crankshafts listed in Lycoming MSB 569A (12-year limit)",
+     applies:"Counterweighted (L)O-360 and others listed in MSB 569A", status:"Complied", when:D(-610), note:"Engine S/N not in Table 1–5."},
+    {ref:"AD 96-09-10", src:"FAA", subject:"Replace sintered iron / aluminum oil pump impeller per SB 454B or SB 524",
+     applies:"O-320 / O-360 family — superseded AD 81-18-04 R2", status:"Complied", when:D(-608), note:"Impeller replaced at overhaul."},
+    {ref:"AD 2015-19-07", src:"FAA", subject:"Inspect fuel injection lines per Lycoming MSB 342G + Supplements 1 & 2",
+     applies:"Fuel-injected Lycomings only (IO-360 etc.)", status:"N/A", when:"", note:"Carbureted O-360-A1A — no fuel lines."},
+    {ref:"SB 02-6-1", src:"Van's", subject:"Tail group / aerobatic provisions — large RV-9 tail, sport-aerobatic definition",
+     applies:"RV-7 kits shipped before 20 May 2002", status:"Complied", when:D(-2400), note:"Kit shipped with the large tail."},
+    {ref:"SB 16-03-28", src:"Van's", subject:"Inspect aft wing spar at inboard aileron hinge bracket attach for cracking; doubler kit",
+     applies:"All RV-7 / RV-7A", status:"Complied", when:D(-14), note:"Both wings inspected clean, logged."},
+    {ref:"SB 14-02-05", src:"Van's", subject:"Elevator spar crack inspection (post-aerobatic)",
+     applies:"All RV-7 / RV-7A", status:"Open", when:"", note:"Scheduled with the tail project."},
+    {ref:"SB 14-01-31", src:"Van's", subject:"Horizontal stabilizer spar crack inspection",
+     applies:"All RV-7 / RV-7A", status:"Open", when:"", note:"Scheduled with the tail project."},
+    {ref:"SB 14-12-22", src:"Van's", subject:"Inspect and correct nosewheel stop installation",
+     applies:"RV-7A (trike) only", status:"N/A", when:"", note:"Tailwheel airplane."}
+  ],
+
+  squawks:[
+    {id:"s1", t:"Oil mist at no. 3 cylinder base", d:"Film on the lower cowl after a 1.4 hr flight; wipe dry, re-check at next oil change.", p:"HIGH", opened:D(-6), done:false},
+    {id:"s2", t:"Cabin heat cable binds at full aft", d:"Cable chafing on the firewall grommet — add cushioned grommet and re-rout before winter.", p:"MED", opened:D(-11), done:false},
+    {id:"s3", t:"Right main brake pad wears unevenly", d:"0.04 in remaining on the inboard pad — inspect caliper alignment and hardware.", p:"MED", opened:D(-24), done:false},
+    {id:"s4", t:"ELT battery due in 12 days", d:"Order replacement battery; schedule install with the ELT static test.", p:"HIGH", opened:D(-30), done:false},
+    {id:"s5", t:"Nav light intermittent at left wingtip", d:"Ground at the bullet lens cleaned and re-terminated.", p:"LOW", opened:D(-46), done:true},
+    {id:"s6", t:"Canopy rail detent sticky", d:"Cleaned, dry-lubed with silicone — smooth through all three detents.", p:"LOW", opened:D(-70), done:true}
+  ],
+
+  logs:[
+    {date:D(-6), tach:181.9, cat:"Engine", txt:"Changed oil and filter. Cut the filter, inspected — no metal. Read oil at 6 qt. Ran 20 min, checked for leaks at the no. 3 cylinder base: light film present, monitored.", by:"Pat — Repairman Certificate"},
+    {date:D(-14), tach:178.2, cat:"Airframe", txt:"Complied with Van's SB 16-03-28. Removed inspection panels, examined aft wing spar at the inboard aileron hinge bracket attach, both wings — no cracking, no deformation. Panels re-installed, torqued and marked.", by:"Pat — Repairman Certificate"},
+    {date:D(-40), tach:171.4, cat:"Ignition", txt:"Replaced both left-side spark plugs (gapped 0.019–0.021). Ran smooth, no oil consumption change. Mag drop 60/70 rpm at 1,700 rpm.", by:"Pat — Repairman Certificate"},
+    {date:D(-96), tach:158.0, cat:"Avionics", txt:"EFIS firmware update and battery backup test. ADS-B Out self-test passed; transponder reply verified on the ground.", by:"Pat — Repairman Certificate"},
+    {date:D(-302), tach:96.4, cat:"Inspection", txt:"Condition inspection. Airframe, flight controls, landing gear, fuel system, ELT and paperwork reviewed. Squawks opened: brake pad wear, heat cable bind. Returned to service.", by:"Pat — Repairman Certificate"}
+  ],
+
+  projects:[
+    {id:"p1", t:"Panel & EFIS rewire", meta:"Hangar 12 · started D(-46) · goal: before spring", note:"Bundle the coax, label both ends, and get the backup battery on its own bus leg.",
+     tasks:[
+      {t:"Pull old COM/XPDR coax and map the new run", done:true, m:"Fisher LMR-400, 22 ft"},
+      {t:"Build the new harness and label both ends", done:true},
+      {t:"Move EFIS backup battery to the essential bus leg", done:true},
+      {t:"Re-terminate the ADAHRS ground at the rail", done:true},
+      {t:"Bench-test the whole panel before buttoning up", done:false, m:"needs 2 hr on the battery charger"},
+      {t:"Log the change in the aircraft record", done:false}
+     ]},
+    {id:"p2", t:"O-360 baffle rework", meta:"Hangar 12 · started D(-24) · goal: cooling before summer", note:"Seal the rear baffles properly — CHT spread on the no. 3 is 40°F wide.",
+     tasks:[
+      {t:"Remove cowling and map the CHT spread", done:true},
+      {t:"Fabricate rear baffle seal strips", done:true},
+      {t:"Fit and rivet the no. 3 / no. 4 seal", done:false, m:"needs 3/32 clecoes"},
+      {t:"Re-torque cylinder hold-downs to the current Lycoming table", done:false, m:"use the engine manual — not a web number"},
+      {t:"Run a 1 hr climb test and log CHTs", done:false}
+     ]},
+    {id:"p3", t:"Tail inspection — SB 14-01-31 / 14-02-05", meta:"Hangar 12 · started D(-9) · goal: condition inspection", note:"Both bulletins came out of the same aerobatic-inspection family — do them in one session.",
+     tasks:[
+      {t:"Remove empennage inspection panels", done:true},
+      {t:"Inspect horizontal stabilizer spar", done:false},
+      {t:"Inspect elevator spar and hinge brackets", done:false},
+      {t:"Photograph and log findings with the SB reference", done:false}
+     ]},
+    {id:"p4", t:"Hangar door lift motor rebuild", meta:"Shop project · started D(-70)", note:"Not aircraft work — but the door has to close.",
+     tasks:[
+      {t:"Drop the door and support it", done:true},
+      {t:"Rebuild the gearbox, fresh grease", done:true},
+      {t:"Replace the limit switches", done:true},
+      {t:"Adjust the safety latch and cycle 10 times", done:false}
+     ]}
+  ],
+
+  parts:[
+    {p:"AN3-5A bolt", d:"Seat rail attach", q:12, src:"Aircraft Spruce", eta:"in stock"},
+    {p:"PRC-855 sealant, 6 oz", d:"Baffle & fuel tank sealing", q:2, src:"Aircraft Spruce", eta:"in stock"},
+    {p:"Aileron hinge bracket doubler", d:"Van's SB 16-03-28 kit", q:1, src:"Van's Aircraft", eta:"shipped"},
+    {p:"ELT battery, replacement", d:"36-month item", q:1, src:"Brown Aircraft Supply", eta:"on order"},
+    {p:"Baffle seal strip, 1/2 in", d:"O-360 rear baffles", q:6, src:"Wicks Aircraft", eta:"on order"}
+  ],
+
+  tools:[
+    {t:"Pneumatic rivet gun, 3/32–3/16", c:"Sheet metal", id:"TG-01", z:"C", st:"OK"},
+    {t:"Bucking bars — set of 8 (Wilde)", c:"Sheet metal", id:"BB-SET", z:"C", st:"OK"},
+    {t:"Cleco pliers + 1/8 in Clecos", c:"Sheet metal", id:"CL-01", z:"C", st:"OK"},
+    {t:"Clecos, 5/32 in (box)", c:"Sheet metal", id:"CL-02", z:"D", st:"OK"},
+    {t:"Hand seamer, 6 in", c:"Sheet metal", id:"SM-04", z:"C", st:"OK"},
+    {t:"Pneumatic drill, 1/4 in", c:"Sheet metal", id:"DR-02", z:"C", st:"OK"},
+    {t:"Torque wrench, 1/4 in, 20–100 in·lb", c:"Engine", id:"TQ-01", z:"E", st:"Cal due", due:D(41)},
+    {t:"Torque wrench, 3/8 in, 10–60 ft·lb", c:"Engine", id:"TQ-02", z:"E", st:"Cal due", due:D(196)},
+    {t:"Compression tester, 1/8 in pipe", c:"Engine", id:"CP-01", z:"E", st:"OK"},
+    {t:"Borescope, 6 mm articulating", c:"Inspection", id:"BS-01", z:"C", st:"OK"},
+    {t:"Aircraft scale, 0–400 lb pair", c:"Weight & balance", id:"SC-01", z:"D", st:"Cal due", due:D(-12)},
+    {t:"Rivet shop-head gauge, 3/32 & 1/8", c:"Inspection", id:"SG-01", z:"C", st:"OK"},
+    {t:"Safety-wire pliers, 9 in", c:"Engine", id:"SW-01", z:"E", st:"Missing", due:""},
+    {t:"Digital multimeter", c:"Electrical", id:"DM-01", z:"C", st:"OK"}
+  ],
+
+  consumables:[
+    {t:"AN470 universal rivets, AD4-3AD", u:"ea", q:240, min:100, z:"D"},
+    {t:"AN470 universal rivets, AD4-4AD", u:"ea", q:180, min:100, z:"D"},
+    {t:"AN426 flush rivets, AD4-4AD", u:"ea", q:64, min:80, z:"D"},
+    {t:"Cleco fasteners, 1/8 in", u:"ea", q:60, min:40, z:"D"},
+    {t:"Pro-Seal / PRC-855 tank sealant", u:"tube", q:1, min:2, z:"D"},
+    {t:"Zinc chromate primer, aerosol", u:"can", q:3, min:2, z:"D"},
+    {t:"Alodine 1200S conversion coating", u:"qt", q:0.5, min:1, z:"D"},
+    {t:"Loctite 243 (blue)", u:"oz", q:2, min:1, z:"C"},
+    {t:"Safety wire, .032 in stainless", u:"ft", q:120, min:50, z:"D"},
+    {t:"Lint-free wipes", u:"pack", q:4, min:2, z:"B"},
+    {t:"Magnesium spark plugs, fine wire", u:"ea", q:2, min:2, z:"E"}
+  ],
+
+  zones:[
+    {id:"A", n:"Aircraft spot", x:88,  y:62,  w:254, h:200,
+     items:["N717PL — RV-7, 25 ft span, 20 ft 4 in long","Chocks, nose and tail tie-down rings","Rolling drip tray under the engine","Wing walk mat, left side"],
+     note:"Wingspan 25 ft fits the 25.4 ft spot with 4 in each side. Nose points at the door."},
+    {id:"B", n:"Workbench", x:30, y:26, w:210, h:32,
+     items:["Bench vise, 5 in","Drill press (bench-top)","Parts trays, deburring station","Task light + GFCI strip"],
+     note:"Top wall, north side — good light, no plane traffic."},
+    {id:"C", n:"Tool wall", x:26, y:70, w:50, h:150,
+     items:["Shadow board — rivet gun, bars, cleco pliers","Rolling tool cabinet, 4 drawer","Torque wrenches on hooks","Borescope, gauges, multimeter"],
+     note:"Everything within one step of the wing."},
+    {id:"D", n:"Parts shelving", x:350, y:64, w:64, h:170,
+     items:["Fastener bins — AN/MS hardware","Rivet drawers by size","Consumables — sealant, primer, safety wire","Kits and service-bulletin packages"],
+     note:"Label every bin with the plan call-out, not the shop name."},
+    {id:"E", n:"Engine stand", x:300, y:280, w:110, h:80,
+     items:["Lycoming long block on a rotating stand","Torque wrenches, compression tester","Magneto / ignition tray","Prop hub and hardware"],
+     note:"Engine work stays here — never over the aircraft."},
+    {id:"F", n:"Project bay", x:30, y:270, w:170, h:90,
+     items:["Sheet-metal table, 4 × 8 ft","Bucking station with rubber mat","Fuselage side skin in progress","Parts rack for current project"],
+     note:"One project at a time in the bay. Everything else goes on the shelf."}
+  ],
+
+  checklist:[
+    {t:"Aircraft chocked, tail tied down", done:true},
+    {t:"Master switch off, all breakers in", done:true},
+    {t:"Fuel caps on, no containers of 100LL stored in the hangar", done:true},
+    {t:"Cowl and inspection panels secured", done:false},
+    {t:"Compressor drained, lockout applied", done:false},
+    {t:"Fire extinguisher tag current, path to door clear", done:true},
+    {t:"Space heater off and unplugged", done:false},
+    {t:"Main bi-fold door down and latched, padlock set", done:false},
+    {t:"Project parts off the floor, bay swept", done:false}
+  ],
+
+  resources:[
+    {t:"Van's Aircraft — RV-7 / RV-7A", u:"https://www.vansaircraft.com/rv-7/", c:"Van's & RV", y:"SITE",
+     d:"Factory page: kit configurations, tailwheel vs trike, canopy options, engine range 150–215 hp, 42 gal fuel, 1,800 lb gross.", k:["specs"]},
+    {t:"Van's Service Information & Revisions (RV-7 filtered)", u:HANGAR_SOURCES, c:"Van's & RV", y:"SITE",
+     d:"Every Van's service bulletin, safety directive, notification and plan revision for the RV-7, filtered to the -7. This is the page to re-read every few months — SBs get published without much fanfare.", k:["SB","must keep"]},
+    {t:"Van's Builder Support", u:"https://www.vansaircraft.com/builder-support/", c:"Van's & RV", y:"SITE",
+     d:"Technical support intake form plus reservation-based phone support. Have your kit serial number, the plans page and step number, and photos ready before you book.", k:["support"]},
+    {t:"Van's — Buying a Flying RV", u:"https://www.vansaircraft.com/faq-technical-builder-items/buying-a-flying-rv/", c:"Van's & RV", y:"ARTICLE",
+     d:"The paperwork that must travel with the airplane: airworthiness certificate, registration, weight and balance, operating limitations, builder's log and photo record, SB history. Also a reminder that a repairman's certificate does not transfer with the airplane.", k:["records","E-AB"]},
+    {t:"Van's SB 02-6-1 — tail group and aerobatic provisions", u:HANGAR_SOURCES, c:"Van's & RV", y:"PDF",
+     d:"Kits shipped after 20 May 2002 carry the larger RV-9 tail; SB 02-6-1 covers retrofit for earlier kits and defines what Van's means by sport aerobatics for the RV-7 (and what it does not).", k:["SB","tail"]},
+    {t:"Van's SB 16-03-28 — aft wing spar / aileron hinge bracket", u:HANGAR_SOURCES, c:"Van's & RV", y:"PDF",
+     d:"Inspect the aft wing spar at the inboard aileron hinge bracket attach point for cracking; Van's sells the retrofit doubler. One of the big three prebuy SBs for RV-7s.", k:["SB","wing"]},
+    {t:"Van's SB 14-02-05 — elevator spar crack inspection", u:HANGAR_SOURCES, c:"Van's & RV", y:"PDF",
+     d:"Inspect the elevator spar for cracking, typically after enthusiastic or out-of-envelope aerobatics. Do it with SB 14-01-31 in the same session.", k:["SB","tail"]},
+    {t:"Van's SB 14-01-31 — horizontal stabilizer spar inspection", u:HANGAR_SOURCES, c:"Van's & RV", y:"PDF",
+     d:"Horizontal stabilizer spar crack inspection. Missing SB compliance is a red flag in any prebuy and in any condition inspection.", k:["SB","tail"]},
+    {t:"Van's SB 14-12-22 — nosewheel stop installation", u:HANGAR_SOURCES, c:"Van's & RV", y:"PDF",
+     d:"Applies to RV-7A trikes: inspect and correct the nosewheel stop installation. Cheap, simple, and it matters in a nose-low landing.", k:["SB","RV-7A"]},
+
+    {t:"Van's Air Force (VAF) forum", u:"https://vansairforce.net/", c:"Forums & Builders", y:"FORUM",
+     d:"The definitive RV community, with a dedicated RV-7/7A area and twenty years of searchable archives. Fastest route to 'has anyone else seen this?' at 10 pm with a cowl off.", k:["community"]},
+    {t:"VAF — how ADs apply to RVs", u:"https://vansairforce.net/threads/ads.235296/", c:"Forums & Builders", y:"FORUM",
+     d:"The nuance that matters: there are no ADs against an experimental airframe. ADs attach to installed appliances — engine, propeller, avionics. Van's SBs are not FAA-mandatory, but owners treat them as if they were.", k:["AD","E-AB"]},
+    {t:"VAF — service bulletins during the build", u:"https://vansairforce.net/threads/service-bulletins.190212/", c:"Forums & Builders", y:"FORUM",
+     d:"Builders' working practice: print every applicable SB in advance and annotate the plans step where it applies, because the plans were drawn without the SB performed.", k:["SB","build"]},
+    {t:"Kitplanes — Guide: Buying a Van's RV-7", u:"https://avweb.com/features/kitplanes-guide-buying-a-vans-rv-7/", c:"Forums & Builders", y:"ARTICLE",
+     d:"Kit history, the big SB list, engine and prop options, and the honest version of what an RV-7 costs to keep.", k:["reference"]},
+    {t:"Kitplanes — Buying Used: Van's RV-7/7A", u:"https://www.kitplanes.com/buying-used-vans-rv-7-7a/", c:"Forums & Builders", y:"ARTICLE",
+     d:"Prebuy framing: service record review, the crack-related SBs (16-03-28, 14-02-05, 14-01-31, 14-12-22), and why transition training is not optional.", k:["prebuy"]},
+    {t:"EAA Chapter 110 — Louisville, at Bowman Field", u:"https://flyeaa110.org/", c:"Forums & Builders", y:"SITE",
+     d:"Your local chapter, chartered 1961, meeting at The Aero Club on the field — second Tuesday, 7:00 pm. Builders, Young Eagles, and free second sets of eyes on your project.", k:["local","KLOU"]},
+    {t:"EAA — technical counselors and the Homebuilt Helpline", u:"https://www.eaa.org/", c:"Forums & Builders", y:"SITE",
+     d:"Ask for a technical counselor visit on the project; also the source for AC interpretation, Oshkosh forums and Builder Galleries.", k:["E-AB"]},
+
+    {t:"AC 20-27G — Certification and Operation of Amateur-Built Aircraft", u:"https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_20-27G.pdf", c:"FAA & Rules", y:"PDF",
+     d:"The 51-percent rule in writing, plus FAA Form 8130-6 (airworthiness application), AC Form 8050-3 (registration), notarized FAA Form 8130-12 for commercial assistance, and how operating limitations and the flight-test area are issued.", k:["E-AB","51%"]},
+    {t:"AC 90-109A — Transition to Unfamiliar Aircraft", u:"https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_90-109A.pdf", c:"FAA & Rules", y:"PDF",
+     d:"Must reading before flying an RV if you come off another type, and the basis for recommending type-specific transition training. Insurance carriers ask for it.", k:["training"]},
+    {t:"14 CFR 91.409 — Inspections", u:"https://www.ecfr.gov/current/title-14/section-91.409", c:"FAA & Rules", y:"SITE",
+     d:"Read 91.409(b): the annual and 100-hour requirements do not apply to experimental aircraft. Your Operating Limitations instead require a condition inspection every 12 calendar months — that is the inspection that keeps the airplane legal.", k:["inspection"]},
+    {t:"14 CFR 91.403 — Owner responsibility for airworthiness", u:"https://www.ecfr.gov/current/title-14/section-91.403", c:"FAA & Rules", y:"SITE",
+     d:"The owner is responsible for having the aircraft in an airworthiness condition, and for maintaining the records that prove it.", k:["owner"]},
+    {t:"14 CFR 91.417 — Maintenance records", u:"https://www.ecfr.gov/current/title-14/section-91.417", c:"FAA & Rules", y:"SITE",
+     d:"What must be retained, for how long, and where. Your logbook app should map to this: entries, hours, dates, who signed.", k:["records"]},
+    {t:"14 CFR 91.411 — Altimeter and pitot-static checks", u:"https://www.ecfr.gov/current/title-14/section-91.411", c:"FAA & Rules", y:"SITE",
+     d:"24 calendar months before IFR operation. If you fly this RV-7 day VFR only, note the exemption in the record rather than skipping the field.", k:["IFR"]},
+    {t:"14 CFR 91.413 — Transponder requirements", u:"https://www.ecfr.gov/current/title-14/section-91.413", c:"FAA & Rules", y:"SITE",
+     d:"24 calendar months. KLOU is Class D, so the transponder check is not optional for operations there.", k:["transponder","KLOU"]},
+    {t:"14 CFR Part 43, Appendix D — scope of inspection work", u:"https://www.ecfr.gov/current/title-14/part-43", c:"FAA & Rules", y:"SITE",
+     d:"The itemized list an inspection is measured against — controls, fuselage, wings, empennage, landing gear, fuel, electrical, propeller. Use it as your condition-inspection worksheet.", k:["worksheet"]},
+    {t:"FAA Airworthiness Directive search", u:"https://adsearch.faa.gov/", c:"FAA & Rules", y:"TOOL",
+     d:"Search by engine, propeller, avionics or appliance model — not by airframe. Print every AD that hits your O-360, your Sensenich and your transponder.", k:["AD"]},
+    {t:"FAA DRS — Document Reference System", u:"https://drs.faa.gov/", c:"FAA & Rules", y:"TOOL",
+     d:"The full library: ADs, SAIBs, service documents and FAA forms, with the ability to pull the exact revision that applied on a given date.", k:["AD","forms"]},
+    {t:"FAA Civil Aviation Registry", u:"https://registry.faa.gov/", c:"FAA & Rules", y:"TOOL",
+     d:"Registration status, N-number availability and ownership records for N717PL.", k:["registration"]},
+    {t:"FAA Advisory Circular index", u:"https://www.faa.gov/regulations_policies/advisory_circulars/", c:"FAA & Rules", y:"TOOL",
+     d:"Search here for AC 43.13-1B (acceptable methods, techniques and practices — sheet metal, riveting, inspection), AC 21-xx and every other AC referenced in the logbook.", k:["AC 43.13"]},
+    {t:"FAA handbooks library — PHAK, AFH, Weight & Balance", u:"https://www.faa.gov/regulations_policies/handbooks_manuals/aircraft", c:"FAA & Rules", y:"TOOL",
+     d:"FAA-H-8083-25 (Pilot's Handbook), -3 (Airplane Flying Handbook), -1 (Weight and Balance Handbook) and the AMT series. Free, current, citable.", k:["handbooks"]},
+
+    {t:"Lycoming Engines — home", u:"https://www.lycoming.com/", c:"Powerplant", y:"SITE",
+     d:"Operator's manuals, parts catalogs, service bulletins, instructions and letters for the O-360 family. Owner's manual torque tables live here — never take a torque number off a forum.", k:["O-360"]},
+    {t:"Lycoming Service Letter L114BK — maintenance publications list", u:"https://www.lycoming.com/sites/default/files/file/2024-02/SL114BK_Reciprocating_Engine_and_Accessory_Maintenance_Publications.pdf", c:"Powerplant", y:"PDF",
+     d:"Table 1 tells you exactly which manual, parts catalog, SBs, SIs and ADs apply to your engine suffix — look up O-360-A1A here. Also names SSP-112, the index of active and inactive service documents.", k:["must keep","O-360"]},
+    {t:"Federal Register — AD 2006-20-09 (Lycoming crankshaft, MSB 569A)", u:"https://www.federalregister.gov/documents/2006/09/29/E6-15958/airworthiness-directives-lycoming-engines-lo-360-lio-360-aeio-360-o-540-io-540-aeio-360-ltio-360-io-580-and-io-720-series-reciprocating-engines", c:"Powerplant", y:"PDF",
+     d:"Crankshaft replacement for engines and crankshaft S/Ns listed in Lycoming MSB 569A, including the 12-year time limit tied to SI 1009AS.", k:["AD","crankshaft"]},
+    {t:"Federal Register — AD 2006-06-16 (Lycoming crankshaft, MSB 566)", u:"https://www.federalregister.gov/documents/2006/03/23/06-2759/airworthiness-directives-lycoming-engines-formerly-textron-lycoming-aeio-360-io-360-o-360-lio-360-and-lo-360-series-reciprocating-engines", c:"Powerplant", y:"PDF",
+     d:"Crankshaft replacement for engines built, rebuilt, overhauled or fitted with a crankshaft after 1 March 1999 and listed in MSB 566.", k:["AD","crankshaft"]},
+    {t:"FAA SAIB DRS-NE-06-32R1 — propeller strike compliance", u:"https://drs.faa.gov/browse/excelExternalWindow/83B747E976557948862574C000622ABD.0001", c:"Powerplant", y:"PDF",
+     d:"AD 2004-10-14 in practice: replace the crankshaft gear bolt per MSB 475C, and Lycoming's own MSB 533A asks for full disassembly and inspection of the rotating parts after a strike.", k:["AD","prop strike"]},
+    {t:"FAA — AD 96-09-10, Lycoming oil pump impeller", u:"https://drs.faa.gov/browse/excelExternalWindow/5DE5ACBD6CBC8B2A8625684D00643AC1.0001", c:"Powerplant", y:"PDF",
+     d:"Replace sintered iron and aluminum oil pump impellers per SB 454B or SB 524; supersedes AD 81-18-04 R2. Applies across the O-320 / O-360 families.", k:["AD","oil pump"]},
+    {t:"AD 2015-19-07 — fuel injection lines (Lycoming MSB 342G)", u:"https://adsearch.faa.gov/", c:"Powerplant", y:"TOOL",
+     d:"Inspect fuel injection lines per MSB 342G and Supplements 1 and 2. Applies to injected Lycomings — search the AD database with your engine model and serial number to confirm applicability.", k:["AD","IO-360"]},
+
+    {t:"AC 43.13-1B, Chapters 1 & 2 — acceptable methods and practices", u:"https://www.faa.gov/regulations_policies/advisory_circulars/", c:"Inspection & Methods", y:"PDF",
+     d:"The accepted-methods bible for sheet metal repair, riveting, inspection techniques and repair schemes. Search '43.13-1B' in the AC index and keep Chapters 1 and 2 on the bench.", k:["sheet metal"]},
+    {t:"RV-7A owner's POH (St. Louis Flying Club, N202CR)", u:"http://www.heilmannpub.com/N202CR%20Pilot%20Handbook%20Rev%20D.pdf", c:"Inspection & Methods", y:"PDF",
+     d:"A real owner-built Pilot's Operating Handbook: airspeed markings and limits, W&B, cruise and descent checklists, tire pressures, oil capacity. The model for the handbook your own operating limitations require.", k:["POH","reference"]},
+    {t:"RV-7 specs and performance tables", u:"http://www.rv7factory.com/specs.php", c:"Inspection & Methods", y:"ARTICLE",
+     d:"Clean dimensional and performance tables across 160 / 180 / 200 hp — useful when you re-check your W&B after panel work.", k:["specs"]},
+    {t:"Wikipedia — Van's RV-7", u:"https://en.wikipedia.org/wiki/Van's_Aircraft_RV-7", c:"Inspection & Methods", y:"ARTICLE",
+     d:"Quick-reference airframe history, dimensions and the 2001 introduction of the -7 as the RV-6 replacement. Start here, then verify against Van's.", k:["specs"]},
+
+    {t:"Aircraft Spruce & Specialty", u:"https://www.aircraftspruce.com/", c:"Suppliers & Tools", y:"SITE",
+     d:"Fasteners, sheet metal supplies, sealants, tools, inspection equipment — the default first call for RV consumables.", k:["supplier"]},
+    {t:"Wicks Aircraft Supply", u:"https://www.wicksaircraft.com/", c:"Suppliers & Tools", y:"SITE",
+     d:"Aluminum, hardware, builders' supplies and structural adhesives; strong on sheet metal and stock lengths.", k:["supplier"]},
+    {t:"Brown Aircraft Supply", u:"https://www.brownaircraft.com/", c:"Suppliers & Tools", y:"SITE",
+     d:"Hardware, ELT batteries and small powerplant parts — a good source for the 36-month items that sneak up on you.", k:["supplier","ELT"]},
+    {t:"Hanson Rivet & Supply", u:"https://www.hansonrivet.com/", c:"Suppliers & Tools", y:"SITE",
+     d:"AN and MS rivets and fasteners by the box, with the size charts you need when a plan call-out is a grip length, not a part number.", k:["rivets"]},
+
+    {t:"AirNav — KLOU Bowman Field", u:"https://www.airnav.com/airport/KLOU", c:"Bowman Field (KLOU)", y:"TOOL",
+     d:"Frequencies, runway data and declared distances, fuel and services, airport remarks — everything on the field card.", k:["KLOU"]},
+    {t:"AOPA Airports — Bowman Field", u:"https://www.aopa.org/destinations/airports/KLOU/details", c:"Bowman Field (KLOU)", y:"TOOL",
+     d:"Tower hours, fees, FBO and parking detail for the field five miles southeast of downtown Louisville.", k:["KLOU"]},
+    {t:"SkyVector — Bowman Field", u:"https://skyvector.com/airport/LOU/Bowman-Field-Airport", c:"Bowman Field (KLOU)", y:"TOOL",
+     d:"Airport diagram view, hot spots near the runway intersection and Runway 06 at Taxiway A1, and the FBO note about the west ramp.", k:["KLOU","diagram"]},
+    {t:"FAA Chart Supplement Southeast", u:"https://aeronav.faa.gov/", c:"Bowman Field (KLOU)", y:"TOOL",
+     d:"Search 'Louisville Bowman Fld' for the official entry: frequencies, tower hours, noise abatement, runway markings and remarks. The chart is the authority, not this app.", k:["KLOU","chart"]},
+    {t:"Kentucky DOT — Division of Aviation", u:"https://transportation.ky.gov/Aviation/", c:"Bowman Field (KLOU)", y:"SITE",
+     d:"State airport data including the Bowman Field sheet listing tower, CTAF, UNICOM and facility information.", k:["KLOU"]},
+    {t:"Flying at Bowman Field — a local pilot's guide", u:"https://suarezcfi.com/blog/flying-klou-bowman-field-guide/", c:"Bowman Field (KLOU)", y:"ARTICLE",
+     d:"Practical field briefing: pattern altitude around 1,550 ft MSL, hot spots, the Air Devil Departure, and the Derby-week procedures that close the loop around Churchill Downs.", k:["KLOU","local"]}
+  ]
+};
+</script>
+<script id="app">
+"use strict";
+/* ═══════════ STORE ═══════════
+   One object owns every read/write. Today it is localStorage; tomorrow
+   the same methods can be fetch('/api/...') and nothing else changes. */
+const KEY = "pats-hanger-v1";
+const Store = {
+  state:null,
+  load(){
+    let s = null;
+    try{ const raw = localStorage.getItem(KEY); if(raw) s = JSON.parse(raw); }catch(e){}
+    this.state = (s && s.aircraft && s.resources) ? s : JSON.parse(JSON.stringify(SEED));
+    Object.keys(SEED).forEach(k=>{ if(this.state[k] === undefined) this.state[k] = JSON.parse(JSON.stringify(SEED[k])); });
+    return this.state;
+  },
+  save(){ try{ localStorage.setItem(KEY, JSON.stringify(this.state)); }
+          catch(e){ console.warn("Storage unavailable — running in memory.", e); } },
+  reset(){ this.state = JSON.parse(JSON.stringify(SEED)); this.save(); }
+};
+let S = Store.load();
+
+/* ═══════════ HELPERS ═══════════ */
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.prototype.slice.call((r||document).querySelectorAll(s));
+const esc = v => String(v==null?"":v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp = (n,a,b)=> Math.max(a==null?0:a, Math.min(b==null?1:b, n));
+const todayISO = ()=> new Date().toISOString().slice(0,10);
+function daysTo(iso){
+  if(!iso) return null;
+  const a = new Date(todayISO()+"T00:00:00"), b = new Date(iso+"T00:00:00");
+  return Math.round((b-a)/86400000);
+}
+function fmtDate(iso){
+  if(!iso) return "—";
+  const d = new Date(iso+"T00:00:00");
+  return d.toLocaleDateString("en-US",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase();
+}
+function inspState(i){
+  const out = {unit:"hr", rem:null, pct:0, warn:false, over:false, due:""};
+  if(i.dueH != null){
+    out.rem = +(i.dueH - S.meters.tach).toFixed(1);
+    const span = (i.dueH - (i.lastH||0)) || 100;
+    out.pct = clamp((S.meters.tach - (i.lastH||0)) / span);
+    out.due = "due at " + i.dueH.toFixed(1) + " hr";
+    out.warn = out.rem <= 12;
+  } else {
+    const d = daysTo(i.due);
+    out.unit = "days"; out.rem = d;
+    out.pct = clamp((365 - d) / 365);
+    out.due = "due " + fmtDate(i.due);
+    out.warn = d <= 30;
+  }
+  out.over = out.rem < 0;
+  return out;
+}
+function band(src,cap,credit){
+  return `<div class="band">
+    <img src="${esc(src)}" alt="" loading="lazy" onerror="this.style.display='none'">
+    <div class="cap">${esc(cap)}<span style="color:#96917F"> · photo ${esc(credit)}</span></div>
+  </div>`;
+}
+function spread(no,title,note,body){
+  return `<section class="spread" style="--i:${no}">
+    <div class="margin">
+      <div class="sec-no">§ ${String(no).padStart(2,"0")}<b>${esc(title)}</b></div>
+      ${note ? `<div class="mnote">${note}</div>` : ""}
+    </div>
+    <div class="body">${body}</div>
+  </section>`;
+}
+
+/* ═══════════ GAUGE ═══════════ */
+function gauge(id,label,sub,pct,footL,footR,warn){
+  const R=76, cx=100, cy=92, len=Math.PI*R;
+  const pt = a => { const r=(180+a*180)*Math.PI/180; return [ (cx+R*Math.cos(r)).toFixed(2), (cy+R*Math.sin(r)).toFixed(2) ]; };
+  const hot0 = pt(0.85), hot1 = pt(1);
+  let ticks = "";
+  for(let i=0;i<=10;i++){
+    const a=i/10, r1=R+7, r2=R+14;
+    const rad=(180+a*180)*Math.PI/180;
+    const x1=cx+r1*Math.cos(rad), y1=cy+r1*Math.sin(rad), x2=cx+r2*Math.cos(rad), y2=cy+r2*Math.sin(rad);
+    ticks += `<line class="tick" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" opacity="${i%5===0?1:.45}"/>`;
+  }
+  return `<div class="gauge${warn?" warn":""}" data-gauge="${id}">
+    <div class="g-l"><b>${esc(label)}</b><span>${esc(sub)}</span></div>
+    <svg viewBox="0 0 200 122" role="img" aria-label="${esc(label)}">
+      <path class="arc-bg" d="M ${cx-R} ${cy} A ${R} ${R} 0 0 1 ${cx+R} ${cy}"/>
+      <path class="arc-hot" d="M ${hot0[0]} ${hot0[1]} A ${R} ${R} 0 0 1 ${hot1[0]} ${hot1[1]}" opacity=".9"/>
+      <path class="arc-ok" d="M ${cx-R} ${cy} A ${R} ${R} 0 0 1 ${cx+R} ${cy}"
+            stroke-dasharray="${len.toFixed(2)}" stroke-dashoffset="${len.toFixed(2)}" data-off="${(len*(1-clamp(pct))).toFixed(2)}"/>
+      ${ticks}
+      <text x="16" y="112" class="g-unit" text-anchor="start">0</text>
+      <text x="184" y="112" class="g-unit" text-anchor="end">FULL</text>
+      <text x="100" y="116" class="g-unit" text-anchor="middle">${warn?"ATTENTION":"IN TOLERANCE"}</text>
+      <line class="needle" x1="${cx}" y1="${cy}" x2="${cx-R+16}" y2="${cy}" stroke="#16130F" stroke-width="3.4" stroke-linecap="round" data-pct="${clamp(pct).toFixed(4)}"/>
+      <circle class="n-hub" cx="${cx}" cy="${cy}" r="6.5"/>
+    </svg>
+    <div class="g-foot">${footL}<div style="text-align:right">${footR}</div></div>
+  </div>`;
+}
+
+/* ═══════════ VIEW: BOARD ═══════════ */
+function viewBoard(){
+  const a=S.aircraft, m=S.meters;
+  const i100 = inspState(S.inspections.find(i=>i.id==="hr100"));
+  const icond = inspState(S.inspections.find(i=>i.id==="cond"));
+  const pl = [
+    {k:"100-hour (voluntary)", v:i100.rem.toFixed(1)+" hr", s:"tach 182.4 · due 196.4", w:i100.warn},
+    {k:"Condition inspection", v:icond.rem+" days", s:"12 calendar months · operating limitations", w:icond.warn},
+    {k:"Oil & filter", v:inspState(S.inspections.find(i=>i.id==="oil")).rem.toFixed(1)+" hr", s:"last 168.4 hr · 25 hr interval", w:true},
+    {k:"ELT battery", v:daysTo(S.inspections.find(i=>i.id==="elt").due)+" days", s:"36-month item · order now", w:true},
+    {k:"Transponder 91.413", v:daysTo(S.inspections.find(i=>i.id==="xpdr").due)+" days", s:"Class D required · 24 months", w:false}
+  ];
+  const open = S.squawks.filter(s=>!s.done);
+  const k = S.klou;
+  const closed = S.checklist.filter(c=>c.done).length;
+
+  const plate = `<div class="plate">
+    <i class="rivet tl"></i><i class="rivet tr"></i><i class="rivet bl"></i><i class="rivet br"></i>
+    <div class="p-top">
+      <div>
+        <div class="p-n">${esc(a.n)}</div>
+        <div class="p-model">${esc(a.model)} · ${esc(a.gear)} · kit s/n ${esc(a.kitSn)}</div>
+      </div>
+      <div class="p-tag">${esc(a.cert)}</div>
+    </div>
+    <div class="p-grid">
+      <div><div class="k">Powerplant</div><div class="v">${esc(a.engine)}</div></div>
+      <div><div class="k">Rating</div><div class="v">${esc(a.hp)}</div></div>
+      <div><div class="k">Propeller</div><div class="v">${esc(a.prop.split("—")[0])}</div></div>
+      <div><div class="k">Total time</div><div class="v">${m.taf.toFixed(1)} hr</div></div>
+      <div><div class="k">Engine TSO</div><div class="v">${esc(a.engineTso)} hr</div></div>
+      <div><div class="k">Home base</div><div class="v mono">${esc(a.base)}</div></div>
+    </div>
+  </div>`;
+
+  const gauges = `<div class="gauges">
+    ${gauge("g1","Tach to 100-hour","196.4 hr interval", i100.pct,
+      `<div>Remaining<br><b data-count="${i100.rem.toFixed(1)}" data-dec="1">0.0</b> hr</div>`,
+      `<div style="text-align:right">Tach ${m.tach.toFixed(1)}<br>Last 96.4</div>`, i100.warn)}
+    ${gauge("g2","Condition inspection","365 day cycle", icond.pct,
+      `<div>Remaining<br><b data-count="${icond.rem}" data-dec="0">0</b> days</div>`,
+      `<div style="text-align:right">${fmtDate(S.inspections.find(i=>i.id==="cond").due)}<br>Last ${fmtDate(S.inspections.find(i=>i.id==="cond").last)}</div>`, icond.warn)}
+  </div>`;
+
+  const placards = `<div class="placards">${pl.map(p=>`
+    <div class="placard ${p.w?"warn":"good"}">
+      <div class="pl-l">${esc(p.k)}</div>
+      <div class="pl-v">${esc(p.v)}</div>
+      <div class="pl-s">${esc(p.s)}</div>
+    </div>`).join("")}</div>`;
+
+  const squawks = `<div class="panel" style="padding:0;margin-top:14px">
+    <div class="panel-h"><span>Open squawks — ${open.length} of ${S.squawks.length}</span>
+      <span class="tag">${open.filter(s=>s.p==="HIGH").length} high priority</span></div>
+    ${open.length ? open.map(s=>`<div class="squawk">
+        <span class="tag ${s.p==="HIGH"?"hot":(s.p==="MED"?"":"mut")}">${esc(s.p)}</span>
+        <div><div class="sq-t">${esc(s.t)}</div><div class="sq-d">${esc(s.d)}</div>
+             <div class="sq-m">opened ${fmtDate(s.opened)} · ${daysTo(s.opened)*-1} days on the list</div></div>
+        <a class="btn xs gh" href="#/maintenance">Open</a>
+      </div>`).join("")
+      : `<div class="empty">Nothing open. Rare — enjoy it.</div>`}
+  </div>`;
+
+  const field = `<div class="cols" style="margin-top:14px">
+    <div class="panel" style="padding:0">
+      <div class="panel-h"><span>KLOU — Bowman Field</span><span class="tag">Field card</span></div>
+      <table class="dt" style="min-width:0">
+        <tbody>
+          ${k.freqs.map(f=>`<tr><td class="t-sub">${esc(f[0])}</td><td class="num r">${esc(f[1])}</td></tr>`).join("")}
+          <tr><td class="t-sub">Elevation</td><td class="num r">${esc(k.elev)}</td></tr>
+          <tr><td class="t-sub">Variation</td><td class="num r">${esc(k.var)}</td></tr>
+          <tr><td class="t-sub">Tower hours</td><td class="r" style="font-size:12.5px">${esc(k.twr)}</td></tr>
+        </tbody>
+      </table>
+      <div style="padding:9px 10px;border-top:1px solid var(--rule)" class="mono" >
+        ${k.rwys.map(r=>`<div style="font-size:11.5px;line-height:1.7">RWY ${esc(r[0])} · ${esc(r[1])} ft · ${esc(r[2])}</div>`).join("")}
+        <div style="font-size:11.5px;margin-top:5px;color:var(--ink-3)">Fuel / service: ${esc(k.svc)}</div>
+      </div>
+    </div>
+    <div class="panel" style="padding:0;display:flex;flex-direction:column">
+      <div class="panel-h"><span>Hangar close-out</span><span class="tag">${closed}/${S.checklist.length}</span></div>
+      <div class="mono" style="padding:12px 13px;font-size:12px">
+        <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)">
+          Door · bi-fold, 22 ft clear · not heated<br>
+          Occupancy · 1 aircraft + 1 project + 1 engine on stand<br>
+          Striping · aircraft spot re-painted D(-30)
+        </div>
+        <div class="bar" style="margin-top:12px"><i style="width:${(closed/S.checklist.length*100).toFixed(0)}%"></i></div>
+        <div style="font-size:11px;margin-top:8px;color:var(--ink-3)">Close-out checklist ${closed} of ${S.checklist.length} complete</div>
+        <a class="btn pri sm" style="margin-top:12px" href="#/hangar">Open hangar plan</a>
+      </div>
+    </div>
+  </div>`;
+
+  const recent = `<div class="log" style="margin-top:14px">
+    ${S.logs.slice(0,3).map(l=>`<div class="log-e">
+      <div class="l-d"><b>${fmtDate(l.date)}</b>tach ${l.tach.toFixed(1)}</div>
+      <div><span class="tag l-c">${esc(l.cat)}</span><div class="l-t">${esc(l.txt)}</div><div class="l-s">signed — ${esc(l.by)}</div></div>
+    </div>`).join("")}
+  </div>
+  <div class="form-bar"><a class="btn gh" href="#/maintenance">Full logbook</a>
+    <button class="btn pri" data-act="open-log">+ Log entry</button></div>`;
+
+  return spread(1,"Dispatch","Data plate, gauges and status are computed from the meters and inspection records — <b>edit them in §02 and §03</b> and this board moves.", plate + gauges)
+       + spread(2,"Status",`Thresholds: <b>12 hours</b> or <b>30 days</b> turns a placard orange. Nothing here overrides your operating limitations.`, placards + squawks)
+       + spread(3,"Field & shop",`The field card is the part you check before engine start; the hangar strip is what you check before you lock the door.`, field)
+       + spread(4,"Last entries","Three most recent logbook lines. Every entry names who signed it — 14 CFR 91.417 expects a record, not a memory.", recent);
+}
+
+/* ═══════════ VIEW: AIRCRAFT ═══════════ */
+function viewAircraft(){
+  const a = S.aircraft;
+  const AF = [["n","N-number"],["model","Make / model"],["gear","Landing gear"],["kitSn","Kit serial"],
+    ["year","Certified / first flight"],["cert","Airworthiness category"],["certDate","Certificate issued","date"],
+    ["engine","Engine"],["hp","Horsepower"],["engineSn","Engine serial"],["engineTso","Engine hrs since OH"],
+    ["prop","Propeller"],["propSn","Prop serial"],["propTso","Prop hrs since OH"],
+    ["empty","Empty weight"],["gross","Gross weight"],["fuel","Fuel capacity"],["oil","Oil capacity"],
+    ["cg","C.G. range"],["baggage","Baggage allowance"],["base","Home base"],["owner","Owner / tenant"],["note","Note","area"]];
+  const form = `<form class="panel" data-form="aircraft">
+    <div class="f-row">${AF.map(f=>`<div>
+      <label class="f" for="af-${f[0]}">${esc(f[1])}</label>
+      ${f[2]==="area"
+        ? `<textarea id="af-${f[0]}" name="${f[0]}">${esc(a[f[0]])}</textarea>`
+        : `<input id="af-${f[0]}" name="${f[0]}" type="${f[2]||"text"}" value="${esc(a[f[0]])}">`}
+    </div>`).join("")}</div>
+    <div class="form-bar">
+      <button class="btn pri" type="submit">Save record</button>
+      <button class="btn gh" type="button" data-act="reset">Restore sample data</button>
+      <span class="hint" style="margin:0">Stored through the Store object — swap for an API call when the server lands.</span>
+    </div>
+  </form>`;
+
+  const dims = [
+    ["Wingspan","25 ft 0 in"],["Length","20 ft 4 in"],["Height","5 ft 10 in"],["Wing area","121 sq ft"],
+    ["Empty weight","1,061 – 1,114 lb"],["Gross weight","1,800 lb"],["Aerobatic gross","1,600 lb (+6 / −3 g)"],
+    ["Wing loading","14.8 lb / sq ft"],["Power loading","12.0 – 9.0 lb / hp"],
+    ["Fuel capacity","42 US gal, 100LL, wing tanks"],["Baggage","100 lb"],["Flaps","0 – 40°"]
+  ];
+  const dimTable = `<div class="tw"><table class="dt">
+    <caption>Airframe — Van's RV-7 / RV-7A published figures</caption>
+    <tbody>${dims.map(d=>`<tr><td class="t-sub">${esc(d[0])}</td><td class="num r">${esc(d[1])}</td></tr>`).join("")}</tbody>
+  </table></div>`;
+
+  const spd = [
+    ["Vne — never exceed","200 kt","230 mph","Red line"],
+    ["Vno — max structural cruise","167 kt","192 mph","Top of green"],
+    ["Va — maneuvering","123 kt","142 mph","Full elevator = 6 g"],
+    ["Vfe — flaps 20°","95 kt","109 mph","Top of white"],
+    ["Vfe — flaps full","87 kt","100 mph","White arc"],
+    ["Vy — best rate","75 kt","86 mph","—"],
+    ["Vx — best angle","65 kt","75 mph","—"],
+    ["Vs — stall, clean","55 kt","63 mph","Bottom of green"],
+    ["Vso — stall, full flap","50 kt","58 mph","Bottom of white"]
+  ];
+  const spdTable = `<div class="tw"><table class="dt">
+    <caption>Airspeed limitations — verify against your own POH</caption>
+    <thead><tr><th>Speed</th><th class="r">KIAS</th><th class="r">MPH</th><th>Airframe marking</th></tr></thead>
+    <tbody>${spd.map(s=>`<tr><td class="t-sub">${esc(s[0])}</td><td class="num r">${esc(s[1])}</td>
+      <td class="num r">${esc(s[2])}</td><td class="t-dim" style="margin:0">${esc(s[3])}</td></tr>`).join("")}</tbody>
+  </table></div>`;
+
+  const perf = [
+    ["Top speed, gross","201 mph","209 mph","216 mph"],
+    ["Cruise 75% @ 8,000 ft, gross","191 mph","199 mph","206 mph"],
+    ["Cruise 55% @ 8,000 ft, gross","172 mph","179 mph","186 mph"],
+    ["Stall, gross","58 mph","58 mph","58 mph"],
+    ["Takeoff ground roll, gross","650 ft","575 ft","500 ft"],
+    ["Landing ground roll, gross","500 ft","500 ft","500 ft"],
+    ["Rate of climb, gross","1,400 fpm","1,650 fpm","1,900 fpm"],
+    ["Service ceiling, gross","18,500 ft","20,500 ft","22,500 ft"],
+    ["Range 75% @ 8,000 ft","835 sm","775 sm","765 sm"],
+    ["Range 55% @ 8,000 ft","1,025 sm","950 sm","935 sm"]
+  ];
+  const perfTable = `<div class="tw"><table class="dt">
+    <caption>Performance by installed horsepower — gross weight</caption>
+    <thead><tr><th>Measure</th><th class="r">160 hp</th><th class="r">180 hp</th><th class="r">200 hp</th></tr></thead>
+    <tbody>${perf.map(p=>`<tr><td class="t-sub">${esc(p[0])}</td><td class="num r">${esc(p[1])}</td>
+      <td class="num r" style="background:rgba(182,174,51,.2)">${esc(p[2])}</td><td class="num r">${esc(p[3])}</td></tr>`).join("")}</tbody>
+  </table></div>
+  <div class="hint">180 hp column highlighted — that is the ${esc(a.engine)} installed in ${esc(a.n)}. Figures are Van's published data for a Hartzell two-blade constant-speed prop; a fixed-pitch Sensenich will differ.</div>`;
+
+  const sys = `<div class="cols-3">
+    ${[["Engine", a.engine+" · "+a.hp+" · s/n "+a.engineSn],
+       ["Propeller", a.prop+" · s/n "+a.propSn],
+       ["Fuel", a.fuel],
+       ["Oil", a.oil],
+       ["Tyres", "25–35 psi nose and mains — use a fill extension on the mains"],
+       ["Ignition", "Dual magnetos, 100 hr check; fine-wire plugs"],
+       ["Electrical", "24 V, alternator-fed essential bus; EFIS backup on its own leg"],
+       ["ELT", "406 MHz, battery due for replacement"],
+       ["Records", a.repairman]
+      ].map(x=>`<div class="panel"><div class="kicker">${esc(x[0])}</div>
+        <div style="font-size:13.5px;line-height:1.6">${esc(x[1])}</div></div>`).join("")}
+  </div>`;
+
+  return spread(1,"Record","Everything on the dispatch board and the inspection countdowns reads from this record. <b>It is editable</b> — replace the sample values with your own.",
+      `<div class="kicker">Airframe & powerplant record</div>` + form)
+   + band("https://images.pexels.com/photos/34247733/pexels-photo-34247733.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "Skin · AN470 universal head · 1/8 in · rows set on 1 in pitch","Jan van der Wolf / Pexels")
+   + spread(2,"Dimensions",`Published figures for the RV-7 airframe. Your empty weight and C.G. come from <b>your</b> weigh-in, not from this table.`, dimTable)
+   + spread(3,"Airspeed","Set these against the placards in the cockpit before you trust a single number.", spdTable)
+   + spread(4,"Performance",`Van's performance tables across the three common engine ratings.`, perfTable)
+   + spread(5,"Systems","Configuration of this particular airplane — engine, prop, fluids, electrical and records held.", sys);
+}
+
+/* ═══════════ VIEW: MAINTENANCE ═══════════ */
+function viewMaintenance(){
+  const insp = `<div class="tw"><table class="dt">
+    <caption>Inspection schedule — computed from meters and dates</caption>
+    <thead><tr><th>Item</th><th>Basis</th><th class="r">Remaining</th><th>Status</th><th></th></tr></thead>
+    <tbody>${S.inspections.map(i=>{
+      const st = inspState(i);
+      const rem = st.rem==null ? "—" : (st.rem + " " + st.unit);
+      const cls = st.over ? "hot" : (st.warn ? "hot" : "mut");
+      const lbl = st.over ? "OVERDUE" : (st.warn ? "DUE SOON" : "OK");
+      return `<tr>
+        <td class="t-sub">${esc(i.name)}<div class="t-dim">${esc(i.due?fmtDate(i.due):"tach "+i.dueH)}</div></td>
+        <td class="t-dim" style="margin:0;max-width:36ch">${esc(i.basis)}</td>
+        <td class="num r" style="font-weight:600;color:${st.over||st.warn?"var(--orange)":"inherit"}">${esc(rem)}</td>
+        <td><span class="tag ${cls}">${lbl}</span></td>
+        <td class="r"><button class="btn xs gh" data-act="insp-done" data-id="${i.id}">Sign off</button></td>
+      </tr>`;}).join("")}</tbody>
+  </table></div>`;
+
+  const adsb = `<div class="tw"><table class="dt">
+    <caption>AD &amp; service bulletin register — click a status to cycle it</caption>
+    <thead><tr><th>Reference</th><th>Subject / applicability</th><th>Status</th><th>Verified</th><th></th></tr></thead>
+    <tbody>${S.adsb.map((b,idx)=>`<tr>
+      <td><span class="t-ref">${esc(b.ref)}</span>
+          <div class="t-dim"><span class="tag ${b.src==="FAA"?"steel":"ok"}" style="font-size:8.5px;padding:2px 5px">${esc(b.src)}</span></div></td>
+      <td><div class="t-sub">${esc(b.subject)}</div>
+          <div class="t-dim">Applies: ${esc(b.applies)}</div>
+          ${b.note?`<div class="t-dim" style="color:var(--ink-3)">↳ ${esc(b.note)}</div>`:""}</td>
+      <td><button class="btn xs ${b.status==="Open"?"pri":"gh"}" data-act="ad-cycle" data-i="${idx}">${esc(b.status)}</button></td>
+      <td class="num" style="font-size:11.5px">${b.when?fmtDate(b.when):"—"}</td>
+      <td class="r"><a class="btn xs gh" href="https://adsearch.faa.gov/" target="_blank" rel="noopener">AD search</a></td>
+    </tr>`).join("")}</tbody>
+  </table></div>
+  <div class="hint">Experimental airframes carry no ADs of their own — ADs attach to installed appliances: engine, propeller, avionics. Van's service bulletins are not FAA-mandatory either, and every one of them should be treated as if it were.</div>`;
+
+  const sq = `<div class="cols">
+    <div class="panel" style="padding:0">
+      <div class="panel-h"><span>Squawk list</span><span class="tag">${S.squawks.filter(s=>!s.done).length} open</span></div>
+      ${S.squawks.map((s,idx)=>`<div class="squawk ${s.done?"done":""}">
+        <button class="tag ${s.done?"mut":(s.p==="HIGH"?"hot":(s.p==="MED"?"":"mut"))}" data-act="sq-toggle" data-i="${idx}">${s.done?"DONE":esc(s.p)}</button>
+        <div><div class="sq-t">${esc(s.t)}</div><div class="sq-d">${esc(s.d)}</div>
+          <div class="sq-m">opened ${fmtDate(s.opened)}</div></div>
+        <button class="btn xs gh" data-act="sq-del" data-i="${idx}">×</button>
+      </div>`).join("")}
+    </div>
+    <form class="panel" data-form="squawk">
+      <div class="kicker">Open a new squawk</div>
+      <label class="f" for="sq-t">What is wrong</label>
+      <input id="sq-t" name="t" placeholder="e.g. Nosewheel shimmy on landing" required>
+      <div style="height:12px"></div>
+      <label class="f" for="sq-d">Detail</label>
+      <textarea id="sq-d" name="d" placeholder="What you saw, when, and what you plan to do about it"></textarea>
+      <div style="height:12px"></div>
+      <label class="f" for="sq-p">Priority</label>
+      <select id="sq-p" name="p"><option>HIGH</option><option selected>MED</option><option>LOW</option></select>
+      <div class="form-bar"><button class="btn pri" type="submit">Open squawk</button></div>
+    </form>
+  </div>`;
+
+  const log = `<div class="log">
+    ${S.logs.map(l=>`<div class="log-e">
+      <div class="l-d"><b>${fmtDate(l.date)}</b>tach ${l.tach.toFixed(1)} hr</div>
+      <div><span class="tag l-c">${esc(l.cat)}</span><div class="l-t">${esc(l.txt)}</div>
+        <div class="l-s">signed — ${esc(l.by)}</div></div>
+    </div>`).join("")}
+  </div>
+  <div class="form-bar"><button class="btn pri" data-act="open-log">+ Log entry</button>
+    <span class="hint" style="margin:0">Date, tach time, category, text, signature — the shape 14 CFR 91.417 expects.</span></div>`;
+
+  return spread(1,"Inspections","Sign-off resets the countdown and writes a logbook line. Legal basis for the E-AB condition inspection sits in the second column.",
+      `<div class="kicker">Schedule</div>` + insp)
+   + spread(2,"Directives",`Cycle the status button on each row — Open → Complied → N/A — and the date stamps itself.`,
+      `<div class="kicker">Airworthiness directives &amp; Van's service bulletins</div>` + adsb)
+   + spread(3,"Squawks","Anything wrong with the airplane goes here before it goes in the logbook.", sq)
+   + spread(4,"Logbook","Ruled page, newest first. Seeded with sample entries — add your own.", log);
+}
+
+/* ═══════════ VIEW: PROJECTS ═══════════ */
+function viewProjects(){
+  const projs = S.projects.map((p,pi)=>{
+    const done = p.tasks.filter(t=>t.done).length, pct = Math.round(done/p.tasks.length*100);
+    return `<div class="proj">
+      <div class="proj-h">
+        <div><div class="p-t">${esc(p.t)}</div><div class="p-m">${esc(p.meta)}</div></div>
+        <div style="text-align:right"><div class="p-pct">${pct}%</div>
+          <div class="p-m">${done} of ${p.tasks.length} tasks</div></div>
+      </div>
+      <div class="bar"><i class="${pct<40?"hot":""}" style="width:${pct}%"></i></div>
+      <div style="padding:11px 14px;border-bottom:1px solid var(--rule);background:var(--inset)">
+        <span class="kicker" style="margin:0">Note</span>
+        <div style="font-size:13.5px;color:var(--ink-2)">${esc(p.note)}</div>
+      </div>
+      ${p.tasks.map((t,ti)=>`<div class="task ${t.done?"done":""}" data-act="task" data-p="${pi}" data-i="${ti}">
+        <span class="box">✓</span>
+        <div><div class="t-txt">${esc(t.t)}</div>${t.m?`<div class="t-meta">${esc(t.m)}</div>`:""}</div>
+      </div>`).join("")}
+    </div>`;
+  }).join("");
+
+  const parts = `<div class="tw"><table class="dt">
+    <caption>Parts on order / in stock</caption>
+    <thead><tr><th>Part</th><th>For</th><th class="r">Qty</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>${S.parts.map(p=>`<tr>
+      <td class="t-sub">${esc(p.p)}</td><td class="t-dim" style="margin:0">${esc(p.d)}</td>
+      <td class="num r">${p.q}</td><td>${esc(p.src)}</td>
+      <td><span class="tag ${p.eta==="on order"?"ok":"mut"}">${esc(p.eta)}</span></td></tr>`).join("")}</tbody>
+  </table></div>`;
+
+  return spread(1,"Projects",`Four things in the hangar at once is three too many — the bay holds one, the shelf holds the rest.`,
+      `<div class="kicker">Active work</div>` + projs)
+   + spread(2,"Parts","Nothing starts without the hardware on the bench.", parts);
+}
+
+/* ═══════════ VIEW: TOOLS ═══════════ */
+function viewTools(){
+  const tools = `<div class="tw"><table class="dt">
+    <caption>Tool crib — ${S.tools.length} tagged items</caption>
+    <thead><tr><th>Tool</th><th>Class</th><th>Tag</th><th>Zone</th><th>Status</th><th class="r">Calibration due</th></tr></thead>
+    <tbody>${S.tools.map(t=>`<tr>
+      <td class="t-sub">${esc(t.t)}</td><td class="t-dim" style="margin:0">${esc(t.c)}</td>
+      <td class="num" style="font-size:11.5px">${esc(t.id)}</td>
+      <td><span class="tag">${esc(t.z)}</span></td>
+      <td><span class="tag ${t.st==="OK"?"ok":(t.st==="Missing"?"hot":"")}" ${t.st==="Cal due"?'style="border-color:var(--orange);color:var(--orange)"':""}>${esc(t.st)}</span></td>
+      <td class="num r" style="${t.due && daysTo(t.due)<0?"color:var(--orange);font-weight:700":""}">${t.due?fmtDate(t.due):"—"}</td>
+    </tr>`).join("")}</tbody>
+  </table></div>`;
+
+  const cons = `<div class="tw"><table class="dt">
+    <caption>Consumables — bins in zone D unless noted</caption>
+    <thead><tr><th>Item</th><th>Zone</th><th class="r">On hand</th><th class="r">Minimum</th><th>Level</th><th></th></tr></thead>
+    <tbody>${S.consumables.map((c,i)=>{const low=c.q<c.min;return `<tr>
+      <td class="t-sub">${esc(c.t)}</td><td><span class="tag">${esc(c.z)}</span></td>
+      <td class="num r ${low?"low":""}" style="font-weight:600">${c.q} ${esc(c.u)}</td>
+      <td class="num r" style="color:var(--ink-3)">${c.min}</td>
+      <td style="min-width:120px"><div class="bar"><i class="${low?"hot":""}" style="width:${clamp(c.q/(c.min*2),0,1)*100}%"></i></div></td>
+      <td class="r"><span class="qty">
+        <button data-act="qty" data-i="${i}" data-d="-1" aria-label="decrease">−</button>
+        <span>${c.q}</span>
+        <button data-act="qty" data-i="${i}" data-d="1" aria-label="increase">+</button></span></td>
+    </tr>`;}).join("")}</tbody>
+  </table></div>
+  <div class="hint">Orange bars are below minimum. Click ± to adjust the bin count — it writes straight through the Store.</div>`;
+
+  return spread(1,"Tool crib","Every tool has a tag, a home zone on the hangar plan, and a calibration date where one applies.",
+      `<div class="kicker">Inventory</div>` + tools)
+   + spread(2,"Consumables","What the RV-7 actually consumes: rivets, sealant, primer, safety wire.", cons);
+}
+
+/* ═══════════ VIEW: HANGAR ═══════════ */
+function viewHangar(){
+  const W=440, H=400;
+  const plane = `
+    <g stroke="#16130F" stroke-width="1.5" fill="rgba(255,255,255,.45)">
+      <path d="M215 58 L224 96 L226 198 L222 252 L208 252 L204 198 L206 96 Z"/>
+      <path d="M207 144 L92 166 L92 200 L207 186 Z"/>
+      <path d="M223 144 L338 166 L338 200 L223 186 Z"/>
+      <path d="M211 64 L160 78 L160 92 L211 84 Z"/>
+      <path d="M219 64 L270 78 L270 92 L219 84 Z"/>
+      <path d="M212 52 L218 52 L218 92 L212 92 Z"/>
+      <ellipse cx="176" cy="196" rx="7" ry="5"/><ellipse cx="254" cy="196" rx="7" ry="5"/>
+      <circle cx="215" cy="70" r="4"/>
+    </g>
+    <text x="215" y="268" class="pl-tag" text-anchor="middle">${esc(S.aircraft.n)} · 25 FT SPAN · NOSE TO DOOR</text>`;
+
+  const zones = S.zones.map(z=>`<g class="zone ${z.id===UI.zone?"on":""}" data-act="zone" data-z="${z.id}">
+      <rect class="z-fill" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}"/>
+      <text class="z-n" x="${z.x+6}" y="${z.y+13}">${z.id} · ${esc(z.n)}</text>
+    </g>`).join("");
+
+  const plan = `<div class="plan">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hangar 12 floor plan">
+      <rect x="18" y="18" width="404" height="364" fill="#EDE7DA" stroke="#16130F" stroke-width="3"/>
+      <rect x="24" y="24" width="392" height="352" fill="none" stroke="#C9BFA8" stroke-width="1"/>
+      ${zones}
+      ${plane}
+      <line x1="110" y1="382" x2="350" y2="382" stroke="#D9531E" stroke-width="6"/>
+      <text x="230" y="374" class="pl-tag" text-anchor="middle">MAIN DOOR · BI-FOLD · 24 FT CLEAR</text>
+      <text x="230" y="12" class="pl-tag" text-anchor="middle">40 FT</text>
+      <text x="10" y="200" class="pl-tag" text-anchor="middle" transform="rotate(-90 10 200)">36 FT</text>
+      <text x="410" y="396" class="pl-tag" text-anchor="end">SCALE 1:96 · HANGAR 12 · KLOU</text>
+      <g stroke="#8B8474" stroke-width="1">
+        <line x1="18" y1="392" x2="58" y2="392"/><line x1="18" y1="388" x2="18" y2="396"/><line x1="58" y1="388" x2="58" y2="396"/>
+      </g>
+      <text x="38" y="386" class="pl-tag" text-anchor="middle">4 FT</text>
+    </svg>
+  </div>`;
+
+  const z = S.zones.find(x=>x.id===UI.zone) || S.zones[0];
+  const side = `<div class="panel" style="padding:0">
+    <div class="panel-h"><span>Zone ${esc(z.id)} — ${esc(z.n)}</span><span class="tag">${z.items.length} items</span></div>
+    <div style="padding:13px 14px">
+      <ul style="margin:0;padding-left:17px;font-size:13.5px;line-height:1.75">
+        ${z.items.map(i=>`<li>${esc(i)}</li>`).join("")}
+      </ul>
+      <div class="hr"></div>
+      <div class="kicker">Note</div>
+      <div style="font-size:13.5px;color:var(--ink-2)">${esc(z.note)}</div>
+      <div class="form-bar">
+        ${S.zones.map(x=>`<button class="chip ${x.id===UI.zone?"on":""}" data-act="zone" data-z="${x.id}">${x.id}</button>`).join("")}
+      </div>
+    </div>
+  </div>`;
+
+  const chk = `<div class="panel" style="padding:0;margin-top:14px">
+    <div class="panel-h"><span>Close-out checklist</span>
+      <span class="tag">${S.checklist.filter(c=>c.done).length}/${S.checklist.length}</span></div>
+    ${S.checklist.map((c,i)=>`<div class="check ${c.done?"done":""}" data-act="check" data-i="${i}">
+      <span class="box">✓</span><span class="c-txt">${esc(c.t)}</span></div>`).join("")}
+  </div>`;
+
+  return band("https://images.pexels.com/photos/3881398/pexels-photo-3881398.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "Hangar 12 · bi-fold door, 24 ft clear · 40 × 36 ft","Ricky Esquivel / Pexels")
+   + spread(1,"Floor plan",`Click a zone to see what lives in it. The aircraft spot is drawn to the RV-7's real 25 ft span against a 40 × 36 ft hangar.`,
+      `<div class="kicker">Hangar 12 — top view</div><div class="plan-wrap">${plan}${side}</div>`)
+   + spread(2,"Close-out","What gets checked before the padlock goes on. Tick them off — the board reads this count.", chk);
+}
+
+/* ═══════════ VIEW: RESOURCES ═══════════ */
+const CATS = ["All","Van's & RV","Forums & Builders","FAA & Rules","Powerplant","Inspection & Methods","Suppliers & Tools","Bowman Field (KLOU)"];
+const TYPES = ["All","SITE","ARTICLE","PDF","FORUM","TOOL"];
+
+function resList(){
+  const q = UI.q.trim().toLowerCase();
+  let rows = S.resources.filter(r=>{
+    const catOK = UI.cat==="All" || r.c===UI.cat;
+    const typOK = UI.type==="All" || r.y===UI.type;
+    const qOK = !q || (r.t+" "+r.d+" "+r.c+" "+(r.k||[]).join(" ")+" "+r.u).toLowerCase().indexOf(q)>-1;
+    return catOK && typOK && qOK;
+  });
+  if(!rows.length){
+    return `<div class="empty">Nothing matches <b>${esc(UI.q||UI.cat)}</b>.<br>
+      Clear the filters, or add the resource yourself with <b>+ Add resource</b>.</div>`;
+  }
+  const order = CATS.filter(c=>c!=="All");
+  return order.map(c=>{
+    const g = rows.filter(r=>r.c===c);
+    if(!g.length) return "";
+    return `<div class="res-group">
+      <div class="res-h">${esc(c)} <span>— ${g.length} entr${g.length===1?"y":"ies"}</span></div>
+      ${g.map(r=>`<div class="res">
+        <span class="tag ${r.y==="PDF"?"ok":(r.y==="FORUM"?"steel":"")}">${esc(r.y)}</span>
+        <div>
+          <a class="r-t" href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)}</a>
+          <div class="r-d">${esc(r.d)}</div>
+          <div class="r-u">${esc(r.u.replace(/^https?:\/\//,"").slice(0,110))}</div>
+          <div class="r-tags">${(r.k||[]).map(k=>`<span class="tag mut">${esc(k)}</span>`).join("")}</div>
+        </div>
+        <a class="r-go" href="${esc(r.u)}" target="_blank" rel="noopener">Open<span>↗</span></a>
+      </div>`).join("")}
+    </div>`;
+  }).join("");
+}
+
+function viewResources(){
+  const bar = `<div class="res-bar">
+    <input data-bind="resq" value="${esc(UI.q)}" placeholder="Search ${S.resources.length} resources…" style="flex:1;min-width:220px">
+    <span class="kicker" style="margin:0">Type</span>
+    ${TYPES.map(t=>`<button class="chip ${UI.type===t?"on":""}" data-act="ftype" data-y="${t}">${t}</button>`).join("")}
+  </div>
+  <div class="res-bar" style="margin-top:-1px;border-top:0">
+    <span class="kicker" style="margin:0">Category</span>
+    ${CATS.map(c=>`<button class="chip ${UI.cat===c?"on":""}" data-act="fcat" data-c="${esc(c)}">${esc(c)}</button>`).join("")}
+    <span class="spacer"></span>
+    <button class="btn gh sm" data-act="export">⤓ Export JSON</button>
+    <button class="btn pri sm" data-act="open-res">+ Add resource</button>
+  </div>`;
+
+  const head = `<div class="kicker" style="margin-top:22px">Resource library — ${S.resources.length} entries, yours to grow</div>
+    <p class="lede">Everything gathered for working on a Lycoming-powered RV-7 at Bowman Field: Van's service documentation, the forums and EAA chapters that actually answer, the FAA rules that decide when the airplane is legal, and the suppliers that keep the bins full. Add anything you find — it persists.</p>`;
+
+  return spread(1,"Library",`Filter by category, type, or free text. New entries land at the top of their category and survive a reload.`, head + bar + `<div id="resList">${resList()}</div>`);
+}
+
+function viewData(){
+  return spread(8,"Data & reports","Manage sample records, transfer personal data, or create an overview of the data stored in this app.",`
+    <div class="card">
+      <div class="kicker">Personal data</div>
+      <p class="lede">Personal JSON includes category annotations for review and reimport, plus user-editable profile/settings, hangar layout, checklist progress, and non-demo records. Import replaces personal records while preserving unchanged sample content.</p>
+      <div class="res-bar">
+        <button class="btn pri sm" data-act="export-personal">Export personal JSON</button>
+        <button class="btn gh sm" data-act="import-personal">Import personal JSON</button>
+        <input id="personalDataImport" type="file" accept=".json,application/json" hidden>
+        <button class="btn gh sm" data-act="data-overview">Download overview (.html)</button>
+      </div>
+      <div class="kicker" style="margin-top:24px">Sample records</div>
+      <p class="lede">Clear/reload only unchanged seeded records. Edited or uncertain records are preserved as personal; aircraft profile, settings, hangar layout and checklist progress remain.</p>
+      <div class="res-bar">
+        <button class="btn gh sm" data-act="clear-samples">Clear sample records</button>
+        <button class="btn gh sm" data-act="reload-samples">Reload sample records</button>
+        <button class="btn gh sm" data-act="export-full">Download full backup</button>
+        <button class="btn gh sm" data-act="full-reset">Full reset</button>
+      </div>
+    </div>`);
+}
+
+/* ═══════════ ROUTER ═══════════ */
+const ROUTES = {
+  board:{t:"Board", f:viewBoard}, aircraft:{t:"Aircraft", f:viewAircraft},
+  maintenance:{t:"Maintenance", f:viewMaintenance}, projects:{t:"Projects", f:viewProjects},
+  tools:{t:"Tools", f:viewTools}, hangar:{t:"Hangar", f:viewHangar}, resources:{t:"Resources", f:viewResources},
+  data:{t:"Data & reports", f:viewData}
+};
+const UI = { q:"", cat:"All", type:"All", zone:"A" };
+let route = "board";
+
+function dataCopy(value){ return JSON.parse(JSON.stringify(value)); }
+function dataCanonical(value){
+  if(Array.isArray(value)) return value.map(dataCanonical);
+  if(value && typeof value==="object"){
+    const out={};
+    Object.keys(value).filter(k=>!["id","createdAt","updatedAt","_demoRecord","_demoFingerprint"].includes(k)).sort().forEach(k=>Object.defineProperty(out,k,{value:dataCanonical(value[k]),enumerable:true,writable:true,configurable:true}));
+    return out;
+  }
+  return value;
+}
+function dataFingerprint(value){ return JSON.stringify(dataCanonical(value)); }
+function dataStripMeta(value){
+  if(Array.isArray(value)) return value.map(dataStripMeta);
+  if(value && typeof value==="object"){
+    const out={};
+    Object.keys(value).filter(k=>!["_demoRecord","_demoFingerprint"].includes(k)).forEach(k=>Object.defineProperty(out,k,{value:dataStripMeta(value[k]),enumerable:true,writable:true,configurable:true}));
+    return out;
+  }
+  return value;
+}
+function dataTaggedSeed(seed){
+  const out=dataCopy(seed);
+  Object.keys(out).forEach(key=>{
+    if(Array.isArray(out[key])) out[key]=out[key].map(item=>{
+      if(!item || typeof item!=="object" || Array.isArray(item)) return item;
+      const row=dataStripMeta(item);
+      return {...row,_demoRecord:true,_demoFingerprint:dataFingerprint(row)};
+    });
+  });
+  return out;
+}
+function dataSplitRows(rows,seedRows){
+  const remaining=new Map();
+  (Array.isArray(seedRows)?seedRows:[]).forEach(row=>{
+    const fp=dataFingerprint(row); remaining.set(fp,(remaining.get(fp)||0)+1);
+  });
+  const demo=[],personal=[];
+  (Array.isArray(rows)?rows:[]).forEach(row=>{
+    const fp=dataFingerprint(row);
+    const tagged=!!(row&&typeof row==="object"&&row._demoRecord===true&&row._demoFingerprint===fp);
+    const count=remaining.get(fp)||0;
+    if(tagged||count>0){ demo.push(dataStripMeta(row)); if(count>0) remaining.set(fp,count-1); }
+    else personal.push(dataStripMeta(row));
+  });
+  return {demo,personal};
+}
+function dataPersonalState(current,seed){
+  const out=dataStripMeta(dataCopy(current));
+  Object.keys(current).forEach(key=>{
+    if(Array.isArray(current[key])&&["zones","checklist"].includes(key)) out[key]=dataStripMeta(current[key]);
+    else if(Array.isArray(current[key])) out[key]=dataSplitRows(current[key],seed[key]).personal;
+  });
+  return out;
+}
+function dataPreserveResources(currentRows,seedRows){
+  const resources=(Array.isArray(currentRows)?currentRows:[]).map(dataStripMeta);
+  const keyOf=resource=>JSON.stringify([
+    resource&&typeof resource==="object"?(resource.title||resource.t||""):"",
+    resource&&typeof resource==="object"?(resource.url||resource.u||""):""
+  ]);
+  const present=new Set(resources.map(keyOf));
+  (Array.isArray(seedRows)?seedRows:[]).forEach(resource=>{
+    const clean=dataStripMeta(resource),key=keyOf(clean);
+    if(!present.has(key)){resources.push(clean);present.add(key);}
+  });
+  return resources;
+}
+function dataDescriptions(data){
+  const known={
+    aircraft:"Aircraft identity, configuration, and user-entered operating details.",
+    settings:"Personal application preferences and local workspace settings.",
+    meters:"User-maintained aircraft time and operating meters.",
+    inspections:"Inspection intervals and user-maintained completion status.",
+    adsb:"Compliance tracking entries and user status or notes.",
+    logs:"User-entered logbook and maintenance records.",
+    squawks:"Discrepancies, status, and resolution details.",
+    projects:"User projects and their task/checklist details.",
+    consumables:"Parts and supplies tracked by the user.",
+    tools:"Tools and equipment tracked in the hangar.",
+    resources:"Personal resource entries; unchanged built-in sample references are omitted.",
+    checklist:"User-editable checklist and completion state; retained with the hangar workspace.",
+    zones:"Hangar layout areas and their stored contents."
+  };
+  return Object.fromEntries(Object.keys(data).map(key=>[key,known[key]||"User-editable workspace data stored under this category."]));
+}
+function dataPayload(){
+  const data=dataPersonalState(S,dataTaggedSeed(SEED));
+  return {format:"pats-hanger-personal-data",version:1,app:"sonnet",exportedAt:new Date().toISOString(),
+    annotations:{purpose:"Personal records only; unchanged demo records are omitted.",sections:dataDescriptions(data),
+      commonFields:{id:"Record identifier.",notes:"User-entered notes.",status:"Current user-selected status.",date:"Associated date."}},data};
+}
+function dataDownload(name,content,type){
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportPersonalData(){
+  dataDownload("pats-hangar-sonnet-personal-"+todayISO()+".json",JSON.stringify(dataPayload(),null,2),"application/json");
+  flash("Annotated personal data downloaded.");
+}
+function dataEscapeHtml(value){
+  return String(value==null?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function downloadDataOverview(){
+  const payload=dataPayload();
+  const sections=Object.entries(payload.data).map(([key,value])=>{
+    const title=key.replace(/([A-Z])/g," $1").replace(/^./,c=>c.toUpperCase());
+    const rows=Array.isArray(value)?(value.map((record,index)=>{
+      const item=record&&typeof record==="object"?record:{value:record};
+      const label=item.title||item.name||item.t||item.txt||item.id||("Entry "+(index+1));
+      const fields=Object.entries(item).map(([field,val])=>`<tr><th>${dataEscapeHtml(field)}</th><td><pre>${dataEscapeHtml(typeof val==="object"&&val!==null?JSON.stringify(val,null,2):val)}</pre></td></tr>`).join("");
+      return `<details><summary>${dataEscapeHtml(label)}</summary><table>${fields}</table></details>`;
+    }).join("")||"<p>None.</p>"):value&&typeof value==="object"?`<table>${Object.entries(value).map(([field,val])=>`<tr><th>${dataEscapeHtml(field)}</th><td><pre>${dataEscapeHtml(typeof val==="object"&&val!==null?JSON.stringify(val,null,2):val)}</pre></td></tr>`).join("")}</table>`:`<p>${dataEscapeHtml(value)}</p>`;
+    return `<section><h2>${dataEscapeHtml(title)} <small>(${Array.isArray(value)?value.length:""})</small></h2><p>${dataEscapeHtml(payload.annotations.sections[key])}</p>${rows}</section>`;
+  }).join("");
+  const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pat's Hanger Sonnet data overview</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#17212b}h1{border-bottom:2px solid #526779;padding-bottom:.5rem}section{margin:2rem 0}details{margin:.6rem 0;border:1px solid #ccd5dc;padding:.7rem}summary{cursor:pointer;font-weight:650}table{border-collapse:collapse;width:100%;margin-top:.6rem}th,td{border:1px solid #d7dfe5;padding:.5rem;text-align:left;vertical-align:top}th{width:20%;background:#f2f5f7}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}small{color:#637381;font-size:.75em}</style></head><body><h1>Pat's Hanger — Sonnet Personal Data Overview</h1><p>Generated ${dataEscapeHtml(payload.exportedAt)}. Includes personal records and user-editable profile/settings. Unchanged demo records are omitted; edited or uncertain records are retained as personal.</p>${sections}</body></html>`;
+  dataDownload("pats-hangar-sonnet-overview-"+todayISO()+".html",html,"text/html");
+  flash("Self-contained overview report downloaded.");
+}
+function dataRestorePersonal(current,seed,payload){
+  if(!payload||payload.format!=="pats-hanger-personal-data"||payload.version!==1||payload.app!=="sonnet"||!payload.data||typeof payload.data!=="object"||Array.isArray(payload.data)) throw new Error("This is not a supported Sonnet personal-data file.");
+  const next=dataCopy(current),input=payload.data;
+  const unknown=Object.keys(input).filter(key=>!Object.prototype.hasOwnProperty.call(seed,key)&&!["createdAt","updatedAt"].includes(key));
+  if(unknown.length) throw new Error("Unsupported data section: "+unknown[0]);
+  Object.keys(seed).forEach(key=>{
+    if(!Object.prototype.hasOwnProperty.call(input,key)) throw new Error("Missing data section: "+key);
+    const expected=seed[key],value=input[key];
+    if(Array.isArray(expected)){
+      if(!Array.isArray(value)||value.some(item=>!item||typeof item!=="object"||Array.isArray(item))) throw new Error("Missing or invalid collection: "+key);
+      next[key]=["zones","checklist"].includes(key)?value.map(dataStripMeta):[...dataSplitRows(current[key],seed[key]).demo,...value.map(dataStripMeta)];
+    }else if(Object.prototype.hasOwnProperty.call(input,key)){
+      if(expected&&typeof expected==="object"){
+        if(!value||typeof value!=="object"||Array.isArray(value)) throw new Error("Invalid data section: "+key);
+      }else if(typeof value!==typeof expected) throw new Error("Invalid data field: "+key);
+      next[key]=dataStripMeta(value);
+    }
+  });
+  return next;
+}
+async function importPersonalData(file){
+  try{
+    const payload=JSON.parse(await file.text());
+    if(!confirm("Replace personal records with this file? Unchanged sample records will remain.")) return;
+    S=dataRestorePersonal(S,dataTaggedSeed(SEED),payload); Store.save(); render(); flash("Personal data imported; samples preserved.");
+  }catch(error){ alert("Could not import personal data: "+(error.message||"invalid file")+". Nothing was changed."); }
+}
+function clearSampleRecords(){
+  if(!confirm("Clear unchanged sample/demo records? Edited or uncertain records, built-in resources/references, aircraft profile, settings, hangar layout, and checklist progress will be preserved.")) return;
+  const seed=dataTaggedSeed(SEED),out=dataPersonalState(S,seed);
+  out.resources=dataPreserveResources(S.resources,seed.resources);
+  S=out; Store.save(); render(); flash("Sample data cleared; built-in resources and references retained.");
+}
+function reloadSampleRecords(){
+  if(!confirm("Reload sample/demo records? Personal records and edits to sample records will be preserved as personal records. An edited sample may remain alongside a fresh sample copy.")) return;
+  const seed=dataTaggedSeed(SEED),next=dataCopy(S);
+  Object.keys(seed).forEach(key=>{ if(Array.isArray(seed[key])&&!["zones","checklist"].includes(key)) next[key]=[...dataCopy(seed[key]),...dataSplitRows(S[key],seed[key]).personal]; });
+  S=next; Store.save(); render(); flash("Sample records reloaded.");
+}
+function exportFullData(){
+  dataDownload("pats-hangar-sonnet-full-backup-"+todayISO()+".json",JSON.stringify(S,null,2),"application/json");
+  flash("Full backup downloaded.");
+}
+function fullReset(){
+  if(!confirm("Replace all personal and sample data with the original defaults? Export a backup first.")) return;
+  Store.reset(); S=Store.state; UI.q=""; UI.cat="All"; UI.type="All"; location.hash="#/board"; render();
+}
+
+function resourceLinkWarningsEnabled(){
+  return S.settings?.warnUnverifiedResourceLinks !== false;
+}
+function isTrustedResourceLinkHost(hostname){
+  const host=hostname.toLowerCase().replace(/\.$/,"");
+  return host.endsWith(".gov") || host.endsWith(".org") ||
+    ["vansaircraft.com","lycoming.com"].some(domain=>host===domain || host.endsWith("."+domain));
+}
+function updateResourceLinkWarningControl(){
+  const enabled=resourceLinkWarningsEnabled();
+  const toggle=$("[data-resource-link-warning]");
+  if(toggle) toggle.checked=enabled;
+  const status=$("[data-resource-link-warning-status]");
+  if(status) status.textContent=enabled?"On":"Off";
+}
+function handleResourceLinkWarningClick(event){
+  if(route!=="resources") return;
+  const link=event.target instanceof Element ? event.target.closest("#view a[href]") : null;
+  if(!link) return;
+  let url;
+  try{ url=new URL(link.href,window.location.href); }
+  catch{ event.preventDefault(); window.alert("This resource link has an invalid address and was blocked."); return; }
+  if(url.protocol!=="http:" && url.protocol!=="https:"){
+    event.preventDefault();
+    window.alert("This resource link does not use HTTP or HTTPS and was blocked.");
+    return;
+  }
+  if(resourceLinkWarningsEnabled() && !isTrustedResourceLinkHost(url.hostname) &&
+     !window.confirm("This link has not been checked by a human. Continue only if you trust this destination:\n\n"+url.href)){
+    event.preventDefault();
+  }
+}
+
+function render(){
+  const key = (location.hash || "#/board").replace("#/","");
+  route = ROUTES[key] ? key : "board";
+  const r = ROUTES[route];
+  document.title = "Pat's Hanger — " + r.t;
+  $("#crumb").textContent = r.t;
+  $$("#nav a").forEach(a=>a.classList.toggle("active", a.getAttribute("href")==="#/"+route));
+  $("#railN").textContent = S.aircraft.n;
+  const v = $("#view");
+  v.innerHTML = r.f();
+  updateResourceLinkWarningControl();
+  window.scrollTo(0,0);
+  afterRender();
+}
+
+function afterRender(){
+  requestAnimationFrame(()=>{
+    $$(".needle").forEach(n=>{ n.style.transformBox="view-box"; n.style.transformOrigin="100px 92px";
+      n.style.transform = "rotate("+(parseFloat(n.dataset.pct)*180).toFixed(2)+"deg)"; });
+    $$(".arc-ok").forEach(p=>{ p.style.strokeDashoffset = p.dataset.off; });
+    $$("[data-count]").forEach(el=>countUp(el, parseFloat(el.dataset.count), parseInt(el.dataset.dec||"0",10)));
+  });
+}
+function countUp(el,to,dec){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent = to.toFixed(dec); return; }
+  const t0 = performance.now(), dur = 750;
+  (function step(t){
+    const k = clamp((t-t0)/dur), e = 1-Math.pow(1-k,3);
+    el.textContent = (to*e).toFixed(dec);
+    if(k<1) requestAnimationFrame(step);
+  })(performance.now());
+}
+
+/* ═══════════ MODAL ═══════════ */
+function openModal(title, body){
+  const m = $("#modal");
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="sheet-h"><span>${esc(title)}</span><button data-act="close-modal">Close ✕</button></div>
+    <div class="sheet-b">${body}</div></div>`;
+  m.hidden = false;
+  const f = m.querySelector("input,textarea,select"); if(f) f.focus();
+}
+function closeModal(){ $("#modal").hidden = true; $("#modal").innerHTML=""; }
+
+function logForm(){
+  return `<form data-form="log">
+    <div class="f-row">
+      <div><label class="f" for="lg-d">Date</label><input id="lg-d" name="date" type="date" value="${todayISO()}" required></div>
+      <div><label class="f" for="lg-t">Tach time</label><input id="lg-t" name="tach" type="number" step="0.1" value="${S.meters.tach}" required></div>
+      <div><label class="f" for="lg-c">Category</label>
+        <select id="lg-c" name="cat"><option>Inspection</option><option>Airframe</option><option>Engine</option>
+        <option>Ignition</option><option>Avionics</option><option>Fuel</option><option>Squawk resolved</option><option>Records</option></select></div>
+    </div>
+    <div style="height:14px"></div>
+    <label class="f" for="lg-x">Entry</label>
+    <textarea id="lg-x" name="txt" placeholder="What was done, what was found, what was measured." required></textarea>
+    <div style="height:14px"></div>
+    <label class="f" for="lg-b">Signed by</label>
+    <input id="lg-b" name="by" value="Pat — Repairman Certificate">
+    <div class="form-bar"><button class="btn pri" type="submit">File entry</button>
+      <button class="btn gh" type="button" data-act="close-modal">Cancel</button>
+      <span class="hint" style="margin:0">Filed to the logbook and counted on the board.</span></div>
+  </form>`;
+}
+function resForm(){
+  return `<form data-form="res">
+    <label class="f" for="rs-t">Title</label>
+    <input id="rs-t" name="t" placeholder="e.g. Van's SB 15-xx-xx — wing root doubler" required>
+    <div style="height:13px"></div>
+    <label class="f" for="rs-u">URL</label>
+    <input id="rs-u" name="u" type="url" placeholder="https://" required>
+    <div style="height:13px"></div>
+    <div class="f-row">
+      <div><label class="f" for="rs-c">Category</label>
+        <select id="rs-c" name="c">${CATS.filter(c=>c!=="All").map(c=>`<option>${esc(c)}</option>`).join("")}</select></div>
+      <div><label class="f" for="rs-y">Type</label>
+        <select id="rs-y" name="y"><option>SITE</option><option>ARTICLE</option><option>PDF</option><option>FORUM</option><option>TOOL</option></select></div>
+      <div><label class="f" for="rs-k">Tags (comma separated)</label><input id="rs-k" name="k" placeholder="SB, tail, must keep"></div>
+    </div>
+    <div style="height:13px"></div>
+    <label class="f" for="rs-d">Why it matters</label>
+    <textarea id="rs-d" name="d" placeholder="One or two lines on what you use it for." required></textarea>
+    <div class="form-bar"><button class="btn pri" type="submit">Add to library</button>
+      <button class="btn gh" type="button" data-act="close-modal">Cancel</button></div>
+  </form>`;
+}
+
+/* ═══════════ ACTIONS ═══════════ */
+function afterMutate(){ Store.save(); render(); }
+
+document.addEventListener("click", e=>{
+  if(!e.target || !e.target.closest) return;
+  const t = e.target.closest("[data-act]");
+  if(!t) return;
+  const act = t.dataset.act;
+
+  if(act==="close-modal"){ closeModal(); return; }
+  if(act==="open-log"){ openModal("Log entry", logForm()); return; }
+  if(act==="open-res"){ openModal("Add resource", resForm()); return; }
+  if(act==="export-personal"){ exportPersonalData(); return; }
+  if(act==="import-personal"){ $("#personalDataImport").click(); return; }
+  if(act==="data-overview"){ downloadDataOverview(); return; }
+  if(act==="clear-samples"){ clearSampleRecords(); return; }
+  if(act==="reload-samples"){ reloadSampleRecords(); return; }
+  if(act==="export-full"){ exportFullData(); return; }
+  if(act==="full-reset"){ fullReset(); return; }
+
+  if(act==="reset"){
+    if(confirm("Restore the seeded sample data? Your edits, entries and added resources will be replaced.")){
+      Store.reset(); S = Store.state; UI.q=""; UI.cat="All"; UI.type="All"; location.hash="#/board"; render();
+    }
+    return;
+  }
+  if(act==="task"){
+    const p = S.projects[+t.dataset.p]; p.tasks[+t.dataset.i].done = !p.tasks[+t.dataset.i].done;
+    afterMutate(); return;
+  }
+  if(act==="check"){ S.checklist[+t.dataset.i].done = !S.checklist[+t.dataset.i].done; afterMutate(); return; }
+  if(act==="zone"){ UI.zone = t.dataset.z; render(); return; }
+  if(act==="qty"){
+    const c = S.consumables[+t.dataset.i];
+    c.q = Math.max(0, +(c.q + (+t.dataset.d)).toFixed(1));
+    afterMutate(); return;
+  }
+  if(act==="ad-cycle"){
+    const b = S.adsb[+t.dataset.i];
+    const order = ["Open","Complied","N/A"];
+    b.status = order[(order.indexOf(b.status)+1) % order.length];
+    b.when = b.status==="Complied" ? todayISO() : "";
+    afterMutate(); return;
+  }
+  if(act==="insp-done"){
+    const i = S.inspections.find(x=>x.id===t.dataset.id);
+    if(i.dueH != null){ i.lastH = S.meters.tach; i.dueH = +(S.meters.tach + (i.id==="oil"?25:100)).toFixed(1); }
+    else {
+      const every = {cond:365, elt:1095, xpdr:730, ps:730, brake:365, batt:730}[i.id] || 365;
+      i.last = todayISO(); i.due = D(every);
+    }
+    S.logs.unshift({date:todayISO(), tach:S.meters.tach, cat:i.id==="cond"?"Inspection":"Airframe",
+      txt:"Signed off: "+i.name+". Basis — "+i.basis, by:"Pat — Repairman Certificate"});
+    afterMutate(); return;
+  }
+  if(act==="sq-toggle"){ const s=S.squawks[+t.dataset.i]; s.done=!s.done; afterMutate(); return; }
+  if(act==="sq-del"){ if(confirm("Delete this squawk?")){ S.squawks.splice(+t.dataset.i,1); afterMutate(); } return; }
+  if(act==="fcat"){ UI.cat = t.dataset.c; syncFilters(); return; }
+  if(act==="ftype"){ UI.type = t.dataset.y; syncFilters(); return; }
+  if(act==="export"){
+    const txt = JSON.stringify(S, null, 2);
+    const done = ()=>flash("State copied as JSON — ready for an API");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, ()=>{ legacyCopy(txt); done(); });
+    } else { legacyCopy(txt); done(); }
+    return;
+  }
+});
+document.addEventListener("click", handleResourceLinkWarningClick, true);
+document.addEventListener("change", e=>{
+  if(e.target.matches("[data-resource-link-warning]")){
+    S.settings = S.settings || {};
+    S.settings.warnUnverifiedResourceLinks=e.target.checked;
+    Store.save();
+    updateResourceLinkWarningControl();
+    return;
+  }
+  if(e.target.id==="personalDataImport" && e.target.files?.[0]){
+    const input=e.target, file=input.files[0];
+    importPersonalData(file).finally(()=>{ input.value=""; });
+  }
+});
+
+function legacyCopy(txt){
+  const ta = document.createElement("textarea");
+  ta.value = txt; ta.style.cssText = "position:fixed;opacity:0;top:0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  ta.remove();
+}
+
+function syncFilters(){
+  $$("[data-act='fcat']").forEach(b=>b.classList.toggle("on", b.dataset.c===UI.cat));
+  $$("[data-act='ftype']").forEach(b=>b.classList.toggle("on", b.dataset.y===UI.type));
+  const l = $("#resList"); if(l) l.innerHTML = resList();
+}
+
+document.addEventListener("input", e=>{
+  if(e.target.dataset && e.target.dataset.bind==="resq"){
+    UI.q = e.target.value; $("#gsearch").value = UI.q;
+    const l = $("#resList"); if(l) l.innerHTML = resList();
+  }
+});
+
+document.addEventListener("submit", e=>{
+  const f = e.target.closest("form[data-form]");
+  if(!f) return;
+  e.preventDefault();
+  const kind = f.dataset.form, fd = new FormData(f);
+
+  if(kind==="aircraft"){
+    fd.forEach((v,k)=>{ S.aircraft[k] = String(v).trim(); });
+    Store.save(); render();
+    flash("Record saved");
+  }
+  if(kind==="log"){
+    const entry = {date:fd.get("date"), tach:parseFloat(fd.get("tach"))||S.meters.tach,
+      cat:fd.get("cat"), txt:String(fd.get("txt")).trim(), by:String(fd.get("by")).trim()||"Pat — Repairman Certificate"};
+    const t = entry.tach;
+    if(t > S.meters.tach){ S.meters.taf = +(S.meters.taf + (t - S.meters.tach)).toFixed(1); S.meters.tach = t; }
+    S.logs.unshift(entry);
+    Store.save(); closeModal(); render(); flash("Logbook entry filed");
+  }
+  if(kind==="squawk"){
+    S.squawks.unshift({id:"s"+Date.now(), t:String(fd.get("t")).trim(), d:String(fd.get("d")).trim()||"—",
+      p:fd.get("p"), opened:todayISO(), done:false});
+    afterMutate(); flash("Squawk opened");
+  }
+  if(kind==="res"){
+    S.resources.unshift({t:String(fd.get("t")).trim(), u:String(fd.get("u")).trim(), c:fd.get("c"), y:fd.get("y"),
+      d:String(fd.get("d")).trim(), k:String(fd.get("k")||"").split(",").map(s=>s.trim()).filter(Boolean)});
+    Store.save(); closeModal(); render(); flash("Added to the library");
+  }
+});
+
+function flash(msg){
+  const n = document.createElement("div");
+  n.textContent = msg.toUpperCase();
+  n.style.cssText = "position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:300;background:#22272A;color:#B6AE33;"+
+    "font:600 11px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;padding:13px 20px;border:1px solid #000;box-shadow:0 8px 20px rgba(0,0,0,.35);"+
+    "animation:rise .25s ease-out";
+  document.body.appendChild(n);
+  setTimeout(()=>{ n.style.transition="opacity .3s"; n.style.opacity="0"; setTimeout(()=>n.remove(),320); }, 1700);
+}
+
+/* ═══════════ WIRING ═══════════ */
+$("#railN").textContent = S.aircraft.n;
+$("#gsearch").addEventListener("input", function(){
+  UI.q = this.value;
+  if(route !== "resources"){ location.hash = "#/resources"; }
+  else { const l = $("#resList"); if(l) l.innerHTML = resList(); }
+});
+$("#modal").addEventListener("click", e=>{ if(e.target.id==="modal") closeModal(); });
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape") closeModal();
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); $("#gsearch").focus(); $("#gsearch").select(); }
+});
+window.addEventListener("hashchange", render);
+
+function tickClock(){
+  const d = new Date();
+  $("#clock").textContent = d.toLocaleDateString("en-US",{weekday:"short",day:"2-digit",month:"short"}).toUpperCase()
+    + " · " + d.toLocaleTimeString("en-US",{hour12:false});
+}
+tickClock(); setInterval(tickClock,1000);
+render();
+</script>
+</body>
+</html>

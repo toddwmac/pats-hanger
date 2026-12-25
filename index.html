@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple hub for choosing and launching Pat's Hanger applications.">
+  <title>Pat's Hanger - App Hub</title>
+  <style>
+    /* Foundation from the html-style system */
+    * { box-sizing: border-box; }
+    :root {
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --success-accent: #22c55e;
+      --info-bg: #dbeafe;
+      --info-text: #1e40af;
+      --info-accent: #3b82f6;
+      --warning-bg: #fef3c7;
+      --warning-text: #854d0e;
+      --warning-accent: #f97316;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --error-accent: #ef4444;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 20px;
+
+      --canvas: #f4f6f8;
+      --surface: #ffffff;
+      --surface-muted: #f8fafb;
+      --ink: #1d2939;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --accent: #27665d;
+      --accent-hover: #1e514a;
+      --accent-soft: #e8f2f0;
+      --shadow: 0 10px 30px rgba(16, 24, 40, 0.06);
+    }
+
+    body {
+      max-width: none;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 400 15px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { color: var(--ink); }
+    h1 { border: 0; padding: 0; }
+    h2 { margin: 0; border: 0; padding: 0; color: var(--ink); }
+    h3 { margin: 0; color: var(--ink); }
+    button:focus-visible, a:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(39, 102, 93, 0.35);
+      outline-offset: 2px;
+    }
+
+    .page-shell {
+      width: min(1160px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 26px 0 34px;
+    }
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 58px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      grid-template: repeat(2, 1fr) / repeat(2, 1fr);
+      gap: 3px;
+      padding: 7px;
+      border-radius: 11px;
+      background: var(--accent);
+      box-shadow: 0 4px 10px rgba(39, 102, 93, 0.18);
+    }
+    .brand-mark span { border-radius: 2px; background: #fff; opacity: 0.94; }
+    .brand-copy { display: grid; gap: 1px; }
+    .brand-name { font-size: 15px; font-weight: 720; letter-spacing: -0.02em; }
+    .brand-label { color: var(--muted); font-size: 12px; }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .local-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border: 1px solid #dce9e6;
+      border-radius: var(--radius-pill);
+      background: #f2f8f6;
+      color: #315d56;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .local-badge::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3d907c;
+      content: "";
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 32px;
+      padding: 42px 0 32px;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      max-width: 720px;
+      margin: 0;
+      font-size: clamp(30px, 4vw, 44px);
+      font-weight: 720;
+      letter-spacing: -0.045em;
+      line-height: 1.12;
+    }
+    .hero-copy { max-width: 730px; }
+    .hero-lede {
+      max-width: 660px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .hero-summary {
+      min-width: 150px;
+      padding: 16px 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 4px 14px rgba(16, 24, 40, 0.03);
+    }
+    .hero-summary .stat-value { display: block; color: var(--ink); font-size: 27px; font-weight: 730; line-height: 1; }
+    .hero-summary .stat-label { display: block; margin-top: 7px; color: var(--muted); font-size: 12px; }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 8px 0 16px;
+    }
+    .section-heading h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .shortcut-note { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    kbd {
+      display: inline-grid;
+      min-width: 22px;
+      height: 22px;
+      place-items: center;
+      margin: 0 2px;
+      border: 1px solid #d0d5dd;
+      border-radius: 5px;
+      background: var(--surface);
+      color: #475467;
+      font: 600 11px/1 system-ui, sans-serif;
+      box-shadow: 0 1px 0 #d0d5dd;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .app-card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+    .app-card:hover {
+      transform: translateY(-2px);
+      border-color: #cbd8d5;
+      box-shadow: 0 16px 36px rgba(16, 24, 40, 0.09);
+    }
+    .card-heading {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .app-index {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid #dce9e6;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: 0.04em;
+    }
+    .card-kicker {
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .card-heading h3 { font-size: 19px; font-weight: 720; letter-spacing: -0.03em; }
+    .publisher { color: #61716f; font-size: 14px; font-weight: 560; letter-spacing: -0.01em; }
+    .app-description {
+      min-height: 48px;
+      margin: 15px 0 13px;
+      color: #5e6b78;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .feature-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+    .feature-tag {
+      margin: 0;
+      padding: 4px 8px;
+      border: 1px solid #e5eaed;
+      border-radius: var(--radius-pill);
+      background: #f8fafb;
+      color: #52616e;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: auto;
+      padding-bottom: 17px;
+      border-bottom: 1px solid var(--line);
+    }
+    .launch-link {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 8px 13px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 650;
+      text-decoration: none;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .launch-link:hover { border-color: var(--accent-hover); background: var(--accent-hover); }
+    .launch-link svg { width: 14px; height: 14px; }
+    .opens-new-tab { color: var(--muted); font-size: 11px; }
+
+    .notes {
+      padding-top: 15px;
+    }
+    .note-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .note-heading label { color: #344054; font-size: 12px; font-weight: 680; }
+    .clear-note {
+      padding: 3px 6px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: #667085;
+      font-size: 11px;
+    }
+    .clear-note:hover:not(:disabled) { background: #f2f4f7; color: #344054; }
+    .clear-note:disabled { cursor: default; opacity: 0.45; }
+    .notes textarea {
+      display: block;
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      padding: 10px 11px;
+      border: 1px solid #dfe4e8;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.5;
+      transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+    }
+    .notes textarea::placeholder { color: #98a2b3; }
+    .notes textarea:focus { border-color: #8eb4ac; background: #fff; outline: 0; box-shadow: 0 0 0 3px rgba(39, 102, 93, 0.10); }
+    .note-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 6px;
+      color: #87919d;
+      font-size: 10px;
+    }
+    .note-status[data-state="error"] { color: #b42318; }
+    .note-status[data-state="saved"] { color: #3a766b; }
+    .storage-notice {
+      margin: 14px 0 0;
+      padding: 10px 12px;
+      border: 1px solid #f2d0a3;
+      border-radius: 8px;
+      background: #fff8ed;
+      color: #805b2e;
+      font-size: 12px;
+    }
+    .storage-notice[hidden] { display: none; }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px 20px;
+      margin-top: 28px;
+      padding-top: 17px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+    }
+    footer a { color: #475467; text-decoration: underline; text-decoration-color: #c5ccd4; text-underline-offset: 3px; }
+    footer a:hover { color: var(--accent); text-decoration-color: currentColor; }
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 20px;
+      z-index: 10;
+      padding: 10px 14px;
+      border: 1px solid #d0d5dd;
+      border-radius: 9px;
+      background: #fff;
+      color: #344054;
+      box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 760px) {
+      .page-shell { width: min(100% - 32px, 620px); padding-top: 18px; }
+      .hero { grid-template-columns: 1fr; gap: 18px; padding: 34px 0 26px; }
+      .hero-summary { width: fit-content; }
+      .app-grid { grid-template-columns: 1fr; gap: 14px; }
+      .app-description { min-height: 0; }
+    }
+    @media (max-width: 520px) {
+      .page-shell { width: calc(100% - 24px); }
+      .site-header { align-items: flex-start; }
+      .header-meta { align-items: flex-end; flex-direction: column; gap: 6px; }
+      .local-badge { padding: 6px 9px; font-size: 10px; }
+      .hero h1 { font-size: 32px; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
+      .shortcut-note { white-space: normal; }
+      .app-card { padding: 17px; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Pat's Hanger application hub">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="brand-copy">
+          <span class="brand-name">Pat's Hanger</span>
+          <span class="brand-label">Application hub</span>
+        </span>
+      </a>
+      <div class="header-meta">
+        <span class="local-badge">Notes saved in this browser</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Workspace launcher</p>
+          <h1 id="page-title">Explore the Hangers</h1>
+          <p class="hero-lede">Four independent Hanger Management apps. Everything is done in HTML/CSS/JS, and all data is stored locally. Open an app in a new tab and keep a private note alongside each card.</p>
+        </div>
+        <div class="hero-summary" aria-label="Four applications available">
+          <span class="stat-value">04</span>
+          <span class="stat-label">available applications</span>
+        </div>
+      </section>
+
+      <div id="storageNotice" class="storage-notice" role="status" hidden></div>
+
+      <section aria-labelledby="apps-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="apps-heading">Applications</h2>
+            <p>Choose an app to open it separately. Card notes stay with this hub.</p>
+          </div>
+          <div class="shortcut-note">Quick launch <kbd>1</kbd>-<kbd>4</kbd> | while not typing in a field</div>
+        </div>
+
+        <div class="app-grid">
+          <article class="app-card" data-app-id="agent">
+            <div class="card-heading">
+              <span class="app-index" aria-hidden="true">01</span>
+              <div>
+                <div class="card-kicker">Application 01</div>
+                <h3>Agent <span class="publisher">- by Arena.ai</span></h3>
+              </div>
+            </div>
+            <p class="app-description">A comprehensive workspace with dashboards, maintenance records, projects, tools, resources, and data-management controls.</p>
+            <div class="feature-tags" aria-label="Agent features">
+              <span class="tag tag-group feature-tag">Dashboard</span>
+              <span class="tag tag-group feature-tag">Projects</span>
+              <span class="tag tag-group feature-tag">Data tools</span>
+            </div>
+            <div class="card-actions">
+              <a class="launch-link" href="apps/agent/index.html" target="_blank" rel="noopener noreferrer" data-shortcut="1" aria-label="Open Agent - by Arena.ai in a new tab">
+                Open Agent <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <span class="opens-new-tab">Opens in a new tab</span>
+            </div>
+            <section class="notes" aria-label="Agent card note">
+              <div class="note-heading">
+                <label for="note-agent">Your note</label>
+                <button class="clear-note" type="button" data-clear-note="agent" disabled>Clear</button>
+              </div>
+              <textarea id="note-agent" data-note-id="agent" rows="3" maxlength="2000" placeholder="Add a reminder or note about Agent..." aria-describedby="status-agent count-agent"></textarea>
+              <div class="note-meta">
+                <span class="note-status" id="status-agent" role="status" aria-live="polite">No note yet</span>
+                <span id="count-agent">0 / 2000</span>
+              </div>
+            </section>
+          </article>
+
+          <article class="app-card" data-app-id="hydrogen">
+            <div class="card-heading">
+              <span class="app-index" aria-hidden="true">02</span>
+              <div>
+                <div class="card-kicker">Application 02</div>
+                <h3>Hydrogen <span class="publisher">- by Arena.ai</span></h3>
+              </div>
+            </div>
+            <p class="app-description">An information-rich workspace with a flexible display, maintenance and project views, inventory, resources, and local data tools.</p>
+            <div class="feature-tags" aria-label="Hydrogen features">
+              <span class="tag tag-group feature-tag">Flexible display</span>
+              <span class="tag tag-group feature-tag">Inventory</span>
+              <span class="tag tag-group feature-tag">Resources</span>
+            </div>
+            <div class="card-actions">
+              <a class="launch-link" href="apps/hydrogen/index.html" target="_blank" rel="noopener noreferrer" data-shortcut="2" aria-label="Open Hydrogen - by Arena.ai in a new tab">
+                Open Hydrogen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <span class="opens-new-tab">Opens in a new tab</span>
+            </div>
+            <section class="notes" aria-label="Hydrogen card note">
+              <div class="note-heading">
+                <label for="note-hydrogen">Your note</label>
+                <button class="clear-note" type="button" data-clear-note="hydrogen" disabled>Clear</button>
+              </div>
+              <textarea id="note-hydrogen" data-note-id="hydrogen" rows="3" maxlength="2000" placeholder="Add a reminder or note about Hydrogen..." aria-describedby="status-hydrogen count-hydrogen"></textarea>
+              <div class="note-meta">
+                <span class="note-status" id="status-hydrogen" role="status" aria-live="polite">No note yet</span>
+                <span id="count-hydrogen">0 / 2000</span>
+              </div>
+            </section>
+          </article>
+
+          <article class="app-card" data-app-id="luna">
+            <div class="card-heading">
+              <span class="app-index" aria-hidden="true">03</span>
+              <div>
+                <div class="card-kicker">Application 03</div>
+                <h3>Luna <span class="publisher">- by Arena.ai</span></h3>
+              </div>
+            </div>
+            <p class="app-description">A calm, editorial workspace for organizing records, compliance items, projects, tools, and saved references.</p>
+            <div class="feature-tags" aria-label="Luna features">
+              <span class="tag tag-group feature-tag">Workspace</span>
+              <span class="tag tag-group feature-tag">Records</span>
+              <span class="tag tag-group feature-tag">Local-first</span>
+            </div>
+            <div class="card-actions">
+              <a class="launch-link" href="apps/luna/index.html" target="_blank" rel="noopener noreferrer" data-shortcut="3" aria-label="Open Luna - by Arena.ai in a new tab">
+                Open Luna <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <span class="opens-new-tab">Opens in a new tab</span>
+            </div>
+            <section class="notes" aria-label="Luna card note">
+              <div class="note-heading">
+                <label for="note-luna">Your note</label>
+                <button class="clear-note" type="button" data-clear-note="luna" disabled>Clear</button>
+              </div>
+              <textarea id="note-luna" data-note-id="luna" rows="3" maxlength="2000" placeholder="Add a reminder or note about Luna..." aria-describedby="status-luna count-luna"></textarea>
+              <div class="note-meta">
+                <span class="note-status" id="status-luna" role="status" aria-live="polite">No note yet</span>
+                <span id="count-luna">0 / 2000</span>
+              </div>
+            </section>
+          </article>
+
+          <article class="app-card" data-app-id="sonnet">
+            <div class="card-heading">
+              <span class="app-index" aria-hidden="true">04</span>
+              <div>
+                <div class="card-kicker">Application 04</div>
+                <h3>Sonnet <span class="publisher">- by Arena.ai</span></h3>
+              </div>
+            </div>
+            <p class="app-description">A streamlined workspace for tracking activity, projects, maintenance, inventory, and resource links.</p>
+            <div class="feature-tags" aria-label="Sonnet features">
+              <span class="tag tag-group feature-tag">Activity</span>
+              <span class="tag tag-group feature-tag">Planning</span>
+              <span class="tag tag-group feature-tag">Resources</span>
+            </div>
+            <div class="card-actions">
+              <a class="launch-link" href="apps/sonnet/index.html" target="_blank" rel="noopener noreferrer" data-shortcut="4" aria-label="Open Sonnet - by Arena.ai in a new tab">
+                Open Sonnet <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+              <span class="opens-new-tab">Opens in a new tab</span>
+            </div>
+            <section class="notes" aria-label="Sonnet card note">
+              <div class="note-heading">
+                <label for="note-sonnet">Your note</label>
+                <button class="clear-note" type="button" data-clear-note="sonnet" disabled>Clear</button>
+              </div>
+              <textarea id="note-sonnet" data-note-id="sonnet" rows="3" maxlength="2000" placeholder="Add a reminder or note about Sonnet..." aria-describedby="status-sonnet count-sonnet"></textarea>
+              <div class="note-meta">
+                <span class="note-status" id="status-sonnet" role="status" aria-live="polite">No note yet</span>
+                <span id="count-sonnet">0 / 2000</span>
+              </div>
+            </section>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Card notes are stored locally in this browser and are not sent to the apps.</span>
+    </footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+    const NOTES_KEY = "pats-hanger-hub-notes-v1";
+    const noteFields = Array.from(document.querySelectorAll("[data-note-id]"));
+    const storageNotice = document.getElementById("storageNotice");
+    const toast = document.getElementById("toast");
+    const noteValues = Object.create(null);
+    const saveTimers = new Map();
+    let storageReadWarning = "";
+    let toastTimer;
+
+    function setStorageNotice(message) {
+      storageNotice.textContent = message;
+      storageNotice.hidden = !message;
+    }
+
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(NOTES_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+          throw new Error("Saved notes are not in the expected format.");
+        }
+        noteFields.forEach(field => {
+          const id = field.dataset.noteId;
+          if (Object.prototype.hasOwnProperty.call(saved, id)) {
+            if (typeof saved[id] !== "string") throw new Error("A saved note has an invalid value.");
+            noteValues[id] = saved[id].slice(0, 2000);
+          }
+        });
+      } catch (error) {
+        storageReadWarning = "Saved hub notes could not be read. New notes will still be kept on this page if browser storage is unavailable.";
+        setStorageNotice(storageReadWarning);
+      }
+    }
+
+    function updateNoteUi(field, statusText, statusState = "") {
+      const id = field.dataset.noteId;
+      const status = document.getElementById(`status-${id}`);
+      const count = document.getElementById(`count-${id}`);
+      const clear = document.querySelector(`[data-clear-note="${id}"]`);
+      status.textContent = statusText;
+      status.dataset.state = statusState;
+      count.textContent = `${field.value.length} / 2000`;
+      clear.disabled = field.value.length === 0;
+    }
+
+    function persistNote(field) {
+      const id = field.dataset.noteId;
+      saveTimers.delete(id);
+      try {
+        localStorage.setItem(NOTES_KEY, JSON.stringify(noteValues));
+        updateNoteUi(field, "Saved in this browser", "saved");
+        if (!storageReadWarning) setStorageNotice("");
+      } catch (error) {
+        updateNoteUi(field, "Not saved", "error");
+        setStorageNotice("Browser storage is unavailable. This note is visible now but may not remain after you close the page.");
+      }
+    }
+
+    function scheduleNoteSave(field, immediate = false) {
+      const id = field.dataset.noteId;
+      noteValues[id] = field.value;
+      updateNoteUi(field, "Saving...");
+      clearTimeout(saveTimers.get(id));
+      if (immediate) {
+        persistNote(field);
+      } else {
+        saveTimers.set(id, setTimeout(() => persistNote(field), 350));
+      }
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1700);
+    }
+
+    loadNotes();
+    noteFields.forEach(field => {
+      const id = field.dataset.noteId;
+      field.value = noteValues[id] || "";
+      updateNoteUi(field, field.value ? "Saved in this browser" : "No note yet", field.value ? "saved" : "");
+      field.addEventListener("input", () => scheduleNoteSave(field));
+      field.addEventListener("blur", () => {
+        if (saveTimers.has(id)) scheduleNoteSave(field, true);
+      });
+    });
+
+    document.querySelectorAll("[data-clear-note]").forEach(button => {
+      button.addEventListener("click", () => {
+        const id = button.dataset.clearNote;
+        const field = document.querySelector(`[data-note-id="${id}"]`);
+        if (!field.value || !window.confirm(`Clear the ${id} card note?`)) return;
+        field.value = "";
+        scheduleNoteSave(field, true);
+      });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      if (event.target.closest("input, textarea, select, button, a")) return;
+      if (!/^[1-4]$/.test(event.key)) return;
+      const link = document.querySelector(`[data-shortcut="${event.key}"]`);
+      if (!link) return;
+      window.open(link.href, "_blank", "noopener,noreferrer");
+      showToast(`Opening ${link.textContent.trim()} in a new tab`);
+    });
+  </script>
+</body>
+</html>

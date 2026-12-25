@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Help for Pat's Hanger Sonnet: aircraft, maintenance, hangar, resources, and local data workflows.">
+  <title>Help — Pat's Hanger Sonnet</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #ede7da;
+      --panel: #f6f2e8;
+      --line: #c9bfa8;
+      --ink: #16130f;
+      --muted: #4a443a;
+      --subtle: #655d50;
+      --dark: #22272a;
+      --accent: #8a8324;
+      --warning: #a33c17;
+      --width: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: #494413; text-decoration-thickness: .09em; text-underline-offset: .16em; }
+    a:hover { color: #191606; }
+    a:focus-visible { outline: 3px solid var(--warning); outline-offset: 3px; }
+    .skip {
+      position: absolute; left: 1rem; top: -5rem; z-index: 5;
+      background: var(--panel); padding: .65rem 1rem; border: 2px solid var(--ink);
+    }
+    .skip:focus { top: 1rem; }
+    header {
+      color: var(--paper);
+      background: var(--dark);
+      border-bottom: 5px solid #b6ae33;
+      padding: 2.25rem max(1.25rem, calc((100% - var(--width)) / 2));
+    }
+    .eyebrow, .label {
+      font: 700 .76rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .eyebrow { color: #e0d879; }
+    h1 { margin: .3rem 0 .5rem; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.08; }
+    header p { max-width: 70ch; margin: 0; color: #e5e0d3; }
+    .toplinks { display: flex; gap: .8rem 1.2rem; flex-wrap: wrap; margin-top: 1.25rem; }
+    .toplinks a { color: #f3edda; font-weight: 650; }
+    .layout {
+      max-width: var(--width);
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+      display: grid;
+      grid-template-columns: minmax(190px, 245px) minmax(0, 1fr);
+      align-items: start;
+      gap: 2rem;
+    }
+    nav {
+      position: sticky; top: 1rem;
+      background: var(--dark); color: var(--paper);
+      border: 1px solid #080909; padding: 1rem;
+    }
+    nav h2 { font-size: 1rem; margin: 0 0 .5rem; }
+    nav ul { list-style: none; padding: 0; margin: 0; }
+    nav li + li { border-top: 1px solid #44494b; }
+    nav a { display: block; padding: .45rem .15rem; color: #f0eadb; }
+    main { min-width: 0; }
+    section {
+      scroll-margin-top: 1rem;
+      margin: 0 0 1.4rem;
+      padding: 1.4rem clamp(1rem, 3vw, 1.75rem);
+      background: var(--panel);
+      border: 1px solid var(--ink);
+      border-top: 3px solid var(--ink);
+    }
+    h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); line-height: 1.25; margin: 0 0 .7rem; }
+    h3 { font-size: 1.12rem; line-height: 1.35; margin: 1.2rem 0 .35rem; }
+    p { margin: .55rem 0 .8rem; }
+    ul, ol { padding-left: 1.35rem; }
+    li + li { margin-top: .35rem; }
+    .lead { font-size: 1.08rem; color: var(--muted); }
+    .notice {
+      border-left: 5px solid var(--warning);
+      background: #f5e8df;
+      padding: .8rem 1rem;
+      margin: 1rem 0;
+    }
+    .note { color: var(--muted); }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; min-width: 580px; }
+    caption { text-align: left; font-weight: 700; padding: .4rem 0; }
+    th, td { border: 1px solid var(--line); text-align: left; vertical-align: top; padding: .6rem .7rem; }
+    th { background: #e5ddcc; }
+    code { font: .92em ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+    .back { display: inline-block; margin-top: .5rem; font-weight: 700; }
+    footer {
+      border-top: 2px solid var(--ink); padding: 1.25rem;
+      color: var(--muted); text-align: center; font-size: .9rem;
+    }
+    @media (max-width: 760px) {
+      .layout { display: block; }
+      nav { position: static; margin-bottom: 1.25rem; }
+      nav ul { columns: 2; column-gap: 1rem; }
+      nav li { break-inside: avoid; }
+      nav li + li { border-top: 0; }
+    }
+    @media (max-width: 430px) {
+      nav ul { columns: 1; }
+      header { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+    @media print {
+      body { background: #fff; font-size: 11pt; }
+      header, nav { color: #000; background: #fff; border: 1px solid #777; }
+      header p, .eyebrow, .toplinks a { color: #000; }
+      .layout { display: block; max-width: none; padding: 0; }
+      nav { position: static; }
+      section { break-inside: avoid; background: #fff; }
+      a { color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to help content</a>
+  <header>
+    <div class="eyebrow">Pat's Hanger · Sonnet</div>
+    <h1>Help &amp; user guide</h1>
+    <p>A practical guide to the aircraft and hangar workspace, maintenance tracking, resource library, and data controls in this browser-based app.</p>
+    <div class="toplinks"><a href="./index.html#/board">Return to the app</a></div>
+  </header>
+
+  <div class="layout">
+    <nav aria-label="Help contents">
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#screens">Screens &amp; controls</a></li>
+        <li><a href="#custom-data">Custom data</a></li>
+        <li><a href="#workflows">Workflows</a></li>
+        <li><a href="#transfer">Import, export &amp; reset</a></li>
+        <li><a href="#storage">Storage &amp; limitations</a></li>
+      </ul>
+    </nav>
+
+    <main id="content">
+      <section id="overview" aria-labelledby="overview-title">
+        <h2 id="overview-title">Overview</h2>
+        <p class="lead">Pat's Hanger Sonnet is a single-page hangar workspace. Its eight sections bring together an aircraft profile, maintenance reminders and records, project progress, shop inventory, a hangar checklist, and a searchable resource list.</p>
+        <p>The app starts with seeded example content. Treat it as sample/demo data until you replace or clear it. The board and tables display values stored in this workspace; they do not verify the aircraft or the correctness of a maintenance decision.</p>
+        <div class="notice"><strong>Important:</strong> The app explicitly says it is not an aircraft record book. Verify maintenance, airworthiness, limits, and legal requirements against the aircraft's actual records, operating limitations, current official sources, and qualified judgment.</div>
+      </section>
+
+      <section id="screens" aria-labelledby="screens-title">
+        <h2 id="screens-title">Screens &amp; controls</h2>
+        <p>Use the numbered left navigation. The app also changes section when its address fragment changes (for example, <code>#/maintenance</code>).</p>
+        <div class="table-wrap">
+          <table>
+            <caption>What each section does</caption>
+            <thead><tr><th scope="col">Section</th><th scope="col">Confirmed capabilities</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Board</th><td>Summarizes aircraft identity and time, inspection countdowns, selected status placards, open squawks, the KLOU field card, close-out progress, and the three newest log entries. Its figures are computed from stored aircraft, meter, inspection, squawk, and checklist data.</td></tr>
+              <tr><th scope="row">Aircraft</th><td>Edit the aircraft profile and save it. The same page includes fixed reference tables for dimensions, airspeeds, performance, and systems; those tables are not editable forms.</td></tr>
+              <tr><th scope="row">Maintenance</th><td>Review inspection countdowns and sign off an item; cycle an AD/service-bulletin row through Open, Complied, and N/A; create, resolve/reopen, or delete squawks; and view/add log entries.</td></tr>
+              <tr><th scope="row">Projects</th><td>View seeded project notes and parts lists. Click a task row to toggle its completion. There is no screen form to add or edit projects, tasks, or parts.</td></tr>
+              <tr><th scope="row">Tools</th><td>View the tool register and calibration/status fields. Adjust a consumable quantity with its minus/plus buttons; the count cannot go below zero. Item descriptions, minimums, and tool details have no on-screen edit control.</td></tr>
+              <tr><th scope="row">Hangar</th><td>Select a zone on the plan or its zone button to view that zone's stored items and note. Click a close-out checklist row to toggle completion. The plan and zone details themselves are not edited on this screen.</td></tr>
+              <tr><th scope="row">Resources</th><td>Search the library, filter by category and type, add entries, and use <strong>Export JSON</strong> to copy the complete current state to the clipboard. Resource links open in a new tab and may prompt before navigation.</td></tr>
+              <tr><th scope="row">Data &amp; reports</th><td>Export/import personal JSON, download an HTML overview or full JSON backup, clear/reload unchanged sample records, or perform a full reset.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Global controls</h3>
+        <ul>
+          <li><strong>+ Log entry</strong> in the top bar opens the same log form available from Maintenance.</li>
+          <li><strong>Search resources</strong> in the top bar takes you to Resources and searches titles, descriptions, categories, tags, and URLs. The resources-page search and the top-bar search share the current query.</li>
+          <li><strong>Warnings</strong> controls confirmation prompts for resource links that the app does not classify as trusted. Non-HTTP(S) links are blocked. This is a navigation warning, not a guarantee that a destination is safe or current.</li>
+          <li>In the log modal, use <strong>Close</strong>, <strong>Cancel</strong>, the Escape key, or click the backdrop to dismiss it.</li>
+        </ul>
+      </section>
+
+      <section id="custom-data" aria-labelledby="custom-data-title">
+        <h2 id="custom-data-title">Custom data: what it is and where it goes</h2>
+        <p>All app reads and writes go through one Store object. It loads a saved state from browser <code>localStorage</code> under <code>pats-hanger-v1</code>, falling back to the built-in seed when no usable state is present. Successful edits are saved back there.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Stored categories, entry points, and use</caption>
+            <thead><tr><th scope="col">Stored data</th><th scope="col">Where to change it</th><th scope="col">Where it is used</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>aircraft</code></th><td>Aircraft screen form: identity, model/gear, kit and year, certificate/date, owner/repairman, engine and propeller details, weights, fuel/oil, CG, baggage, base, and note.</td><td>Board data plate; Aircraft profile and systems; some dashboard labels.</td></tr>
+              <tr><th scope="row"><code>meters</code></th><td>There is no direct meter-edit form. A filed log entry with tach above the current tach advances tach and total-airframe time by the difference. Inspection sign-off uses the current tach.</td><td>Board gauges/status and the inspection schedule; log form's initial tach value.</td></tr>
+              <tr><th scope="row"><code>inspections</code></th><td>Maintenance: sign-off updates the last/due date or tach values and adds a log entry. Schedule name, basis, and interval data have no direct edit form.</td><td>Maintenance countdowns/status and Board gauges/placards.</td></tr>
+              <tr><th scope="row"><code>adsb</code> (directive register)</th><td>Maintenance status button cycles Open → Complied → N/A. Complied stamps today's date; the other statuses clear that date. Reference text and applicability have no direct edit form.</td><td>Maintenance directive register.</td></tr>
+              <tr><th scope="row"><code>logs</code></th><td>Top-bar or Maintenance <strong>+ Log entry</strong>: date, tach, category, entry text, and signer. New entries are added at the top.</td><td>Full Maintenance log and the Board's recent-entry preview; higher tach values also advance meter totals.</td></tr>
+              <tr><th scope="row"><code>squawks</code></th><td>Maintenance form: required title, optional detail, and HIGH/MED/LOW priority. Status can be toggled; a squawk can be deleted after confirmation.</td><td>Maintenance squawk list and Board open-squawk/priority summaries.</td></tr>
+              <tr><th scope="row"><code>projects</code>, <code>parts</code></th><td>Project tasks can be toggled complete/incomplete. Project/task text, notes, and parts rows have no on-screen add/edit form.</td><td>Projects progress bars and task lists; parts table.</td></tr>
+              <tr><th scope="row"><code>tools</code>, <code>consumables</code></th><td>Tool rows are display-only. Consumable on-hand quantity is adjustable with −/+; other fields are display-only.</td><td>Tools inventory, status/calibration display, and low-stock bars.</td></tr>
+              <tr><th scope="row"><code>zones</code>, <code>checklist</code></th><td>Zone selection only changes the viewed area. Checklist rows toggle done/not done. Zone geometry, item text, and checklist labels have no on-screen editor.</td><td>Hangar floor plan and zone detail; hangar close-out list and Board progress count.</td></tr>
+              <tr><th scope="row"><code>resources</code></th><td>Resources → <strong>+ Add resource</strong>: title, URL, category, type, comma-separated tags, and description/why it matters. No per-entry edit/delete control is present.</td><td>Library search, category/type filters, and displayed resource links.</td></tr>
+              <tr><th scope="row"><code>settings</code></th><td>Toggle Warnings in the top bar to store the unverified-link confirmation preference.</td><td>Resource-link navigation prompts.</td></tr>
+              <tr><th scope="row"><code>meta</code>, <code>klou</code></th><td>Seeded app/hangar and field-card details. There is no corresponding on-screen edit form.</td><td>App identity and Board's KLOU field card.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">The app's default data includes sample profile, maintenance, project, inventory, hangar, checklist, and resource records. The Data &amp; reports functions classify unchanged seeded rows as demo records; modified or uncertain rows are treated as personal for sample clearing/reloading and personal export.</p>
+      </section>
+
+      <section id="workflows" aria-labelledby="workflows-title">
+        <h2 id="workflows-title">Workflows and supported use cases</h2>
+        <h3>Set up your aircraft profile</h3>
+        <ol>
+          <li>Open <strong>Aircraft</strong> and replace the sample profile fields with the aircraft's own information.</li>
+          <li>Select <strong>Save record</strong>. The saved profile feeds the Board and Aircraft systems display.</li>
+          <li>Use the Data &amp; reports full backup before a broad reset or transfer if you need a complete copy.</li>
+        </ol>
+        <h3>Record maintenance and update time</h3>
+        <ol>
+          <li>Choose <strong>+ Log entry</strong> and enter date, tach, category, narrative, and signer.</li>
+          <li>Select <strong>File entry</strong>. The entry appears in the logbook and recent Board list.</li>
+          <li>If the submitted tach is greater than the current tach, the app advances tach and total-airframe time by that difference. A lower/equal tach does not roll the meters back.</li>
+          <li>For a scheduled item, use <strong>Sign off</strong> in Maintenance. It resets the stored due countdown using the app's configured interval and adds a corresponding log entry. Confirm the real interval and records independently.</li>
+        </ol>
+        <h3>Track a discrepancy, directive, or project</h3>
+        <ul>
+          <li>In Maintenance, add a squawk with a title, priority, and optional detail; toggle its status as work progresses, or delete it with confirmation.</li>
+          <li>For an AD/service-bulletin row, cycle the status button. Choosing Complied records today's date; choosing Open or N/A clears it.</li>
+          <li>In Projects, click a task row to update its completion and progress percentage. The app does not provide a project or task editor.</li>
+        </ul>
+        <h3>Run a hangar close-out or monitor supplies</h3>
+        <ul>
+          <li>Open Hangar, select a zone to inspect its listed contents, then toggle applicable close-out checklist rows. The Board reflects the completion count.</li>
+          <li>Open Tools and use the minus/plus buttons to change a consumable count. Counts stop at zero; the low-stock display compares the count to the stored minimum.</li>
+        </ul>
+        <h3>Find and add a reference</h3>
+        <ol>
+          <li>Use either resource search field, then narrow by type and category if needed.</li>
+          <li>To add an entry, choose <strong>+ Add resource</strong> and fill all required fields (title, URL, category, and description); tags are optional.</li>
+          <li>When opening a resource, heed any confirmation prompt. Links navigate away from the app in a new tab; the page does not validate their current content.</li>
+        </ol>
+      </section>
+
+      <section id="transfer" aria-labelledby="transfer-title">
+        <h2 id="transfer-title">Import, export, sample records, and reset</h2>
+        <ul>
+          <li><strong>Export personal JSON</strong> downloads an annotated Sonnet personal-data file. Unchanged demo rows in applicable collections are omitted. Profile/settings, meters, user records, hangar zone data, and checklist progress are included.</li>
+          <li><strong>Import personal JSON</strong> reads a selected JSON file and asks for confirmation before replacing personal data. The file must use the app's supported Sonnet format/version and include the expected data sections. Unchanged seeded sample rows are retained. If parsing or validation fails, the app reports an error and says nothing was changed.</li>
+          <li><strong>Download overview (.html)</strong> creates a self-contained HTML report of the same personal-data payload, with expandable records and field values. Keep the downloaded report private if it contains personal information.</li>
+          <li><strong>Clear sample records</strong> removes unchanged seeded rows from supported record collections. Edited or uncertain records are retained as personal; profile/settings, hangar zones, and checklist progress remain.</li>
+          <li><strong>Reload sample records</strong> restores seeded rows while preserving personal rows and edits to sample rows as personal. An edited sample can therefore appear alongside a fresh sample copy.</li>
+          <li><strong>Download full backup</strong> downloads the entire current app state as JSON, including both sample and personal data.</li>
+          <li><strong>Full reset</strong> replaces all stored state with the original seed after confirmation. The Aircraft screen's <strong>Restore sample data</strong> button does the same broad reset; it is not limited to the aircraft profile. Both return to the Board.</li>
+          <li>Resources → <strong>Export JSON</strong> is different: it copies the complete current state to the clipboard, rather than downloading a file.</li>
+        </ul>
+        <div class="notice"><strong>Before resetting:</strong> export a full backup if you may need the current state. A reset replaces saved personal changes with the original defaults.</div>
+      </section>
+
+      <section id="storage" aria-labelledby="storage-title">
+        <h2 id="storage-title">Storage, privacy, and limitations</h2>
+        <ul>
+          <li>Confirmed persistence is browser-local <code>localStorage</code> for this app's origin. The implementation does not establish account sync or a remote database. Browser storage clearing, a different browser/profile, or another origin may mean the saved state is unavailable.</li>
+          <li>If local storage cannot be read, the app falls back to seed data; if saving fails, it warns in the console and continues in memory. Do not assume edits persisted in that case.</li>
+          <li>Downloaded JSON/HTML files and copied clipboard JSON leave the app's local storage boundary. Store or share them carefully; exports can contain aircraft and maintenance details.</li>
+          <li>Most sample tables are not general-purpose editors. Several values (meters, directive text, projects/parts, tool details, zones, and reference tables) can only be changed through the supported controls or by importing compatible personal JSON.</li>
+          <li>The app displays seeded reference material and manually maintained records; the implementation does not fetch updates for regulations, service bulletins, airport details, or external resources.</li>
+          <li>Inspection due dates and logbook entries are workspace features, not proof of compliance. The app itself warns that its contents are not an aircraft record book.</li>
+        </ul>
+        <a class="back" href="#overview">Back to the overview ↑</a>
+      </section>
+    </main>
+  </div>
+  <footer>Pat's Hanger Sonnet help · self-contained page · no external assets or services</footer>
+</body>
+</html>

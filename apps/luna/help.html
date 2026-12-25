@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17242d">
+  <title>Pat's Hanger Luna — Help</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink:#19262e; --soft:#33434b; --paper:#f2f1eb; --white:#fbfaf6;
+      --line:#d4d6cf; --muted:#697777; --blue:#496d80; --orange:#c66d3d;
+      --pale:#e4e9e3; --warn:#f2e1d5;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;color:var(--ink);background:var(--paper);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+    a{color:var(--blue)}
+    a:focus-visible,button:focus-visible{outline:3px solid rgba(198,109,61,.38);outline-offset:3px}
+    .skip{position:absolute;left:-9999px}
+    .skip:focus{left:16px;top:10px;z-index:20;padding:8px 12px;background:white}
+    header{background:var(--ink);color:#eef0e9;border-bottom:4px solid var(--orange)}
+    .header-inner,.wrap{max-width:1120px;margin:auto;padding-left:clamp(18px,4vw,42px);padding-right:clamp(18px,4vw,42px)}
+    .header-inner{padding-top:38px;padding-bottom:34px}
+    .kicker{font:700 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#b4c3bf}
+    h1{margin:10px 0 8px;font:500 clamp(38px,7vw,62px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.04em}
+    header p{max-width:720px;margin:0;color:#d4ddda}
+    .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:38px;max-width:1120px;margin:auto;padding:34px clamp(18px,4vw,42px) 70px}
+    nav{position:sticky;top:18px;align-self:start;border-top:1px solid var(--line)}
+    nav a{display:block;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--soft);font-size:13px}
+    nav a:hover{color:var(--orange)}
+    main{min-width:0}
+    section{padding:8px 0 26px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+    section:last-child{border-bottom:0}
+    h2{margin:12px 0 12px;font:500 28px/1.15 Georgia,"Times New Roman",serif;letter-spacing:-.025em}
+    h3{margin:18px 0 7px;font-size:15px}
+    p{max-width:820px}
+    .lead{font-size:17px;color:var(--soft)}
+    .note{margin:16px 0;padding:12px 14px;border-left:3px solid var(--orange);background:var(--warn);color:#655243}
+    .info{margin:16px 0;padding:12px 14px;border-left:3px solid var(--blue);background:var(--pale)}
+    ol,ul{padding-left:22px}
+    li{margin:5px 0}
+    .steps{counter-reset:workflow}
+    .steps li{list-style:none;position:relative;margin:12px 0;padding-left:36px}
+    .steps li::before{counter-increment:workflow;content:counter(workflow);position:absolute;left:0;top:-1px;width:24px;height:24px;border:1px solid #9ca9a5;border-radius:50%;display:grid;place-items:center;font:700 11px/1 ui-monospace,monospace;color:var(--blue)}
+    code{padding:2px 5px;background:#e4e5df;border-radius:2px;font-size:.92em}
+    .card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .card{padding:15px;border:1px solid var(--line);background:rgba(251,250,246,.65)}
+    .card h3{margin-top:0}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line)}
+    table{width:100%;border-collapse:collapse;background:rgba(251,250,246,.7);font-size:13px}
+    th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    th{background:#e7e9e2;font-size:11px;letter-spacing:.03em}
+    tr:last-child td{border-bottom:0}
+    td:first-child{font-weight:700;white-space:nowrap}
+    @media(max-width:760px){
+      .layout{display:block}
+      nav{position:static;margin-bottom:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+      .card-grid{grid-template-columns:1fr}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to help content</a>
+  <header>
+    <div class="header-inner">
+      <div class="kicker">Pat's Hanger / Luna app</div>
+      <h1>Workspace Help</h1>
+      <p>Use this guide for the local-first RV-7, maintenance, project, inventory, and research workspace in this app.</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav aria-label="Help sections">
+      <a href="#overview">Overview</a>
+      <a href="#navigation">Navigation & controls</a>
+      <a href="#features">Feature guide</a>
+      <a href="#custom-data">Custom data</a>
+      <a href="#workflows">Workflows & use cases</a>
+      <a href="#backup">Import, export & reset</a>
+      <a href="#limitations">Privacy & limitations</a>
+    </nav>
+
+    <main id="main">
+      <section id="overview">
+        <h2>Overview</h2>
+        <p class="lead">Pat's Hanger is a personal aircraft and shop workspace for a Van's RV-7 at Bowman Field (LOU / KLOU), Louisville, Kentucky. It combines aircraft profile and flight entries, maintenance work and record drafts, compliance tracking, projects, shop inventory, and saved research links.</p>
+        <p>The app starts with an RV-7, Lycoming, and KLOU baseline. Registration, serial numbers, exact engine model, times, inspection reminders, flight history, maintenance items, compliance items, projects, inventory, and personal resources are not assumed: many begin blank. Starter maintenance prompts and built-in research entries are included as setup aids.</p>
+        <div class="note"><strong>Planning aid only.</strong> The app does not determine airworthiness, prescribe authoritative intervals, verify compliance, sign records, fetch live weather or NOTAMs, or authorize maintenance or return to service. Use the aircraft's records and current approved documents.</div>
+      </section>
+
+      <section id="navigation">
+        <h2>Navigation & controls</h2>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Main screens</h3>
+            <p>Use the left sidebar: <strong>Overview</strong>, <strong>Aircraft &amp; flights</strong>, <strong>Maintenance</strong>, <strong>Compliance &amp; records</strong>, <strong>Projects</strong>, <strong>Tools &amp; supplies</strong>, <strong>Research library</strong>, and <strong>Workspace &amp; data</strong>. On narrow screens, open the same navigation with the menu button.</p>
+          </article>
+          <article class="card">
+            <h3>Top controls</h3>
+            <p><strong>Find</strong> searches work items, projects, resources, and flights. <strong>Backup</strong> downloads a full JSON workspace backup. <strong>New entry</strong> opens a choice of flight, work, record draft, compliance, project, inventory, or resource entry.</p>
+          </article>
+          <article class="card">
+            <h3>Lists and filters</h3>
+            <p>Search fields filter the visible list. Maintenance also filters by status and area. The inventory has a reorder-level view. Research library category chips and its search field filter saved resources.</p>
+          </article>
+          <article class="card">
+            <h3>Dialogs and keyboard use</h3>
+            <p>Forms open in a modal dialog. Escape closes an open dialog; Tab is restrained to dialog controls while it is open. Press Ctrl+K or Cmd+K to open workspace search. Link warnings can be changed at the top of the app.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="features">
+        <h2>Feature guide</h2>
+
+        <h3 id="overview-feature">Overview</h3>
+        <p>The Overview shows active work, up to three in-progress projects, a compact aircraft summary, and the flight count. It calculates overdue/past-date and near-term task warnings from entered due dates or tach targets. It also includes an explicit reminder that this is a planner, not an airworthiness release.</p>
+
+        <h3 id="aircraft-feature">Aircraft &amp; flights</h3>
+        <p><strong>Edit aircraft file</strong> opens identity, engine, propeller, time, inspection, airport, and notes fields. <strong>Log a flight</strong> records date, route, landings, start/end tach and Hobbs, fuel, and notes. The list calculates tach difference and displays the end tach. Saving a flight with a higher tach or Hobbs end value updates the corresponding profile reference; it does not change official records.</p>
+
+        <h3 id="maintenance-feature">Maintenance</h3>
+        <p>The <strong>Work queue</strong> tracks title, area, status, priority, due date, tach target, reference, source URL, and notes. Open items can be marked complete, edited, or deleted. Overdue date or tach targets are highlighted.</p>
+        <p>The <strong>Record drafts</strong> tab stores a maintenance/research draft with record type, date, aircraft-time reference, subject, description, publication reference, person/certificate, optional return-to-service wording reference, and private notes. <strong>View entry</strong> combines the draft fields for review. It explicitly does not create a signed logbook entry or approval.</p>
+
+        <h3 id="compliance-feature">Compliance &amp; records</h3>
+        <p>Track an AD or service document with document type, product/component, document number/revision, subject, status, review/compliance date, method/applicability notes, recurrence, next date/hour, source URL, and private notes. Status choices are <strong>Not reviewed</strong>, <strong>Applicable / action tracked</strong>, <strong>Recorded complied</strong>, and <strong>Recorded not applicable</strong>. The app does not infer the status or validate a document.</p>
+
+        <h3 id="projects-feature">Projects</h3>
+        <p>Projects can be aircraft, engine, hangar, or other work. Each has name, status, target date, budget estimate, brief, and notes. Open a project to add, check off, or remove ordered steps and view progress. Progress is based on completed steps; with no steps, a manual percentage field can supply progress. Project tracking does not authorize aircraft work or alteration.</p>
+
+        <h3 id="inventory-feature">Tools &amp; supplies</h3>
+        <p>Add tools or supplies with category, quantity, unit, reorder threshold, location, condition, serial number, calibration/service reminder, and notes. + and − buttons adjust quantity to a minimum of zero. Items at or below the reorder threshold can be filtered into the reorder list.</p>
+
+        <h3 id="resources-feature">Research library</h3>
+        <p>The library has built-in manufacturer, FAA, airport, EAA, and community references plus user-added resources. Filter by category or search title, publisher, summary, tags, or personal note. Bookmark a resource, add/edit a personal note, or open/edit/remove a user-added entry.</p>
+        <p>Links accept HTTP or HTTPS and open in a new browser tab. When link warnings are on, destinations outside recognized government, .org, Van's, and Lycoming domains require confirmation. The app cannot fetch or validate live content.</p>
+
+        <h3 id="settings-feature">Workspace &amp; data</h3>
+        <p>This screen shows storage status, backup actions, personal-data actions, sample controls, aircraft-profile shortcut, full reset, and safety boundaries.</p>
+      </section>
+
+      <section id="custom-data">
+        <h2>Custom data guide</h2>
+        <p>All workspace data is stored under localStorage key <code>pats-hanger.workspace.v1</code>, with schema version 1. A browser-storage failure leaves the data in memory for the current session only. No live server is used.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Data category</th><th>User fields</th><th>Entered or edited in</th><th>How features use it</th></tr></thead>
+            <tbody>
+              <tr><td>Aircraft profile</td><td>Hangar location (the profile also retains the starter hangar name); airport name, code, city; aircraft name, registration, airframe serial, category; engine manufacturer/model/serial; propeller model; airframe, engine, tach, Hobbs times; last/next condition date; notes.</td><td><strong>Aircraft &amp; flights → Edit aircraft file</strong></td><td>Aircraft summary, profile/time metrics, flight tach/Hobbs updates, and maintenance due warnings.</td></tr>
+              <tr><td>Flights</td><td>Date, from, to, landings, tach start/end, Hobbs start/end, fuel added, notes.</td><td><strong>Aircraft &amp; flights → Log/Add flight</strong>; edit or delete from flight rows</td><td>Personal flight index, tach difference, most-recent flight, and profile tach/Hobbs references.</td></tr>
+              <tr><td>Maintenance work</td><td>Title, area, status, priority, due date, tach target, reference, source URL, description, completed time.</td><td><strong>Maintenance → Work queue → Add/Edit work item</strong>; Overview can also add work</td><td>Workbench queue, due/overdue warnings, status/area filters, and global search.</td></tr>
+              <tr><td>Maintenance record drafts</td><td>Type, date/time reference, subject, description, reference, person, certificate, return-to-service wording draft, private notes.</td><td><strong>Maintenance → Record drafts → Draft/Edit entry</strong></td><td>Personal record-draft index and view/edit dialogs. Not a legal or signed record.</td></tr>
+              <tr><td>Compliance tracking</td><td>Document type, product/component, reference/revision, subject, tracking status, reviewed/complied date, method/notes, recurring flag, next date/hour, source URL, private notes.</td><td><strong>Compliance &amp; records → Track/Edit document</strong></td><td>AD/SB/revision index, status display, due fields, source access, and global-independent search.</td></tr>
+              <tr><td>Projects</td><td>Name, category, status, target date, budget, description, notes, steps (title/due date/done), progress.</td><td><strong>Projects → New/Edit project</strong>; project detail for steps</td><td>Project list/detail, progress calculation, step board, Overview preview, and search.</td></tr>
+              <tr><td>Tools &amp; supplies</td><td>Name, category, quantity, unit, reorder threshold, location, condition, serial, calibration/service date, notes.</td><td><strong>Tools &amp; supplies → Add/Edit item</strong>; +/− quantity controls</td><td>Inventory list, reorder filter, low-stock flags, and search.</td></tr>
+              <tr><td>Resources</td><td>Title, category, publisher, URL, summary, tags, personal note, favorite/bookmark flag, official flag.</td><td>Built-ins exist as starter content; <strong>Research library → Add/Edit resource</strong> or Add/Edit note</td><td>Filtered/card library, bookmarks, personal notes, search, and link-out actions.</td></tr>
+              <tr><td>Preferences</td><td><code>warnUnverifiedResourceLinks</code> (resource-link warning on/off).</td><td>Top-bar checkbox; it is also included in workspace settings</td><td>Controls confirmation behavior when opening unrecognized resource hosts.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Starter and user-created data</h3>
+        <ul>
+          <li><strong>Baseline content:</strong> the RV-7, Lycoming manufacturer, Bowman Field, and profile location defaults are preconfigured.</li>
+          <li><strong>Starter maintenance items:</strong> the workspace begins with three prompts for a baseline, exact Lycoming model, and RV-7 service review. They are setup prompts, not findings or required work.</li>
+          <li><strong>Built-in resources:</strong> 18 manufacturer, FAA, airport, EAA, and community references are seeded in the resource library. A resource with <code>official</code> or a publisher label is metadata from the seed, not a live verification.</li>
+          <li><strong>User-created data:</strong> entries, profile values, records, projects, inventory, personal notes, and custom resources are saved by the app.</li>
+        </ul>
+      </section>
+
+      <section id="workflows">
+        <h2>Workflows &amp; use cases</h2>
+
+        <h3>Set up the aircraft baseline</h3>
+        <ol class="steps">
+          <li>Open <strong>Aircraft &amp; flights</strong>, then <strong>Edit aircraft file</strong>.</li>
+          <li>Enter values only from the aircraft data plates and current records: registration, serial, exact engine model/serial, propeller, times, and inspection reminder.</li>
+          <li>Save the file. The Overview and Aircraft screen will use these values for display and task tach comparisons.</li>
+          <li>Complete or edit the starter maintenance prompts as you verify their information.</li>
+        </ol>
+
+        <h3>Log a flight</h3>
+        <ol class="steps">
+          <li>Open <strong>Aircraft &amp; flights → Log a flight</strong>, or use <strong>New entry → Flight entry</strong>.</li>
+          <li>Enter date and route; add landings, start/end tach or Hobbs, fuel, and notes as desired.</li>
+          <li>Save. The app rejects an end tach/Hobbs value lower than the starting value.</li>
+          <li>Review the tach difference and updated profile reference. Reconcile any official aircraft time with the required records.</li>
+        </ol>
+
+        <h3>Track a discrepancy or maintenance reminder</h3>
+        <ol class="steps">
+          <li>Use <strong>New entry → Maintenance work</strong> or <strong>Maintenance → Add work item</strong>.</li>
+          <li>Select an area and status, and enter only owner-chosen due date/tach targets plus reference and notes.</li>
+          <li>Use the queue filters to find work. Mark complete, edit, or delete the item as its status changes.</li>
+          <li>Do not treat completion in the app as maintenance release or compliance.</li>
+        </ol>
+
+        <h3>Draft a maintenance record for later review</h3>
+        <ol class="steps">
+          <li>Open <strong>Maintenance → Draft record</strong>.</li>
+          <li>Enter record type, date, subject, work/research description, publication reference, person/certificate, and notes.</li>
+          <li>Use <strong>View entry</strong> to read the combined draft, then verify its wording and authority in the required official record system.</li>
+          <li>Edit or delete the draft in the Maintenance tab. The app stores no signatures or certifications.</li>
+        </ol>
+
+        <h3>Index an AD or service document</h3>
+        <ol class="steps">
+          <li>Open <strong>Compliance &amp; records → Track a document</strong>.</li>
+          <li>Enter the document type, product, exact reference/revision, subject, and source URL.</li>
+          <li>After checking the current document and aircraft/component records, enter the tracking status and review method.</li>
+          <li>If recurring, enter a next date or time. Keep the governing source and official records as the authority.</li>
+        </ol>
+
+        <h3>Plan a project</h3>
+        <ol class="steps">
+          <li>Open <strong>Projects → New project</strong> and enter scope, category, status, target, budget, and notes.</li>
+          <li>Open the project detail and add specific steps.</li>
+          <li>Check steps only as your own notes confirm the action. Add target dates where useful.</li>
+          <li>Verify approved data and record requirements before aircraft maintenance or alteration.</li>
+        </ol>
+
+        <h3>Manage stock and reorder reminders</h3>
+        <ol class="steps">
+          <li>Open <strong>Tools &amp; supplies → Add item</strong>.</li>
+          <li>Enter quantity, unit, location, and a reorder threshold; add serial/calibration data if relevant.</li>
+          <li>Use +/− to adjust quantity. Select <strong>Reorder list</strong> to see quantity at or below the threshold.</li>
+          <li>Confirm actual instrument calibration status separately before aircraft use.</li>
+        </ol>
+
+        <h3>Save and review a research resource</h3>
+        <ol class="steps">
+          <li>Open <strong>Research library → Add resource</strong>.</li>
+          <li>Enter a title, category, publisher, full HTTP/HTTPS URL, summary, tags, and personal note.</li>
+          <li>Use category or text filters to find it and bookmark useful references.</li>
+          <li>Open the source with link warnings enabled, then verify its current revision and applicability in the actual aircraft context.</li>
+        </ol>
+
+        <h3>Find something across the workspace</h3>
+        <ol class="steps">
+          <li>Press Ctrl+K/Cmd+K or select <strong>Find</strong>.</li>
+          <li>Search work, projects, resources, or flight entries.</li>
+          <li>Select a result to open its screen; project and resource matches navigate to the relevant section.</li>
+        </ol>
+      </section>
+
+      <section id="backup">
+        <h2>Import, export &amp; reset</h2>
+
+        <h3>Full backup</h3>
+        <p><strong>Backup</strong> downloads a JSON file containing <code>app: "Pat's Hanger"</code>, schema version, export time, and all workspace data. In <strong>Workspace &amp; data → Choose full backup</strong>, selecting a file validates its schema and prompts before replacing the entire browser workspace. A newer schema is rejected. Invalid sections or malformed JSON are rejected with a toast message.</p>
+        <p>Use a full backup to preserve starter data and personal data together. Store it carefully because it can contain aircraft and maintenance details.</p>
+
+        <h3>Personal JSON</h3>
+        <p><strong>Export personal JSON</strong> creates an annotated Luna personal-data file, omitting unchanged demo records while preserving user/profile/settings and records that differ from starter content. <strong>Import personal JSON</strong> replaces personal sections with the file while adding back unchanged starter records. It requires the Luna format, version 1, and recognized data sections.</p>
+        <p>The personal JSON includes <code>annotations</code> describing purpose, sections, and common fields, then a <code>data</code> object. The app does not import unrelated personal-data formats or CSV files.</p>
+
+        <h3>HTML data overview report</h3>
+        <p><strong>Download HTML overview</strong> creates a self-contained HTML report of personal/profile data. It uses the same personal-data selection and section annotations. It is a review/report output, not an official aircraft report or logbook.</p>
+
+        <h3>Sample controls</h3>
+        <ul>
+          <li><strong>Clear sample records</strong> removes unchanged starter/sample rows while preserving the profile and settings. Edited or uncertain records are retained as personal.</li>
+          <li><strong>Reload sample records</strong> restores starter rows while keeping personal records. If a sample was edited, it may remain alongside a fresh seed copy because the edit is preserved as personal.</li>
+        </ul>
+
+        <h3>Full reset</h3>
+        <p><strong>Full workspace reset</strong> replaces all current local data with the original starter workspace, including starter maintenance items and built-in resources. The app asks for confirmation and suggests exporting first. Reset is destructive to the current local workspace.</p>
+      </section>
+
+      <section id="limitations">
+        <h2>Privacy &amp; limitations</h2>
+        <ul>
+          <li><strong>Local storage:</strong> current persistence is browser <code>localStorage</code>. Records are not sent to a server. Clearing site data or using another browser/profile can remove or isolate them.</li>
+          <li><strong>Private browsing or blocked storage:</strong> if storage is unavailable, the app uses memory for the session and reports “Session only: storage blocked.”</li>
+          <li><strong>Browser/device scope:</strong> no account synchronization, server backup, or cross-device sharing is implemented.</li>
+          <li><strong>Link behavior:</strong> resource links open publisher pages; the app does not download, mirror, update, or verify current revisions. NOTAM and weather sources are informational references only; no live weather or NOTAM data is fetched.</li>
+          <li><strong>Airworthiness:</strong> no AD/SB compliance determination, maintenance interval calculation, or release to service is made.</li>
+          <li><strong>Aircraft records:</strong> flight entries, maintenance drafts, and compliance notes are personal indexes unless separately maintained in the required official logbooks and records.</li>
+          <li><strong>PDF, report, or CSV export:</strong> the implemented exports are full JSON backup, annotated personal JSON, and HTML data overview. No CSV or PDF export is included.</li>
+          <li><strong>Server data controls:</strong> no authentication, server encryption, audit history, retention policy, or network migration is implemented in this single-file prototype.</li>
+        </ul>
+        <p><a href="#overview">Back to top</a></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

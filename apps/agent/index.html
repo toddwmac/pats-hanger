@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pat's Hangar — RV-7 Hangar &amp; Project Manager</title>
+<meta name="description" content="Pat's Hangar: a local-first hangar, aircraft, tool, parts and project manager for a Lycoming-powered Van's RV-7 based at Bowman Field (KLOU), Louisville, KY.">
+<style>
+:root{
+  --paper:#f4f0e6; --card:#ffffff; --ink:#1b2733; --muted:#687482; --navy:#143142; --navy2:#0f2739;
+  --amber:#c67c1b; --amber-dark:#9c5f0e; --amber-soft:#fdf0dc; --line:#ddd2bd; --line2:#e8e2d3;
+  --green:#1f7a4d; --green-soft:#e2f2e7; --red:#b42318; --red-soft:#fde8e5; --yellow:#8a6100; --yellow-soft:#fdf3cf;
+  --blue:#1d5f7a; --blue-soft:#e0eef4; --radius:14px; --shadow:0 2px 10px rgba(20,49,66,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.5}
+a{color:var(--blue)}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.2;color:var(--navy)}
+h2{font-size:1.45rem} h3{font-size:1.05rem} p{margin:.4rem 0}
+.muted{color:var(--muted)} .small{font-size:.82rem} .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.layout{display:grid;grid-template-columns:258px 1fr;min-height:100vh}
+/* ---------- Sidebar ---------- */
+aside{background:var(--navy2);color:#dce8ef;position:sticky;top:0;height:100vh;overflow-y:auto;padding:18px 14px 28px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 6px 14px;border-bottom:1px solid #2b4a5d;margin-bottom:12px}
+.brand-mark{width:46px;height:46px;flex:0 0 46px;border-radius:10px;background:var(--amber);display:grid;place-items:center;color:#fff}
+.brand b{color:#fff;font-size:1.18rem;display:block;letter-spacing:.2px}
+.brand span{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:#9fb8c7}
+.navbtn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:transparent;border:0;border-left:3px solid transparent;color:#c8dae4;padding:9px 10px;border-radius:8px;font-size:.93rem}
+.navbtn svg{flex:0 0 19px;opacity:.9}
+.navbtn:hover{background:#1a3a4f;color:#fff}
+.navbtn.active{background:#1d4259;color:#fff;border-left-color:var(--amber)}
+.nav-count{margin-left:auto;background:#2b4a5d;color:#dce8ef;font-size:.7rem;padding:1px 8px;border-radius:20px}
+.side-note{margin-top:auto;border-top:1px solid #2b4a5d;padding-top:14px;font-size:.8rem;color:#9fb8c7}
+.side-note b{color:#e8c88a}
+/* ---------- Main ---------- */
+main{padding:22px 26px 10px;min-width:0}
+.topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.topbar .where{font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.searchbox{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 8px 7px 16px;min-width:min(420px,100%);box-shadow:var(--shadow)}
+.searchbox input[type=search]{border:0;outline:0;flex:1;background:transparent;min-width:120px;box-shadow:none}
+.view{display:none} .view.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+.pagehead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin-bottom:16px}
+.pagehead p{color:var(--muted);max-width:760px;margin:.25rem 0 0}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card h3{margin-bottom:8px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1050px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){.g2,.g3,.g4{grid-template-columns:1fr}}
+/* hero */
+.hero{background:var(--navy);color:#eaf2f6;border-radius:16px;padding:26px 28px;position:relative;overflow:hidden;margin-bottom:16px}
+.hero h2{color:#fff;font-size:1.7rem;max-width:640px}
+.hero p{color:#bcd2df;max-width:680px}
+.hero .runway{border-top:3px dashed #e8b34b;margin-top:18px;padding-top:4px;display:flex;justify-content:space-between;font-size:.75rem;letter-spacing:.16em;color:#e8c88a;text-transform:uppercase}
+.hero-plane{position:absolute;right:22px;top:18px;opacity:.16;color:#fff}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+@media(max-width:1050px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.kpis{grid-template-columns:1fr}}
+.kpi{background:#fff;border:1px solid var(--line2);border-top:4px solid var(--amber);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi.green{border-top-color:var(--green)} .kpi.red{border-top-color:var(--red)} .kpi.blue{border-top-color:var(--blue)}
+.kpi .label{font-size:.72rem;text-transform:uppercase;letter-spacing:.13em;color:var(--muted)}
+.kpi .value{font-size:1.55rem;font-weight:750;color:var(--navy);line-height:1.15;margin:2px 0}
+.kpi .sub{font-size:.82rem;color:var(--muted)}
+/* badges & buttons */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;background:var(--blue-soft);color:var(--blue);white-space:nowrap}
+.badge.green{background:var(--green-soft);color:var(--green)} .badge.red{background:var(--red-soft);color:var(--red)}
+.badge.amber{background:var(--amber-soft);color:var(--amber-dark)} .badge.grey{background:#eceae2;color:#6b6455}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--amber-dark);background:var(--amber);color:#fff;font-weight:650;padding:8px 16px;border-radius:9px;font-size:.9rem;text-decoration:none}
+.btn:hover{background:var(--amber-dark)}
+.btn.ghost{background:#fff;color:var(--navy);border-color:var(--line)}
+.btn.ghost:hover{background:#f7f2e4}
+.btn.danger{background:#fff;color:var(--red);border-color:#e3aaa3}
+.btn.danger:hover{background:var(--red-soft)}
+.btn.small{padding:4px 11px;font-size:.8rem;border-radius:7px}
+.btn-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.iconbtn{background:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:.78rem;color:var(--navy)}
+.iconbtn:hover{background:var(--amber-soft)}
+.iconbtn.red:hover{background:var(--red-soft);color:var(--red)}
+/* tables */
+.tablewrap{overflow-x:auto;border:1px solid var(--line2);border-radius:10px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:.9rem}
+th{text-align:left;background:#f3eee0;color:var(--navy);font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;padding:9px 12px;border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr.low td{background:#fff7e8}
+/* forms */
+form .fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+form .fgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){form .fgrid,form .fgrid3{grid-template-columns:1fr}}
+label{display:block;font-size:.8rem;font-weight:650;color:var(--navy);margin-bottom:4px}
+label .opt{color:var(--muted);font-weight:400}
+input[type=text],input[type=date],input[type=number],input[type=url],input[type=search],select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #e8b34b;outline-offset:1px;border-color:var(--amber)}
+details.addform{background:#fff;border:1px dashed var(--amber);border-radius:12px;padding:4px 16px;margin-bottom:16px}
+details.addform summary{cursor:pointer;font-weight:700;color:var(--amber-dark);padding:12px 0;list-style:none}
+details.addform summary::-webkit-details-marker{display:none}
+details.addform[open]{padding-bottom:16px}
+.checkrow{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line2)}
+.checkrow:last-child{border-bottom:0}
+.checkrow input{margin-top:3px;width:17px;height:17px;accent-color:var(--amber-dark)}
+.checkrow.done span{color:var(--muted);text-decoration:line-through}
+.progress{height:8px;background:#eee5cf;border-radius:99px;overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--amber)}
+.progress.green>i{background:var(--green)}
+/* lists of items */
+.item{background:#fff;border:1px solid var(--line2);border-radius:12px;padding:15px 17px;box-shadow:var(--shadow)}
+.itemhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.itemhead h3{margin:0}
+.meta{font-size:.82rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:5px 14px;font-size:.83rem;font-weight:600}
+.chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.alert{display:flex;gap:10px;padding:11px 14px;border-radius:10px;font-size:.9rem;margin-bottom:9px;border:1px solid}
+.alert.red{background:var(--red-soft);border-color:#efb8b1;color:#7c1d13}
+.alert.amber{background:var(--amber-soft);border-color:#ecd3a3;color:#7a4d08}
+.alert.green{background:var(--green-soft);border-color:#b5dcc4;color:#14532d}
+.alert.blue{background:var(--blue-soft);border-color:#b7d6e4;color:#144a5e}
+.spec{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:.92rem}
+.spec:last-child{border-bottom:0} .spec b{color:var(--navy);text-align:right}
+.bar-row{display:grid;grid-template-columns:118px 1fr 74px;gap:10px;align-items:center;font-size:.85rem;margin:7px 0}
+.bar-track{height:10px;background:#eee5cf;border-radius:99px;overflow:hidden}.bar-fill{height:100%;background:var(--amber)}
+/* hangar map */
+.hangarmap{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:760px){.hangarmap{grid-template-columns:repeat(2,1fr)}}
+.zone{border:2px solid var(--line);background:#fbf8f1;border-radius:10px;padding:14px;min-height:92px;text-align:left;color:var(--ink)}
+.zone:hover{border-color:var(--amber)}
+.zone.selected{border-color:var(--amber-dark);background:var(--amber-soft)}
+.zone b{display:block;color:var(--navy)}
+.zone span{font-size:.8rem;color:var(--muted)}
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:26px;padding:16px 4px 26px;font-size:.82rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+pre.code{background:var(--navy2);color:#cfe2ec;padding:14px 16px;border-radius:10px;overflow-x:auto;font-size:.78rem;line-height:1.55}
+.taglist{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.resource-link{font-weight:700;text-decoration:none}
+.resource-link:hover{text-decoration:underline}
+.global-link-warning-toggle{display:flex;align-items:center;gap:8px;margin:0;padding:7px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:.82rem;cursor:pointer;white-space:nowrap}
+.global-link-warning-toggle input{width:18px;height:18px;margin:0;accent-color:var(--amber-dark)}
+.todo-add{display:flex;gap:7px;margin-top:9px}
+.todo-add input{flex:1}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:20px;text-align:center;color:var(--muted);background:#fffdf7}
+.search-results{margin-top:10px}
+.search-results a{display:block;padding:7px 4px;border-bottom:1px solid var(--line2);text-decoration:none;color:var(--ink)}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:50;display:none;max-width:min(420px,90vw)}
+.toast.show{display:block}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  aside{position:relative;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}
+  .brand{border-bottom:0;margin-bottom:0;padding-bottom:0}
+  .navbtn{width:auto;border-left:0;border-bottom:3px solid transparent;padding:7px 9px;font-size:.85rem}
+  .navbtn.active{border-bottom-color:var(--amber)}
+  .side-note{display:none}
+  main{padding:16px 14px 8px}
+}
+@media print{
+  aside,.topbar .searchbox,.btn,.iconbtn,details.addform,.no-print{display:none!important}
+  .layout{grid-template-columns:1fr} main{padding:0} .view{display:none!important} .view.active{display:block!important}
+  body{background:#fff} .card,.item{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside aria-label="Primary">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 19.5 21 3l-6.5 16.5-2.8-6.2L2.5 19.5Z"/><path d="M11.7 13.3 21 3"/></svg>
+      </div>
+      <div><b>Pat's Hangar</b><span>RV-7 &middot; KLOU</span></div>
+    </div>
+
+    <button class="navbtn active" data-nav="dashboard"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</button>
+    <button class="navbtn" data-nav="aircraft"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v4M12 6l7 3v3l-7-2-7 2V9l7-3ZM12 10v6M8 21l4-5 4 5"/></svg>My Aircraft</button>
+    <button class="navbtn" data-nav="projects"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h16M6 16V8m6 8V4m6 12v-6"/></svg>Projects<span class="nav-count" id="count-projects"></span></button>
+    <button class="navbtn" data-nav="maintenance"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5L3 17.6V21h3.4L12.7 14.7a4 4 0 0 0 5-5.4l-2.8 2.8-2.1-.5-.5-2.1 2.8-2.8z"/></svg>Maintenance Log</button>
+    <button class="navbtn" data-nav="squawks"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3zM12 10v4m0 3v.5"/></svg>Squawks<span class="nav-count" id="count-squawks"></span></button>
+    <button class="navbtn" data-nav="flights"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11l4.5-2.5z"/></svg>Flight Log</button>
+    <button class="navbtn" data-nav="inventory"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/></svg>Parts Inventory<span class="nav-count" id="count-inventory"></span></button>
+    <button class="navbtn" data-nav="tools"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 3l3 3-9.5 9.5a4.2 4.2 0 0 1-5.9 0L2 12a4.2 4.2 0 0 1 0-5.9l1.5-1L6 7.6 4.4 9.2M9 15l-3.2 3.2M14 6l3.5 3.5"/></svg>Tool Crib<span class="nav-count" id="count-tools"></span></button>
+    <button class="navbtn" data-nav="hangar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 21V10l9-6 9 6v11M7 21v-8h10v8M7 21h10"/></svg>The Hangar</button>
+    <button class="navbtn" data-nav="resources"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Resource Library</button>
+    <button class="navbtn" data-nav="expenses"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.2c-.6-.8-1.7-1.2-3-1.2-1.7 0-3 .9-3 2.1 0 2.9 6 1.7 6 4.3 0 1.2-1.3 2.1-3 2.1-1.4 0-2.6-.5-3.2-1.3"/></svg>Expenses</button>
+    <button class="navbtn" data-nav="checklists"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 12l2 2 4-4m-6 8h6"/></svg>Checklists</button>
+    <button class="navbtn" data-nav="data"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Data &amp; Sync</button>
+
+    <div class="side-note">
+      <b>Local-first.</b><br>Your records are saved in this browser on this device. Export a backup any time from <i>Data &amp; Sync</i> — the app is already shaped to move to a server later.
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main>
+    <div class="topbar">
+      <div>
+        <div class="where">Bowman Field &middot; KLOU &middot; Louisville, Kentucky</div>
+        <div class="small muted" id="todayLine"></div>
+      </div>
+      <label class="global-link-warning-toggle" title="Toggle confirmation prompts for unverified resource links">
+        <input type="checkbox" data-resource-link-warning aria-label="Warn before opening unverified resource links" checked>
+        <span>Resource link warnings: <b data-resource-link-warning-status>On</b></span>
+      </label>
+      <div class="searchbox" role="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#687482" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="globalSearch" placeholder="Search projects, parts, tools, resources…" aria-label="Search everything">
+        <button class="btn small" id="clearSearchBtn" type="button">Clear</button>
+      </div>
+    </div>
+    <div id="searchResults" class="search-results card" style="display:none;margin-bottom:16px"></div>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="view active" id="view-dashboard">
+      <div class="hero">
+        <svg class="hero-plane" width="150" height="150" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2v4M12 6l7 3v3l-7-2-7 2V9l7-3ZM12 10v6M8 21l4-5 4 5" stroke="currentColor" stroke-width="1" fill="none" stroke-linecap="round"/></svg>
+        <h2 id="heroTitle">Pat's Hangar</h2>
+        <p id="heroSub">One clipboard for the airplane, the engine, the tools and the to-do list — kept in the hangar at Bowman Field, ready before you pull the doors open.</p>
+        <div class="runway"><span>RWY 06/24</span><span>Elev 545 ft</span><span>Tower 119.5</span><span>100LL</span></div>
+      </div>
+
+      <div class="alert amber" id="sampleBanner">
+        <span><b>Sample data is loaded</b> so every screen shows how it works. Numbers, dates and the registration are placeholders — edit <b>My Aircraft</b>, delete the sample squawks, and make it yours. Everything you change is saved in this browser.</span>
+        <button class="iconbtn" id="dismissSampleBtn" type="button" style="margin-left:auto;flex:0 0 auto">Got it — hide this</button>
+      </div>
+
+      <div class="kpis" id="kpiRow"></div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3>Due soon &amp; attention items</h3>
+          <div id="dueList"></div>
+        </div>
+        <div class="card">
+          <h3>Project progress</h3>
+          <div id="projectProgress"></div>
+          <div class="btn-row"><button class="btn ghost small" data-goto="projects">Open projects</button><button class="btn ghost small" data-goto="squawks">Review squawks</button></div>
+        </div>
+      </div>
+
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card">
+          <h3>Expenses by category — this year</h3>
+          <div id="dashExpenses"></div>
+          <div class="btn-row"><button class="btn ghost small" data-goto="expenses">Open expenses</button></div>
+        </div>
+        <div class="card">
+          <h3>Recent hangar activity</h3>
+          <div id="activityList"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>Today in the hangar</h3>
+        <p class="muted small">Quick starting points — pick a lane and go.</p>
+        <div class="btn-row">
+          <button class="btn" data-goto="projects">Work a project</button>
+          <button class="btn ghost" data-goto="maintenance">Log maintenance</button>
+          <button class="btn ghost" data-goto="checklists">Run a checklist</button>
+          <button class="btn ghost" data-goto="resources">Open a playbook</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ AIRCRAFT ============ -->
+    <section class="view" id="view-aircraft">
+      <div class="pagehead"><div><h2>My Aircraft</h2><p>The data plate for Pat's airplane. Edit every field — this page feeds the dashboard due-date maths (oil interval, condition inspection) automatically.</p></div></div>
+      <div class="grid g2">
+        <div class="card">
+          <h3>Airframe &amp; engine — editable record</h3>
+          <form id="aircraftForm">
+            <div class="fgrid">
+              <div><label>Registration (N-number)</label><input type="text" id="ac-reg" placeholder="N____"></div>
+              <div><label>Model</label><select id="ac-model"><option>RV-7</option><option>RV-7A</option><option>RV-6</option><option>RV-6A</option><option>RV-8</option><option>RV-8A</option><option>RV-9</option><option>RV-9A</option><option>RV-14</option><option>RV-14A</option><option>Other Van's</option></select></div>
+              <div><label>Gear configuration</label><select id="ac-gear"><option>Conventional (taildragger)</option><option>Tricycle (nosewheel)</option></select></div>
+              <div><label>Serial number</label><input type="text" id="ac-serial" placeholder="e.g. 7xxxx"></div>
+              <div><label>Engine (Lycoming model) <span class="opt">— confirm yours</span></label><input type="text" id="ac-engine" placeholder="O-360-A1A or IO-360-…"></div>
+              <div><label>Engine serial number</label><input type="text" id="ac-engineSerial"></div>
+              <div><label>Propeller</label><input type="text" id="ac-prop" placeholder="e.g. Hartzell CS / Sensenich FP"></div>
+              <div><label>Based at</label><input type="text" id="ac-base" value="Bowman Field (KLOU), Louisville, KY"></div>
+              <div><label>Current Hobbs / tach (hrs)</label><input type="number" step="0.1" id="ac-hobbs"></div>
+              <div><label>Total airframe time (hrs)</label><input type="number" step="0.1" id="ac-totalTime"></div>
+              <div><label>Engine time since overhaul — SMOH (hrs)</label><input type="number" step="0.1" id="ac-smoh"></div>
+              <div><label>Builder / year completed</label><input type="text" id="ac-builder" placeholder="Builder name / year"></div>
+              <div><label>Last oil change — date</label><input type="date" id="ac-lastOilDate"></div>
+              <div><label>Last oil change — Hobbs at service</label><input type="number" step="0.1" id="ac-lastOilHobbs"></div>
+              <div><label>Last condition inspection — date</label><input type="date" id="ac-lastConditionDate"></div>
+              <div><label>Condition inspection signed by</label><input type="text" id="ac-conditionBy" placeholder="Name / certificate no."></div>
+            </div>
+            <div style="margin-top:12px"><label>Avionics &amp; equipment notes</label><textarea id="ac-avionics" placeholder="EFIS, radios, transponder/ADS-B, autopilot, engine monitor…"></textarea></div>
+            <div class="btn-row"><button class="btn" type="submit">Save aircraft record</button><span class="small muted" id="acSavedNote"></span></div>
+          </form>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <h3>RV-7 reference data <span class="badge grey">factory specs</span></h3>
+            <div class="spec"><span>Configuration</span><b>2-seat, low-wing, side-by-side</b></div>
+            <div class="spec"><span>Wingspan / length</span><b>25 ft / 20 ft 4 in</b></div>
+            <div class="spec"><span>Wing area</span><b>121 sq ft</b></div>
+            <div class="spec"><span>Empty weight (typical)</span><b>~1,114 lb — verify yours</b></div>
+            <div class="spec"><span>Max gross weight</span><b>1,800 lb (1,600 aerobatic)</b></div>
+            <div class="spec"><span>Fuel capacity</span><b>42 US gal</b></div>
+            <div class="spec"><span>Engine options</span><b>O-320 · O/IO-360 (180 hp) · angle-valve IO-360 (200 hp) · IO-390 (215 hp)</b></div>
+            <div class="spec"><span>Cruise (75%, 8,000 ft)</span><b>~177–179 KTAS</b></div>
+            <div class="spec"><span>Stall speed</span><b>~50–51 KTAS</b></div>
+            <div class="spec"><span>Service ceiling</span><b>22,500 ft</b></div>
+            <p class="small muted" style="margin-top:10px">Reference figures from Van's Aircraft / published RV-7 data — always fly <b>your</b> airplane's actual weight &amp; balance and POH/AFM numbers. Sources are linked in the Resource Library.</p>
+          </div>
+          <div class="card" style="margin-bottom:16px">
+            <h3>Computed due dates</h3>
+            <div id="dueCalc"></div>
+            <p class="small muted">Oil rule shown is Lycoming SB 480F guidance: <b>every 50 hours or 4 months, whichever first</b>. Condition inspection: within the preceding <b>12 calendar months</b> per typical EAB operating limitations (FAR 43 Appendix D scope). Confirm against your engine manual and operating limitations.</p>
+          </div>
+          <div class="card">
+            <h3>Documents &amp; expirations <span class="muted small">(track your own)</span></h3>
+            <div class="fgrid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div><label>Registration renewal</label><input type="date" id="doc-reg"></div>
+              <div><label>Insurance renewal</label><input type="date" id="doc-ins"></div>
+              <div><label>Transponder / ADS-B check</label><input type="date" id="doc-xpdr"></div>
+              <div><label>ELT battery due</label><input type="date" id="doc-elt"></div>
+              <div><label>Fire extinguisher (hangar) inspection</label><input type="date" id="doc-fe"></div>
+              <div><label>Hangar lease / insurance</label><input type="date" id="doc-lease"></div>
+            </div>
+            <div class="btn-row"><button class="btn ghost" id="saveDocsBtn" type="button">Save document dates</button></div>
+            <div id="docAlerts" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROJECTS ============ -->
+    <section class="view" id="view-projects">
+      <div class="pagehead"><div><h2>Projects</h2><p>Everything from an afternoon baffle-seal job to a panel rework. Each project carries its own task list, parts needed and cost tracking — tick jobs off as wrenches turn.</p></div></div>
+      <details class="addform" id="projectFormWrap">
+        <summary>+ New project</summary>
+        <form id="projectForm">
+          <input type="hidden" id="pj-id">
+          <div class="fgrid3">
+            <div><label>Project title</label><input type="text" id="pj-title" required placeholder="e.g. Firewall-forward hose refresh"></div>
+            <div><label>Category</label><select id="pj-cat"><option>Engine / Lycoming</option><option>Airframe</option><option>Fuel system</option><option>Electrical / Avionics</option><option>Interior / Canopy</option><option>Landing gear / Brakes</option><option>Hangar / Shop</option><option>Other</option></select></div>
+            <div><label>Status</label><select id="pj-status"><option>Idea</option><option>Planned</option><option selected>In Progress</option><option>Waiting on Parts</option><option>Blocked</option><option>Done</option></select></div>
+            <div><label>Priority</label><select id="pj-priority"><option>Low</option><option selected>Normal</option><option>High</option><option>Grounding</option></select></div>
+            <div><label>Target date</label><input type="date" id="pj-due"></div>
+            <div><label>Est. cost ($)</label><input type="number" step="0.01" id="pj-cost" placeholder="0"></div>
+            <div><label>Est. hours</label><input type="number" step="0.5" id="pj-hours" placeholder="0"></div>
+            <div><label>Location / bay <span class="opt">(optional)</span></label><input type="text" id="pj-loc" placeholder="Bay 1 / workbench"></div>
+          </div>
+          <div style="margin-top:12px"><label>Description &amp; plan</label><textarea id="pj-desc" placeholder="What, why, references, part numbers, torque values, photos to take…"></textarea></div>
+          <div style="margin-top:12px"><label>Parts needed <span class="opt">(one per line)</span></label><textarea id="pj-parts" placeholder="Oil filter LW-18839&#10;Spark plugs REM38E ×8&#10;Rocker cover gaskets ×2"></textarea></div>
+          <div class="btn-row"><button class="btn" type="submit" id="pj-submitBtn">Add project</button><button class="btn ghost" type="button" id="pj-cancelEdit" style="display:none">Cancel edit</button></div>
+        </form>
+      </details>
+      <div class="chips" id="projectFilters"></div>
+      <div class="grid g2" id="projectList"></div>
+    </section>
+
+    <!-- ============ MAINTENANCE ============ -->
+    <section class="view" id="view-maintenance">
+      <div class="pagehead"><div><h2>Maintenance Log</h2><p>The permanent record. Oil services, compression checks, AD/SB reviews, inspections — each entry with date, Hobbs, who did it, and what's due next. Entries feed the dashboard.</p></div></div>
+      <details class="addform">
+        <summary>+ Log maintenance</summary>
+        <form id="maintForm">
+          <input type="hidden" id="mt-id">
+          <div class="fgrid3">
+            <div><label>Date</label><input type="date" id="mt-date" required></div>
+            <div><label>Type</label><select id="mt-type"><option>Oil &amp; filter service</option><option>Condition inspection</option><option>50-hour / periodic inspection</option><option>Compression check</option><option>Magneto / ignition timing</option><option>AD / SB compliance review</option><option>Spark plugs</option><option>Tires / brakes / gear</option><option>Fuel system</option><option>Exhaust</option><option>Electrical work</option><option>Other maintenance</option></select></div>
+            <div><label>Hobbs at service</label><input type="number" step="0.1" id="mt-hobbs"></div>
+            <div><label>Performed by</label><input type="text" id="mt-by" placeholder="Pat / A&P name &amp; cert"></div>
+            <div><label>Next due — date</label><input type="date" id="mt-nextDate"></div>
+            <div><label>Next due — at Hobbs</label><input type="number" step="0.1" id="mt-nextHobbs"></div>
+          </div>
+          <div style="margin-top:12px"><label>Work performed &amp; findings</label><textarea id="mt-notes" required placeholder="What was done, what was found, filter cut-open results, discrepancies corrected…"></textarea></div>
+          <div class="btn-row"><button class="btn" type="submit" id="mt-submitBtn">Add log entry</button><button class="btn ghost" type="button" id="mt-cancelEdit" style="display:none">Cancel edit</button></div>
+        </form>
+      </details>
+      <div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="border:0"><table>
+        <thead><tr><th>Date</th><th>Type</th><th>Hobbs</th><th>Work &amp; findings</th><th>By</th><th>Next due</th><th></th></tr></thead>
+        <tbody id="maintBody"></tbody>
+      </table></div></div>
+      <div class="alert blue" style="margin-top:14px"><span><b>Lycoming reminders worth a standing entry:</b> oil + filter every 50 hrs / 4 months (SB 480F); inspect the cut-open filter and suction/pressure screens for metal; if your engine shipped with affected connecting-rod bushings (ship dates 30 Jan 2009 – 14 Feb 2017, listed P/Ns), FAA AD 2024-21-02 calls for repetitive oil-screen inspections for bronze particles at every oil change. Check your engine serial history, then log the finding either way. Details &amp; links are in the Resource Library.</span></div>
+    </section>
+
+    <!-- ============ SQUAWKS ============ -->
+    <section class="view" id="view-squawks">
+      <div class="pagehead"><div><h2>Squawks &amp; Discrepancies</h2><p>The "huh, that's odd" list — captured the moment it's spotted, triaged honestly, and closed only when it's actually fixed and checked.</p></div></div>
+      <details class="addform">
+        <summary>+ Write up a squawk</summary>
+        <form id="squawkForm">
+          <input type="hidden" id="sq-id">
+          <div class="fgrid3">
+            <div><label>Short title</label><input type="text" id="sq-title" required placeholder="e.g. Left brake pedal stiff"></div>
+            <div><label>Severity</label><select id="sq-sev"><option>Monitor</option><option selected>Caution</option><option>Grounding</option></select></div>
+            <div><label>Status</label><select id="sq-status"><option selected>Open</option><option>Monitoring</option><option>Fixed — verify</option><option>Closed</option></select></div>
+            <div><label>Date found</label><input type="date" id="sq-date"></div>
+            <div><label>Found by / during</label><input type="text" id="sq-by" placeholder="Preflight / oil change / flight"></div>
+            <div><label>Aircraft Hobbs</label><input type="number" step="0.1" id="sq-hobbs"></div>
+          </div>
+          <div style="margin-top:12px"><label>Description</label><textarea id="sq-desc" placeholder="What you saw/felt/heard, where, what you've checked so far…"></textarea></div>
+          <div style="margin-top:12px"><label>Fix plan <span class="opt">(parts, references, who signs)</span></label><textarea id="sq-fix" placeholder="Inspect → replace hose P/N … → leak check → ground run"></textarea></div>
+          <div class="btn-row"><button class="btn" type="submit" id="sq-submitBtn">Add squawk</button><button class="btn ghost" type="button" id="sq-cancelEdit" style="display:none">Cancel edit</button></div>
+        </form>
+      </details>
+      <div class="grid g2" id="squawkList"></div>
+    </section>
+
+    <!-- ============ FLIGHTS ============ -->
+    <section class="view" id="view-flights">
+      <div class="pagehead"><div><h2>Flight Log</h2><p>A simple pilot's log for the RV-7 — date, route, Hobbs in/out and landings. Totals roll up on the dashboard. (Keep your official logbook current too; this is the hangar copy.)</p></div></div>
+      <details class="addform">
+        <summary>+ Log a flight</summary>
+        <form id="flightForm">
+          <input type="hidden" id="fl-id">
+          <div class="fgrid3">
+            <div><label>Date</label><input type="date" id="fl-date" required></div>
+            <div><label>Route <span class="opt">(e.g. KLOU → KSDF → KLOU)</span></label><input type="text" id="fl-route" placeholder="KLOU local"></div>
+            <div><label>Purpose</label><select id="fl-purpose"><option>Local flying</option><option>Cross-country</option><option>Training / currency</option><option>Test flight after maintenance</option><option>Passenger ride</option><option>Formation / aerobatics</option><option>Other</option></select></div>
+            <div><label>Hobbs out</label><input type="number" step="0.1" id="fl-out"></div>
+            <div><label>Hobbs in</label><input type="number" step="0.1" id="fl-in"></div>
+            <div><label>Landings</label><input type="number" step="1" id="fl-landings" placeholder="0"></div>
+            <div><label>Fuel added (gal)</label><input type="number" step="0.1" id="fl-fuel"></div>
+            <div><label>Passengers</label><input type="number" step="1" id="fl-pax" placeholder="0"></div>
+            <div><label>Conditions / notes</label><input type="text" id="fl-notes" placeholder="Wind, runway, remarks"></div>
+          </div>
+          <div class="btn-row"><button class="btn" type="submit" id="fl-submitBtn">Add flight</button><button class="btn ghost" type="button" id="fl-cancelEdit" style="display:none">Cancel edit</button></div>
+        </form>
+      </details>
+      <div class="kpis" id="flightKpis"></div>
+      <div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="border:0"><table>
+        <thead><tr><th>Date</th><th>Route</th><th>Purpose</th><th>Hobbs</th><th>Hrs</th><th>Landings</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="flightBody"></tbody>
+      </table></div></div>
+    </section>
+
+    <!-- ============ INVENTORY ============ -->
+    <section class="view" id="view-inventory">
+      <div class="pagehead"><div><h2>Parts Inventory</h2><p>What's on the shelf, where it lives, and how low you can let it go before an oil-change Saturday turns into a parts-order Monday.</p></div>
+      <button class="btn ghost" id="restockBtn" type="button">Shopping list: low stock only</button></div>
+      <details class="addform">
+        <summary>+ Add a part</summary>
+        <form id="invForm">
+          <input type="hidden" id="inv-id">
+          <div class="fgrid3">
+            <div><label>Part name</label><input type="text" id="inv-name" required placeholder="Oil filter, spin-on"></div>
+            <div><label>Part number</label><input type="text" id="inv-pn" placeholder="LW-18839 / CH48108…"></div>
+            <div><label>Category</label><select id="inv-cat"><option>Engine consumables</option><option>Ignition</option><option>Fuel system</option><option>Airframe hardware</option><option>Brakes / gear</option><option>Electrical</option><option>Exhaust</option><option>Fluids</option><option>Other</option></select></div>
+            <div><label>Qty on hand</label><input type="number" step="1" id="inv-qty" value="1"></div>
+            <div><label>Reorder at (min qty)</label><input type="number" step="1" id="inv-min" value="1"></div>
+            <div><label>Unit cost ($)</label><input type="number" step="0.01" id="inv-cost"></div>
+            <div><label>Location in hangar</label><input type="text" id="inv-loc" placeholder="Shelf B2 / engine cabinet"></div>
+            <div><label>Supplier</label><input type="text" id="inv-supplier" placeholder="Van's / Aircraft Spruce…"></div>
+            <div><label>Expiry / shelf note <span class="opt">(optional)</span></label><input type="text" id="inv-expiry" placeholder="e.g. hose stock 2030"></div>
+          </div>
+          <div class="btn-row"><button class="btn" type="submit" id="inv-submitBtn">Add part</button><button class="btn ghost" type="button" id="inv-cancelEdit" style="display:none">Cancel edit</button></div>
+        </form>
+      </details>
+      <div class="chips" id="invFilters"></div>
+      <div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="border:0"><table>
+        <thead><tr><th>Part</th><th>P/N</th><th>Qty</th><th>Location</th><th>Supplier</th><th>Value</th><th></th></tr></thead>
+        <tbody id="invBody"></tbody>
+      </table></div></div>
+      <div id="shoppingList" style="margin-top:14px"></div>
+    </section>
+
+    <!-- ============ TOOLS ============ -->
+    <section class="view" id="view-tools">
+      <div class="pagehead"><div><h2>Tool Crib</h2><p>If it isn't on the shadow board, log it here — where it lives, who borrowed it, and when the torque wrenches are due calibration.</p></div></div>
+      <details class="addform">
+        <summary>+ Add a tool</summary>
+        <form id="toolForm">
+          <input type="hidden" id="tool-id">
+          <div class="fgrid3">
+            <div><label>Tool name</label><input type="text" id="tl-name" required placeholder="3/8&quot; torque wrench (in-lb)"></div>
+            <div><label>Category</label><select id="tl-cat"><option>Torque</option><option>Engine test</option><option>Wrenches / sockets</option><option>Riveting</option><option>Safetying &amp; plumbing</option><option>Electrical</option><option>Inspection</option><option>Lifting / support</option><option>Other</option></select></div>
+            <div><label>Status</label><select id="tl-status"><option>In hangar</option><option>Loaned out</option><option>Needs calibration / repair</option></select></div>
+            <div><label>Location</label><input type="text" id="tl-loc" placeholder="Tool chest — drawer 2"></div>
+            <div><label>Loaned to <span class="opt">(if out)</span></label><input type="text" id="tl-who" placeholder="Name"></div>
+            <div><label>Out since</label><input type="date" id="tl-outdate"></div>
+            <div><label>Calibration / cert due</label><input type="date" id="tl-caldate"></div>
+            <div><label>Serial / asset tag</label><input type="text" id="tl-serial"></div>
+          </div>
+          <div style="margin-top:12px"><label>Notes</label><textarea id="tl-notes" placeholder="Range, condition, what it's for on the RV-7/Lycoming…"></textarea></div>
+          <div class="btn-row"><button class="btn" type="submit" id="tl-submitBtn">Add tool</button><button class="btn ghost" type="button" id="tl-cancelEdit" style="display:none">Cancel edit</button></div>
+        </form>
+      </details>
+      <div class="grid g3" id="toolList"></div>
+      <div class="alert blue" style="margin-top:14px"><span><b>Hangar essentials for a Lycoming RV-7:</b> differential compression tester with master orifice, magneto synchronizer ("buzz box") + timing light/disk and piston stop, 7/8" spark-plug socket (watch the fin clearance), in-lb and ft-lb torque wrenches with calibration stickers, safety-wire pliers, prop wrench, oil filter cutter, and a good light + mirror set. The Resource Library links a KITPLANES top-ten tools roundup.</span></div>
+    </section>
+
+    <!-- ============ HANGAR ============ -->
+    <section class="view" id="view-hangar">
+      <div class="pagehead"><div><h2>The Hangar — Bowman Field (KLOU)</h2><p>Pat's private hangar and workshop: bays, benches and storage zones, plus the airport facts that matter on a flying morning.</p></div></div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3>Bowman Field quick reference</h3>
+          <div class="spec"><span>Airport</span><b>Bowman Field — KLOU / FAA LID: LOU</b></div>
+          <div class="spec"><span>Location</span><b>Taylorsville Rd &amp; Peewee Reese Blvd, Louisville, KY 40207</b></div>
+          <div class="spec"><span>Coordinates</span><b>38-13-40.7N 085-39-49.5W</b></div>
+          <div class="spec"><span>Elevation</span><b>545.5 ft MSL (surveyed)</b></div>
+          <div class="spec"><span>Runways</span><b>6/24 — 4,358 × 75 ft</b></div>
+          <div class="spec"><span>Second runway</span><b>15/33</b></div>
+          <div class="spec"><span>Tower</span><b>119.5 MHz (0700–2200)</b></div>
+          <div class="spec"><span>Ground</span><b>121.8 MHz</b></div>
+          <div class="spec"><span>ASOS / WX</span><b>118.275 MHz · 502-473-0693</b></div>
+          <div class="spec"><span>UNICOM</span><b>122.95</b></div>
+          <div class="spec"><span>Approach</span><b>Louisville Approach 132.075</b></div>
+          <div class="spec"><span>Fuel</span><b>100LL · Jet-A</b></div>
+          <div class="spec"><span>Airport phone</span><b>502-458-1475</b></div>
+          <p class="small muted" style="margin-top:10px">Always confirm hours, NOTAMs and fuel status with current sources before flight — see the AirNav KLOU link in the Resource Library. Bowman Field (est. 1919) is Kentucky's first commercial airport and a reliever for Louisville Muhammad Ali Intl (KSDF), operated by the Louisville Regional Airport Authority.</p>
+        </div>
+        <div class="card">
+          <h3>Hangar building record <span class="muted small">(fill in yours)</span></h3>
+          <div class="fgrid">
+            <div><label>Hangar / unit no.</label><input type="text" id="hg-unit" placeholder="e.g. Hangar #—"></div>
+            <div><label>Door width × height (ft)</label><input type="text" id="hg-door" placeholder="e.g. 44 × 12"></div>
+            <div><label>Electrical service</label><input type="text" id="hg-elec" placeholder="e.g. 200A panel, 220V compressor"></div>
+            <div><label>Heat / cooling</label><input type="text" id="hg-heat" placeholder="None / gas heater / mini-split"></div>
+            <div><label>Water / drain</label><input type="text" id="hg-water" placeholder="Yes / No"></div>
+            <div><label>Internet / cell booster</label><input type="text" id="hg-net"></div>
+            <div><label>Fire extinguisher locations</label><input type="text" id="hg-fe" placeholder="Door, bench, fuel cabinet"></div>
+            <div><label>Lease / ownership note</label><input type="text" id="hg-lease"></div>
+          </div>
+          <div class="btn-row"><button class="btn ghost" id="saveHangarBtn" type="button">Save hangar record</button></div>
+          <p class="small muted">Design note: KLOU's humid Ohio Valley summers argue for airflow/dehumidification and corrosion vigilance; winters argue for a parked, plugged-in engine heater routine and battery care. Log what your hangar actually has.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>Hangar zones — tap a zone</h3>
+        <p class="small muted">A simple floor-plan index. Parts and tools point back to these zones, so "where is it?" is answered in one tap.</p>
+        <div class="hangarmap" id="hangarMap" style="margin-top:12px"></div>
+        <div id="zoneDetail" style="margin-top:14px"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>Seasonal hangar jobs</h3>
+        <div id="hangarJobs"></div>
+      </div>
+    </section>
+
+    <!-- ============ RESOURCES ============ -->
+    <section class="view" id="view-resources">
+      <div class="pagehead"><div><h2>Resource Library</h2><p>The gathered wisdom for the airplane and the engine — factory bulletins, the VAF hive-mind, condition-inspection rules, suppliers, tool guides and KLOU references. Add your own finds as you go.</p></div></div>
+
+      <div class="alert amber" style="display:block">
+        <b>External resource link warning</b>
+        <p style="margin:5px 0 0">Links outside .gov, .org, Van's Aircraft, and Lycoming domains require confirmation before opening. Toggle this in the app header; resource link warnings are <strong id="resourceLinkWarningStatus">On</strong>.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <h3>Project playbooks <span class="badge amber">start here</span></h3>
+        <p class="small muted">Short, hangar-ready summaries. Always work from the primary source linked in the library below — these are pointers, not substitutes for the manual.</p>
+        <div class="grid g2" id="playbooks" style="margin-top:10px"></div>
+      </div>
+
+      <details class="addform">
+        <summary>+ Add a resource</summary>
+        <form id="resForm">
+          <input type="hidden" id="res-id">
+          <div class="fgrid3">
+            <div><label>Title</label><input type="text" id="res-title" required placeholder="e.g. Hartzell service letter…"></div>
+            <div><label>Category</label><select id="res-cat"><option>Van's Aircraft — factory</option><option>Lycoming / Engine</option><option>Community &amp; forums</option><option>FAA / EAA — rules &amp; inspections</option><option>Airport — KLOU &amp; Louisville</option><option>Suppliers &amp; parts</option><option>Tools &amp; techniques</option><option>Books, videos &amp; courses</option><option>Other</option></select></div>
+            <div><label>Link (URL)</label><input type="url" id="res-url" placeholder="https://…"></div>
+          </div>
+          <div style="margin-top:12px"><label>Why it's useful</label><textarea id="res-desc" placeholder="One or two honest sentences…"></textarea></div>
+          <div style="margin-top:12px"><label>Tags <span class="opt">(comma-separated)</span></label><input type="text" id="res-tags" placeholder="oil, AD, condition-inspection"></div>
+          <div class="btn-row"><button class="btn" type="submit" id="res-submitBtn">Add resource</button><button class="btn ghost" type="button" id="res-cancelEdit" style="display:none">Cancel edit</button></div>
+        </form>
+      </details>
+
+      <div class="chips" id="resFilters"></div>
+      <div class="grid g2" id="resourceList"></div>
+    </section>
+
+    <!-- ============ EXPENSES ============ -->
+    <section class="view" id="view-expenses">
+      <div class="pagehead"><div><h2>Expenses</h2><p>What the airplane and the hangar really cost — fuel, parts, tools, inspections, insurance. Categories roll up to the dashboard chart.</p></div></div>
+      <div class="kpis" id="expenseKpis"></div>
+      <div class="grid g2">
+        <div>
+          <details class="addform">
+            <summary>+ Add expense</summary>
+            <form id="expForm">
+              <input type="hidden" id="exp-id">
+              <div class="fgrid">
+                <div><label>Date</label><input type="date" id="exp-date" required></div>
+                <div><label>Amount ($)</label><input type="number" step="0.01" id="exp-amount" required placeholder="0.00"></div>
+                <div><label>Category</label><select id="exp-cat"><option>Fuel</option><option>Oil &amp; engine parts</option><option>Airframe parts</option><option>Tools</option><option>Inspection / A&amp;P</option><option>Hangar</option><option>Insurance</option><option>Avionics</option><option>Training / currency</option><option>Other</option></select></div>
+                <div><label>Vendor</label><input type="text" id="exp-vendor" placeholder="Van's / Aircraft Spruce…"></div>
+              </div>
+              <div style="margin-top:12px"><label>Note</label><textarea id="exp-note" placeholder="What it was for, order #, project it belongs to…"></textarea></div>
+              <div class="btn-row"><button class="btn" type="submit" id="exp-submitBtn">Add expense</button><button class="btn ghost" type="button" id="exp-cancelEdit" style="display:none">Cancel edit</button></div>
+            </form>
+          </details>
+          <div class="card">
+            <h3>By category — <span id="expYearLabel"></span></h3>
+            <div id="expenseChart"></div>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden"><div class="tablewrap" style="border:0"><table>
+          <thead><tr><th>Date</th><th>Category / note</th><th>Amount</th><th></th></tr></thead>
+          <tbody id="expBody"></tbody>
+        </table></div></div>
+      </div>
+    </section>
+
+    <!-- ============ CHECKLISTS ============ -->
+    <section class="view" id="view-checklists">
+      <div class="pagehead"><div><h2>Checklists</h2><p>Hangar-proven sequences, ticked off on screen. Reset and re-run them — the tick marks are saved for the current run, and the lists themselves live here permanently so you can refine them every year.</p></div>
+      <button class="btn ghost no-print" id="printChecklistsBtn" type="button">Print checklists</button></div>
+      <div class="grid g2" id="checklistGrid"></div>
+      <div class="alert amber" style="margin-top:14px"><span><b>Post-maintenance rule:</b> after any work that opens the engine, fuel or flight-control systems — leak-check, ground run, controls free &amp; correct, cowl and fasteners secure, tools and rags accounted for (FOD sweep), then a careful first flight in the local area. The "Return to service" checklist below encodes that habit.</span></div>
+    </section>
+
+    <!-- ============ DATA & SYNC ============ -->
+    <section class="view" id="view-data">
+      <div class="pagehead"><div><h2>Data &amp; Sync</h2><p>Pat's Hangar runs entirely in this browser today — no account, no server, nothing leaves the machine. This page is the bridge: export/import for backups now, and a clean adapter seam for a server later.</p></div></div>
+
+      <div class="kpis" id="dataKpis"></div>
+
+      <div class="grid g2">
+        <div class="card">
+          <h3>Backup &amp; restore</h3>
+          <p class="small muted">A full backup includes all data and replaces this workspace when imported. Personal-data files exclude unchanged demo records and replace only personal records when imported.</p>
+          <div class="btn-row">
+            <button class="btn" id="exportBtn" type="button">Export backup (.json)</button>
+            <label class="btn ghost" for="importFile" style="cursor:pointer;font-size:.9rem">Import backup…</label>
+            <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+          </div>
+          <div id="importMsg" style="margin-top:10px"></div>
+          <hr style="border:0;border-top:1px solid var(--line2);margin:18px 0">
+          <h3>Personal data &amp; overview</h3>
+          <p class="small muted">Personal JSON includes category annotations for review and reimport, plus aircraft details, settings, checklist templates, and non-demo records. The overview describes each section. Demo controls only affect unchanged seeded records; edited or uncertain records are preserved.</p>
+          <div class="btn-row">
+            <button class="btn" id="exportPersonalBtn" type="button">Export personal data (.json)</button>
+            <label class="btn ghost" for="personalImportFile" style="cursor:pointer;font-size:.9rem">Import personal data…</label>
+            <input type="file" id="personalImportFile" accept=".json,application/json" style="display:none">
+            <button class="btn ghost" id="overviewBtn" type="button">Download overview (.html)</button>
+          </div>
+          <div id="personalImportMsg" style="margin-top:10px"></div>
+          <div class="btn-row" style="margin-top:10px">
+            <button class="btn ghost" id="clearSamplesBtn" type="button">Clear sample records</button>
+            <button class="btn ghost" id="reloadSamplesBtn" type="button">Reload sample records</button>
+          </div>
+          <hr style="border:0;border-top:1px solid var(--line2);margin:18px 0">
+          <h3>Start over</h3>
+          <p class="small muted">Full reset replaces the entire workspace with defaults. Clear removes every record but keeps the aircraft profile, settings, checklist templates, and hangar layout. These are destructive alternatives to the sample-only controls above.</p>
+          <div id="resetArea">
+            <div class="btn-row">
+              <button class="btn ghost" id="resetBtn" type="button">Full reset to defaults</button>
+              <button class="btn danger" id="clearBtn" type="button">Clear all records</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Future server mode <span class="badge grey">designed-in, not yet connected</span></h3>
+          <p class="small">The app already talks to data through one small <b>Store</b> object. Today that Store saves to the browser. Tomorrow the same calls can save to a server over HTTPS — no screens change.</p>
+          <div class="spec"><span>Current mode</span><b id="syncModeLabel">Local (browser storage)</b></div>
+          <div class="spec"><span>Server URL <span class="muted">(future)</span></span><b><input type="text" id="serverUrl" placeholder="https://hangar.example.com/api" style="max-width:270px;text-align:right"></b></div>
+          <div class="spec"><span>Changes waiting to sync</span><b id="pendingSync">0</b></div>
+          <div class="spec"><span>Last backup exported</span><b id="lastExport">Never this session</b></div>
+          <div class="btn-row"><button class="btn ghost" id="saveServerBtn" type="button">Save server URL (for later)</button></div>
+          <p class="small muted" id="serverNote">Nothing is sent anywhere right now. When a server is chosen, the plan is: records carry <span class="mono">id</span> + <span class="mono">updatedAt</span> stamps (already in the export file), the server is the source of truth, and this same export file becomes the migration seed. Candidates when that day comes: a small private VPS/Fly.io/Railway service, or a managed backend (Supabase/Firebase) — decision deferred until hosting matters.</p>
+<pre class="code">// The seam — one Store, swappable adapters
+const Store = {
+  async load()   { /* today: localStorage adapter */ },
+  async save(d)  { queueSync(d); /* today: localStorage */ },
+  // tomorrow, same screens:
+  // adapter = ApiAdapter("https://your-server/api")
+  //   GET  /state        → full hangar JSON
+  //   PUT  /state        → replace (with updatedAt merge)
+  //   POST /changes      → one record changed
+}</pre>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>Record counts</h3>
+        <div id="dataCounts" class="grid g3" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span><b>Pat's Hangar</b> · Hangar &amp; project manager for a Lycoming-powered Van's RV-7 · Bowman Field (KLOU), Louisville, KY<br>
+      Local-first static app — your data stays in this browser. Export backups from <i>Data &amp; Sync</i>.</span>
+      <span>Built with&nbsp;<b>Arena.ai Agent Mode</b> · HTML/CSS/JS single file · Schema v1</span>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Pat's Hangar — local-first store
+   ------------------------------------------------------------
+   Store is the ONLY code that touches persistence.
+   Today: LocalStorageAdapter (this browser, this device).
+   Later: swap in an ApiAdapter pointing at a server URL and
+   the same load()/save() calls sync over HTTPS. Records carry
+   id + updatedAt so a future merge is possible. Export/import
+   JSON is the migration path between the two worlds.
+   ============================================================ */
+const LS_KEY = "patsHangar.v1";
+const SCHEMA = 1;
+
+const Store = {
+  mode: "local",
+  pendingSync: 0,
+  load() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  },
+  save(data) {
+    data.updatedAt = new Date().toISOString();
+    Store.pendingSync++;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch (e) { /* storage full/blocked: keep running in-memory */ }
+    const el = document.getElementById("pendingSync");
+    if (el) el.textContent = String(Store.pendingSync);
+    return data;
+  },
+  // Future server adapter (intentionally not wired up):
+  // async loadFromServer(url){ const r = await fetch(url+"/state"); return r.json(); }
+  // async saveToServer(url,data){ await fetch(url+"/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}); }
+};
+
+function uid(p){ return (p||"id") + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmtDate(d){ if(!d) return "—"; const t=new Date(d+"T12:00:00"); return isNaN(t)?d:t.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}); }
+function daysUntil(d){ if(!d) return null; const now=new Date(); now.setHours(0,0,0,0); const t=new Date(d+"T23:59:59"); return Math.round((t-now)/86400000); }
+function addMonths(dateStr, m){ if(!dateStr) return ""; const d=new Date(dateStr+"T12:00:00"); d.setMonth(d.getMonth()+m); return d.toISOString().slice(0,10); }
+function money(n){ return "$" + Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"), 3200); }
+function logActivity(text){ state.activity.unshift({id:uid("act"), date:new Date().toISOString().slice(0,10), text:text}); state.activity = state.activity.slice(0,30); }
+
+/* ---------------- Seed data (clearly sample, fully editable) ---------------- */
+function seedData(){
+  const t = (text,done)=>({id:uid("task"), text:text, done:!!done});
+  return {
+    schema: SCHEMA, updatedAt: new Date().toISOString(),
+    aircraft: {
+      reg:"", model:"RV-7", gear:"Conventional (taildragger)", serial:"",
+      engine:"Lycoming O/IO-360 — edit to your exact model", engineSerial:"",
+      prop:"", base:"Bowman Field (KLOU), Louisville, KY",
+      hobbs:1240.5, totalTime:1240.5, smoh:612.0, builder:"",
+      lastOilDate:"2026-11-18", lastOilHobbs:1215.5,
+      lastConditionDate:"2026-03-22", conditionBy:"(sample — enter yours)",
+      avionics:"Sample: EFIS, VHF comm, GTX-series transponder w/ ADS-B Out, 2-axis autopilot, engine monitor. Edit with your real panel list."
+    },
+    documents: { reg:"", ins:"2027-01-15", xpdr:"", elt:"", fe:"2027-02-01", lease:"2027-06-30" },
+    hangar: { unit:"", door:"", elec:"", heat:"", water:"", net:"", fe:"", lease:"" },
+    settings: { serverUrl:"", warnUnverifiedResourceLinks:true },
+    projects: [
+      { id:uid("pj"), title:"Annual condition inspection — prep & board", cat:"Engine / Lycoming", status:"Planned", priority:"High", due:"2027-03-31", cost:350, hours:18, loc:"Bay 1",
+        desc:"12-calendar-month condition inspection to FAR 43 Appendix D scope. Book the A&P (unless builder repairman) early; do all owner prep first so the sign-off visit is short. Pull cowl, fairings and inspection panels; photograph anything questionable for next year's comparison.",
+        parts:["Compression tester (in tool crib)\nOil + filter for the post-inspection service\nBrake pads on standby\nExhaust gaskets ×4 (inspect first)"],
+        tasks:[t("Confirm inspection month & book A&P / repairman slot",false),t("Compression check — differential, master-orifice tester, warm engine",false),t("Pull spark plugs: clean, gap, rotate, inspect electrodes & leads",false),t("Inspect aft wing spar / aileron hinge SB area, elevator & HS spars per Van's SBs",false),t("Controls: rod-end play, cable fray, pulley wear, correct travel & stops",false),t("Fuel system: tank root-rib seeps, sender, hoses, gascolator, vent",false),t("Firewall-forward: hoses, baffles, exhaust cracks & hanger, wiring chafe",false),t("Gear & brakes: pads, hoses, wheel bearings, tailwheel yoke grease",false),t("Record the App-D certification entry in the logbook with total time",false)] },
+      { id:uid("pj"), title:"Oil service + filter cut-open & screen inspection kit", cat:"Engine / Lycoming", status:"In Progress", priority:"High", due:"", cost:120, hours:3, loc:"Workbench",
+        desc:"Lycoming SB 480F cadence: oil + filter every 50 hrs or 4 months, whichever first. Cut the old filter open, inspect pleats for metal, check suction/pressure screens, and — if your engine is in the AD 2024-21-02 bushing ship-date/P/N window — inspect for bronze particles and log the result either way. Send an oil analysis sample while you're at it.",
+        parts:["Engine oil 20W-50 (per your manual) ×8 qt\nSpin-on filter (or screen kit)\nCrush washers / drain gaskets\nOil analysis kit\nZip bags + labels for the cut-open filter"],
+        tasks:[t("Warm engine, drain oil, sample for analysis",false),t("Cut open old filter, spread pleats, inspect for metal",false),t("Inspect suction & pressure screens; check for bronze particles (AD 2024-21-02 window?)",false),t("Refill, leak-check, ground run, check pressure & leaks",false),t("Log it: date, Hobbs, oil used, findings in Maintenance",true)] },
+      { id:uid("pj"), title:"Firewall-forward hose refresh (firesleeve Teflon)", cat:"Engine / Lycoming", status:"Planned", priority:"High", due:"2027-04-30", cost:650, hours:10, loc:"Bay 1",
+        desc:"Aging rubber FWF hoses are a classic find at condition inspections — chafing, weeping, hardening. Aircraft Specialty Flightlines builds direct-replacement integral-firesleeve assemblies for Van's aircraft. Send the old hoses as templates or order by Van's stock numbers. Note: AN flare is 37°, automotive 45° SAE fittings are NOT compatible.",
+        parts:["ASF direct-replacement hose set for your RV-7 config\nRestrictor fittings as scheduled\nNew clamps / Adel loops\nHeat sleeve & chafe guard"],
+        tasks:[t("Inventory every FWF hose: age, condition, chafe points",false),t("Photograph & measure each run; note fitting part numbers",false),t("Order ASF set (duplicate-the-old-hose service is an option)",false),t("Replace one system at a time; leak-check fuel & oil runs separately",false),t("Ground run, pressure check, re-inspect after first flight-down",false)] },
+      { id:uid("pj"), title:"Mag timing, sync & ignition day", cat:"Engine / Lycoming", status:"Planned", priority:"Normal", due:"", cost:60, hours:4, loc:"Bay 1",
+        desc:"Verify mag timing and inter-mag sync with the buzz box, check leads for cracking/arcing, clean & gap plugs, and confirm E-gap per your mag manual. Timing drift is a slow, silent power and smoothness thief.",
+        parts:["Timing light / buzz box (tool crib)\nPiston stop & timing disk\nSpark plug gaskets on standby"],
+        tasks:[t("Set mags to spec timing (manual), sync both mags",false),t("Inspect plug wires & boots; replace cracked sections",false),t("Plug clean/gap/rotate; gap per Lycoming/manufacturer spec",false),t("Ground run: mag drop both sides, smooth run-up",false)] },
+      { id:uid("pj"), title:"Brake system deep-check (pads, hoses, routing)", cat:"Landing gear / Brakes", status:"Idea", priority:"Normal", due:"", cost:180, hours:4, loc:"Bay 1",
+        desc:"VAF condition-inspection threads repeatedly find brake hoses barely touching brackets/pants, pads worn thin, and seepage at fittings. On the ground is the cheap place to fix all three: check pad thickness, hose clearance through full pedal travel, and fluid level/age.",
+        parts:["Brake pads (matched pair)\nBrake hose(s) if routing is marginal\nFresh brake fluid"],
+        tasks:[t("Measure pad thickness both sides",false),t("Cycle steering/pedals: verify hose-to-hardware clearance",false),t("Inspect fittings & lines for seepage; bleed if fluid dark",false)] },
+      { id:uid("pj"), title:"Exhaust hanger & heat-shield preventive", cat:"Engine / Lycoming", status:"Idea", priority:"Low", due:"", cost:90, hours:3, loc:"Bay 1",
+        desc:"Broken exhaust hangers and cracked heat shields are perennial VAF annual finds. A pre-emptive look with the lower cowl off — hanger straps, shield standoffs, muffler mounts — can turn a cracked-on-condition surprise into a Saturday bracket swap.",
+        parts:["Replacement hanger strap(s)\nHeat-shield hardware kit"],
+        tasks:[t("Lower cowl off; inspect hanger, shield & mounts for cracks",false),t("Check exhaust-to-cowl clearance with engine at rest",false)] },
+      { id:uid("pj"), title:"Panel diagram, breaker labels & wiring tidy", cat:"Electrical / Avionics", status:"Idea", priority:"Normal", due:"", cost:40, hours:6, loc:"Desk / panel",
+        desc:"An accurate panel diagram with labeled breakers is unglamorous until 2 a.m. troubleshooting. Map every breaker, fuse and wire run; label both ends; photograph the back of the panel. Do it once, enjoy it forever — and the next A&P will thank you.",
+        parts:["Label maker + heat-shrink tags\nWire markers"],
+        tasks:[t("Photograph panel front & back; print breaker map",false),t("Verify each breaker label against actual circuit",false),t("Chafe-check wire bundles; re-secure loose runs",false)] },
+      { id:uid("pj"), title:"Hangar organisation: shadow board & labelled bins", cat:"Hangar / Shop", status:"In Progress", priority:"Normal", due:"", cost:220, hours:8, loc:"Whole hangar",
+        desc:"Tool shadow board on the bench wall, parts bins labelled to match the Inventory page, oil & flammables in their cabinet, and a FOD sweep tray by the door. Future-you, hunting for the 7/8 plug socket at dusk, sends thanks.",
+        parts:["Pegboard + hooks\nLabelled bins & shelf tags\nFlammables cabinet (if not present)"],
+        tasks:[t("Hang shadow board; trace every hangar tool's outline",true),t("Label parts shelves to match Inventory locations",false),t("Move oils/flammables into cabinet; check extinguisher gauge",false),t("FOD tray + door sweep brush station",false)] },
+      { id:uid("pj"), title:"Fuel sender / tank seep watch (F-385 senders)", cat:"Fuel system", status:"Monitor-only", priority:"Low", due:"", cost:0, hours:2, loc:"Bay 1",
+        desc:"Van's service info notes design changes to the F-385B/C fuel float senders. Fold a sender & root-rib seep check into every condition inspection and preflight sniff-test: sump both tanks and the gascolator after every refuelling too.",
+        parts:["Sender float kit (only if readings wander)"],
+        tasks:[t("Compare sender readings against a measured fill",false),t("Inspect root ribs & sender screws for seep staining",false)] }
+    ],
+    maintenance: [
+      { id:uid("mt"), date:"2026-11-18", type:"Oil & filter service", hobbs:1215.5, by:"Pat (sample entry)", nextDate:"2027-03-18", nextHobbs:1265.5, notes:"Oil & filter changed at 1215.5. Filter cut open: pleats clean, no metal. Screens checked. Sample — replace with your real entry." },
+      { id:uid("mt"), date:"2026-11-18", type:"Compression check", hobbs:1215.5, by:"Pat (sample)", nextDate:"2027-03-22", nextHobbs:"", notes:"Sample: 72/74/70/73 over 80. Even. Repeat at condition inspection." },
+      { id:uid("mt"), date:"2026-09-05", type:"Magneto / ignition timing", hobbs:1192.0, by:"Pat (sample)", nextDate:"2027-09-05", nextHobbs:"", notes:"Sample: both mags synced, timing verified. Plugs cleaned/gapped/rotated." },
+      { id:uid("mt"), date:"2026-03-22", type:"Condition inspection", hobbs:1164.0, by:"A&P (sample — enter sign-off)", nextDate:"2027-03-31", nextHobbs:"", notes:"Sample: 12-calendar-month condition inspection to FAR 43 App D. Findings corrected, entry certified in airframe log. Replace with your actual inspection record." },
+      { id:uid("mt"), date:"2026-03-20", type:"AD / SB compliance review", hobbs:1164.0, by:"Pat (sample)", nextDate:"2027-03-22", nextHobbs:"", notes:"Sample: reviewed Van's RV-7 service bulletins/letters list and Lycoming AD/SB status the week before the condition inspection." },
+      { id:uid("mt"), date:"2026-01-30", type:"Tires / brakes / gear", hobbs:1130.0, by:"Pat (sample)", nextDate:"", nextHobbs:"", notes:"Sample: brake pads replaced as a matched set; tailwheel yoke disassembled, pin greased." }
+    ],
+    squawks: [
+      { id:uid("sq"), title:"SAMPLE — Oil seep at right rocker cover", sev:"Monitor", status:"Monitoring", date:"2026-11-18", by:"Oil service", hobbs:1215.5, desc:"Sample squawk to show the workflow. A weep along the rocker-cover gasket found during the oil change. Delete me and write up your real ones.", fix:"Monitor level on the dipstick each flight; plan gasket swap with the next valve-cover-off job. Delete this sample." },
+      { id:uid("sq"), title:"SAMPLE — Baffle screw backed out (left rear)", sev:"Caution", status:"Open", date:"2026-11-18", by:"Cowl-off inspection", hobbs:1215.5, desc:"Sample: one baffle screw missing, seal slightly lifted. Classic \"found on condition inspection\" item.", fix:"Safety-wire / threadlock per manual, inspect neighbouring seals, ground-run and check CHTs." },
+      { id:uid("sq"), title:"SAMPLE — Fuel cap vent whistles at cruise", sev:"Monitor", status:"Open", date:"2026-10-02", by:"Flight", hobbs:1201.0, desc:"Sample: faint whistle above 140 kt, thought to be cap venting. Verify vents clear before assuming.", fix:"Check vent path & cap seal; confirm fuel flow/pressure unaffected." }
+    ],
+    flights: [
+      { id:uid("fl"), date:"2026-12-10", route:"KLOU local (Ohio River valley)", purpose:"Local flying", out:1238.1, in:1239.0, landings:3, fuel:6, pax:0, notes:"Sample flight — delete or edit. Calm, clear." },
+      { id:uid("fl"), date:"2026-11-30", route:"KLOU → KJVY → KLOU", purpose:"Cross-country", out:1234.0, in:1238.1, landings:2, fuel:12, pax:1, notes:"Sample: lunch run across the river." },
+      { id:uid("fl"), date:"2026-11-18", route:"KLOU local", purpose:"Test flight after maintenance", out:1215.5, in:1217.2, landings:2, fuel:0, pax:0, notes:"Sample: post-oil-service leak check flight." },
+      { id:uid("fl"), date:"2026-10-26", route:"KLOU → KGEZ → KLOU", purpose:"Cross-country", out:1206.4, in:1210.8, landings:2, fuel:14, pax:0, notes:"Sample entry." }
+    ],
+    inventory: [
+      ["Engine oil 20W-50, 1 qt","—","Fluids","Bay 1 cabinet","Aircraft Spruce (sample)",4,2,14.50],
+      ["Spin-on oil filter","LW-18839 / equiv.","Engine consumables","Engine cabinet B1","Lycoming / Spruce (sample)",2,1,16.00],
+      ["Spark plugs REM38E","REM38E","Ignition","Engine cabinet B1","Sample supplier",4,4,11.00],
+      ["Copper plug gaskets","—","Ignition","Small-parts organiser","Sample",8,8,1.50],
+      ["Rocker cover gaskets (set)","—","Engine consumables","Gasket drawer","Sample",1,1,22.00],
+      ["Exhaust gaskets","—","Exhaust","Gasket drawer","Sample",4,4,6.00],
+      ["Brake pads (matched set)","—","Brakes / gear","Gear shelf","Van's (sample)",1,1,68.00],
+      ["AN hardware assortment","AN3–AN6","Airframe hardware","Hardware bins A","Sample",1,0,45.00],
+      ["Safety wire, stainless spool","0.032 in","Airframe hardware","Tool chest top","Sample",1,0,18.00],
+      ["Fuel filter element","—","Fuel system","Engine cabinet B1","Sample",1,1,24.00],
+      ["Oil analysis kits","—","Engine consumables","Desk drawer","Sample lab",2,1,35.00],
+      ["Cowl fasteners / Skybolts","—","Airframe hardware","Hardware bins A","Skybolt (sample)",6,2,4.00]
+    ].map(r=>({id:uid("inv"), name:r[0], pn:r[1], cat:r[2], loc:r[3], supplier:r[4], qty:r[5], min:r[6], cost:r[7], expiry:""})),
+    tools: [
+      ["3/8 in drive torque wrench","Torque","In hangar","Tool chest — drawer 2","","","2027-06-01","In-lb range for AN hardware. Calibration sticker current."],
+      ["1/2 in drive torque wrench","Torque","In hangar","Tool chest — drawer 2","","","2027-06-01","Ft-lb range; prop & mount torque work."],
+      ["Differential compression tester","Engine test","In hangar","Engine test case, shelf C","","","","Master-orifice type. Warm-engine checks at condition inspection."],
+      ["Magneto synchronizer (buzz box)","Engine test","In hangar","Engine test case, shelf C","","","","LED sync box. Use with timing disk + piston stop."],
+      ["Timing disk & piston stop","Engine test","In hangar","Engine test case, shelf C","","","","For verifying mag timing to the manual."],
+      ["Spark plug socket 7/8 in","Wrenches / sockets","In hangar","Tool chest — top tray","","","","Turned-down thin-wall so it clears fins/baffling."],
+      ["Safety-wire pliers","Safetying & plumbing","In hangar","Bench pegboard","","","","6 in + long-reach pair."],
+      ["Prop wrench (ratcheting)","Engine test","In hangar","Tool chest — drawer 4","","","","CS prop install/remove aid."],
+      ["Oil filter cutter","Engine test","In hangar","Bench corner","","","","Cut every filter; spread pleats over white paper."],
+      ["Rivet squeezer + dieset","Riveting","In hangar","Riveting cabinet","","","","Airframe repair kit for removed access panels etc."],
+      ["Inspection mirror + light set","Inspection","In hangar","Bench pegboard","","","","Telescoping mirror, LED work light, headlamp."],
+      ["Jack & stands (aircraft)","Lifting / support","In hangar","Bay 1 corner","","","","Sample — record your actual lifting points per AFM."]
+    ].map(r=>({id:uid("tool"), name:r[0], cat:r[1], status:r[2], loc:r[3], who:r[4], outdate:r[5], caldate:r[6], serial:"", notes:r[7]})),
+    expenses: [
+      {id:uid("exp"), date:"2026-12-10", cat:"Fuel", vendor:"KLOU fuel (sample)", amount:42.00, note:"Sample flight fuel."},
+      {id:uid("exp"), date:"2026-11-18", cat:"Oil & engine parts", vendor:"Sample supplier", amount:118.40, note:"Oil, filter, analysis kit."},
+      {id:uid("exp"), date:"2026-11-30", cat:"Fuel", vendor:"KJVY (sample)", amount:66.00, note:"Sample cross-country fuel."},
+      {id:uid("exp"), date:"2026-03-22", cat:"Inspection / A&P", vendor:"A&P (sample)", amount:450.00, note:"Condition inspection sign-off."},
+      {id:uid("exp"), date:"2026-02-14", cat:"Tools", vendor:"Sample", amount:189.00, note:"Compression tester calibration/service."},
+      {id:uid("exp"), date:"2026-01-30", cat:"Airframe parts", vendor:"Van's (sample)", amount:86.00, note:"Brake pads + tailwheel parts."},
+      {id:uid("exp"), date:"2026-01-01", cat:"Insurance", vendor:"Insurer (sample)", amount:1850.00, note:"Annual premium (sample)."},
+      {id:uid("exp"), date:"2026-01-01", cat:"Hangar", vendor:"Airport authority (sample)", amount:2400.00, note:"Hangar rent, annualised sample figure."}
+    ],
+    zones: [
+      {id:uid("zone"), name:"Bay 1 — Aircraft", detail:"RV-7 parked position. Chocks, pitot cover, tie-down rings, tow bar. Keep the swing clean: folding wing access and cowl-off work space on the right side."},
+      {id:uid("zone"), name:"Workbench", detail:"Engine work surface, vice, task lighting, filter cutter, parts trays. FOD tray lives here — every bolt that comes off lands in the tray, not the floor."},
+      {id:uid("zone"), name:"Tool chest & shadow board", detail:"Torque wrenches, sockets, safety-wire pliers and the engine test case. Shadow-board outlines show what's missing at a glance. Calibration stickers face out."},
+      {id:uid("zone"), name:"Parts shelves A/B", detail:"Labelled bins matching the Inventory page: engine cabinet B1, gasket drawer, hardware bins, gear shelf. Minimum quantities flagged in the app when a bin runs low."},
+      {id:uid("zone"), name:"Engine corner", detail:"Oil cabinet, analysis kits, spare plugs. Fluids upright, caps tight, drip tray under the oil station. Cowl stored on its padded stand nearby — never on concrete."},
+      {id:uid("zone"), name:"Desk & records", detail:"Logbooks, AFM/POH, checklists clipboard, fuel tester and sump cup. The paperwork corner: if it isn't written down, it didn't happen."},
+      {id:uid("zone"), name:"Loft / bulk storage", detail:"Crate storage, spare panels, winter covers, ladder. Weight limits respected; nothing stored over the aircraft that could fall on it."},
+      {id:uid("zone"), name:"Door & FOD station", detail:"Broom, dustpan, magnetic sweeper, extinguisher by the door. FOD sweep ritual after every work session and before the doors roll shut."}
+    ],
+    hangarJobs: [
+      {id:uid("hj"), text:"Check fire extinguisher gauges & inspection tags (door, bench, fuel cabinet)", done:false, season:"Monthly"},
+      {id:uid("hj"), text:"Sweep floor & magnetic FOD sweep of the bay", done:true, season:"Every session"},
+      {id:uid("hj"), text:"Inspect door tracks, seals & rollers; lubricate", done:false, season:"Quarterly"},
+      {id:uid("hj"), text:"Dehumidify / ventilate in humid weather; check for condensation & corrosion bloom", done:false, season:"Summer (Ohio Valley humidity)"},
+      {id:uid("hj"), text:"Engine heater + battery maintainer check; cold-soak plan for winter mornings", done:false, season:"Winter"},
+      {id:uid("hj"), text:"Gutter/roof leak check after heavy rain; keep water off the airframe", done:false, season:"Seasonal"},
+      {id:uid("hj"), text:"Review hangar insurance & lease renewal dates (see My Aircraft → Documents)", done:false, season:"Annual"}
+    ],
+    resources: defaultResources(),
+    checklists: defaultChecklists(),
+    checklistState: {},
+    activity: [
+      {id:uid("act"), date:"2026-12-24", text:"Pat's Hangar seeded with sample RV-7 data — edit the aircraft record and delete the samples as you make it yours."},
+      {id:uid("act"), date:"2026-12-10", text:"Sample flight logged at KLOU."},
+      {id:uid("act"), date:"2026-11-18", text:"Sample oil service logged; filter cut open, pleats clean."}
+    ]
+  };
+}
+
+function defaultResources(){
+  const R = (title,cat,url,desc,tags)=>({id:uid("res"), title, cat, url, desc, tags:(typeof tags==="string"? tags.split(",").map(s=>s.trim()).filter(Boolean) : (tags||[])), favorite:false, sample:true});
+  return [
+    R("Van's Aircraft — RV-7 Service Information & Revisions","Van's Aircraft — factory","https://www.vansaircraft.com/service-information-and-revisions/?aircraft=rv-7&doctype=all","Factory filterable list of RV-7/7A service bulletins & letters — flap actuator retrofit (SL-00084), fuel sender changes, manuals. On an EAB these are advisory, so this list is your compliance checklist.","service bulletins, SL-00084, fuel sender"),
+    R("Van's Aircraft — Powerplants (Lycoming options for RV-7/7A)","Van's Aircraft — factory","https://www.vansaircraft.com/powerplants/","Which Lycomings fit: O-320, parallel-valve O/IO-360 180 hp, angle-valve IO-360 200 hp, IO-390. Notes on CS-prop setup, horizontal vs vertical induction cowls, and Van's engine programme.","engine, O-360, IO-360, IO-390"),
+    R("Van's Air Force (VAF) — the RV community forum","Community & forums","https://vansairforce.net/","Independent type-club forum since 1996, pointed to by the factory itself. Searchable archive of decades of RV-7 maintenance findings — what people actually found at condition inspections, hose part numbers, torque gotchas.","forum, type club, squawks, findings"),
+    R("VAF thread: “What did you find at your Annual Inspection?”","Community & forums","https://vansairforce.net/threads/what-did-you-find-at-your-annual-inspection-maintenance.239909/","Real findings: loose baffle screws, brake hose rubbing a wheel-pant bracket, alternator belt groove in the cowl, fuel pump drain lines, worn FABs. A sobering, excellent prep read.","condition inspection, findings, FWF"),
+    R("Lycoming — Oil & filter change recommendations (SB 480F guidance)","Lycoming / Engine","https://www.lycoming.com/content/oil-and-filter-change-recommendations","Oil every 50 hours or 4 months, whichever first. The cadence behind the dashboard oil-due maths, and the anchor for the AD 2024-21-02 screen inspections.","oil, SB 480F, 50 hour"),
+    R("FAA AD 2024-21-02 — Lycoming connecting-rod bushings (Federal Register)","FAA / EAA — rules & inspections","https://www.federalregister.gov/documents/2024/10/31/2024-25365/airworthiness-directives-lycoming-engines","Effective 5 Dec 2024. Repetitive oil-screen/filter inspections for bronze particles on engines with listed bushing P/Ns shipped 2009–2017; owners may perform the screen inspection and must log it. Check your engine's ship window first.","AD, bronze, bushings, IO-360"),
+    R("Lycoming Service Instruction 1009 — TBO schedule","Lycoming / Engine","https://www.lycoming.com/","Published TBOs and the 12-calendar-year recommendation for Lycoming engines. Advisory in EAB use, but still the reference for overhaul planning and on-condition decisions.","TBO, SI 1009, overhaul"),
+    R("EAA — Condition Inspection (what it involves, who can sign)","FAA / EAA — rules & inspections","https://www.eaa.org/eaa/aircraft-building/intro-to-aircraft-building/frequently-asked-questions/condition-inspection","12-calendar-month condition inspection per FAR 43 Appendix D scope. Builder-repairman vs A&P sign-off (no IA required), exact logbook wording, calendar-month expiry explained.","condition inspection, Appendix D, repairman"),
+    R("EAA — The Annual Condition Inspection & what it asks of an owner","FAA / EAA — rules & inspections","https://insidetheeaa.com/the-annual-condition-inspection-and-what-it-asks-of-an-owner/","Why a written, aircraft-specific checklist beats memory — controls, engine, fuel/oil, structure, wiring — and how VAF findings become next year's checklist items.","condition inspection, checklist"),
+    R("KITPLANES Guide: Buying (and running) a Van's RV-7","Community & forums","https://avweb.com/features/kitplanes-guide-buying-a-vans-rv-7/","Type overview: SB 02-6-1 big-tail history, spar-cracking bulletins (SB 16-03-28 etc.), nose-gear stop SB 14-12-22 for trikes, engine/prop provenance and weight-&-balance honesty.","RV-7 overview, service bulletins, spars"),
+    R("PilotCost — Van's RV-7 cost of ownership guide","Community & forums","https://pilotcost.net/aircraft/vans-rv-7/","2026 operating-cost patterns: fuel burn, overhaul reserves, prop cycles, condition-inspection sign-off norms. Useful calibration for the Expenses page.","costs, reserves, TBO"),
+    R("Aircraft Specialty Flightlines — direct Van's replacement hoses","Suppliers & parts","https://www.aircraftspecialty.com/RVHoses.html","Integral-firesleeve Teflon hose assemblies built as direct replacements for Van's FWF hoses; custom lengths by flare-to-flare measurement. The modern answer to mystery rubber hoses.","hoses, firesleeve, FWF, Teflon"),
+    R("Aircraft Tool Supply — Engine Test Kit EK5EM","Suppliers & parts","https://www.aircraft-tool.com/Detail?id=EK5EM","Compression tester with master orifice, mag synchronizer, timing indicator, plug socket, HV lead tester in one case. The core of a Lycoming owner's test kit.","compression tester, mag sync, timing"),
+    R("KITPLANES — Top Ten Favorite Tools for Maintenance","Tools & techniques","https://www.kitplanes.com/top-ten-favorite-tools-for-maintenance/","Differential tester, buzz box, Anti Splat prop wrench, plug-care kit and more — an experienced builder-mechanic's crib sheet for outfitting the Tool Crib page.","tools, compression, mags"),
+    R("Aircraft Spruce & Specialty","Suppliers & parts","https://www.aircraftspruce.com/","The general store: AN hardware, oils, filters, plugs, tools, avionics. Check AN 37° flare fittings vs automotive 45° before ordering.","parts, hardware, oils"),
+    R("Van's Aircraft — main site & store","Van's Aircraft — factory","https://www.vansaircraft.com/","Kits, parts, manuals and the service-information index. Start here for anything with a Van's part number on it.","factory, parts, manuals"),
+    R("Van's Aircraft RV-7 — specifications (Wikipedia)","Van's Aircraft — factory","https://en.wikipedia.org/wiki/Van's_Aircraft_RV-7","Quick-reference dimensions, weights, fuel capacity and performance for the reference card on the My Aircraft page. Verify against your AFM.","specs, reference"),
+    R("AirNav — KLOU Bowman Field","Airport — KLOU & Louisville","https://www.airnav.com/airport/KLOU","Runways, frequencies, fuel, services, FBOs and airport contacts for Bowman Field. Confirm current NOTAMs/hours before flight.","KLOU, frequencies, fuel"),
+    R("Bowman Field (KLOU) — airport overview","Airport — KLOU & Louisville","https://en.wikipedia.org/wiki/Bowman_Field_(Kentucky)","History and profile: est. 1919, Kentucky's first commercial airport, reliever for KSDF, 235 based aircraft. Nice context for the hangar's home field.","KLOU, history, Louisville"),
+    R("FAA — Airworthiness Directives database","FAA / EAA — rules & inspections","https://www.faa.gov/regulations_policies/airworthiness_directives/","Look up any AD by engine/airframe/component. Even where an AD doesn't legally apply to an EAB, it encodes known failure modes worth inspecting for.","ADs, FAA, compliance"),
+    R("Savvy Aviation — oil analysis & engine programmes","Lycoming / Engine","https://www.savvyaviation.com/","Oil analysis interpretation and owner-mechanic education. A $35 sample at every oil change is the cheapest engine-health early warning there is.","oil analysis, engine health"),
+    R("EAA — Experimental aircraft FAQs","FAA / EAA — rules & inspections","https://www.eaa.org/eaa/aircraft-building/intro-to-aircraft-building/frequently-asked-questions/condition-inspection","EAB ownership basics: 51% rule, who may maintain what, operating limitations, and why the condition inspection still demands full Appendix D rigour.","EAB, rules, maintenance rights"),
+    R("Lycoming — Operator's Manual & service publications portal","Lycoming / Engine","https://www.lycoming.com/","Operator manuals (incl. O-360 periodic inspections), mandatory service bulletins and service instructions. Your engine's primary source — bookmark the exact manual for your model/serial.","manual, MSB, SI"),
+    R("Anti Splat Aero — RV tools & modifications","Tools & techniques","https://antisplataero.com/","RV-specific problem-solvers including the ratcheting prop wrench praised by KITPLANES. Browse for the next hangar project idea.","prop wrench, RV mods, tools")
+  ];
+}
+
+function defaultChecklists(){
+  return [
+    { id:"cl-preflight", title:"Preflight — RV-7 (hangar copy)", note:"Tie to your AFM; this mirrors a standard RV walkaround.", items:[
+      "Cabin: controls free & correct, seats/trims secure, fuel selector ON, primer locked",
+      "Fuel quantity verified by gauge AND stick visually where fitted",
+      "Tanks sumped (both) + gascolator drained — clear, correct colour, no water/debris",
+      "Oil quantity & cap secure; cowling fasteners sniffed for leaks",
+      "Prop & spinner secure; blades nick-free; intake clear",
+      "Pitot clear; static ports open; antennas secure",
+      "Gear: tires, brakes, gear legs/fairings & fastenings sound; tailwheel/fork on RV-7",
+      "Control surfaces: hinges, bolts, pushrods/chains & rod ends secure through full travel",
+      "Canopy secured; hinges/latches sound; experimental placard advised to passengers",
+      "Battery & electrics checked; extinguisher present; documents aboard"
+    ]},
+    { id:"cl-oil", title:"Oil service — Lycoming 4-cyl", note:"SB 480F cadence: 50 hrs / 4 months. Log findings, not just the change.", items:[
+      "Warm engine briefly; shut down, mixture cut, mags OFF, key out",
+      "Cowl access opened; drip tray positioned; fire extinguisher near",
+      "Drain oil hot into pan; take analysis sample mid-stream",
+      "Cut open old filter; spread pleats on white paper; inspect for metal",
+      "Inspect suction & pressure screens; bronze-particle check (AD 2024-21-02 window)",
+      "New filter (lubricate gasket, torque per manual), new crush washers",
+      "Refill with manual-specified oil; leave quantity per dipstick practice",
+      "Ground run: oil pressure, no leaks at filter/drain, then re-check level",
+      "Record date, Hobbs, oil/filter used, screen findings in Maintenance log"
+    ]},
+    { id:"cl-condition", title:"Condition inspection prep (FAR 43 App D)", note:"Owner prep list — the sign-off inspector certifies. Items mirror App D areas + RV-7/VAF findings.", items:[
+      "Airframe: skin, rivets, corrosion, cracks — spar areas per Van's SBs (aft wing spar/aileron hinge, elevator & HS spars)",
+      "Control systems: cables/chains, pulleys, rod ends for play, stops & travel correct",
+      "Landing gear & brakes: pads, hoses & clearance, bearings, tailwheel/yoke greased (RV-7)",
+      "Fuel system: tanks & root ribs for seeps, sender, lines/hoses age, gascolator, vents, selector",
+      "Engine: compression check, plugs, mags/timing, exhaust cracks, baffles & seals, mounts, hoses",
+      "Firewall-forward: wiring chafe, FWF hose age/condition, oil/fuel leaks, prop & governor area",
+      "Electrical: battery, grounds, charging, breaker labelling, lights/EXPERIMENTAL placards",
+      "Instruments: markings correct, vacuum/EFIS healthy, transponder/ADS-B test as required",
+      "Canopy & structure: hinges, locks, cracks around fasteners; seats & belts secure",
+      "Records: certify in log with App D wording, total time, date, name/signature/certificate"
+    ]},
+    { id:"cl-return", title:"Return to service after maintenance", note:"The boring list that prevents exciting accidents.", items:[
+      "All removed fasteners refitted & torqued; safetying complete",
+      "Lines/hoses connected, clamps secure, no chafe points created",
+      "Cowl & panels refitted — every fastener present (count them)",
+      "Tools, rags, caps & plugs accounted for — FOD sweep of bay & engine compartment",
+      "Controls re-checked free & correct (if disturbed)",
+      "Fluids serviced; caps secure; leaks checked on ground run",
+      "Ground run: pressures/temps normal, mags checked, no new noises",
+      "First flight: local area, leak & performance check, then detailed post-flight inspection",
+      "Log the work & findings before the next flight"
+    ]},
+    { id:"cl-hangar-open", title:"Hangar opening & closing", note:"Louisville weather edition.", items:[
+      "Open: doors clear, lights on, extinguisher gauge in green, bay swept & dry",
+      "Check for leaks (roof/door seals), pests, condensation on airframe",
+      "Power: battery maintainer / engine heater as season requires",
+      "Fuel: tester & sump cup staged; flammables cabinet closed",
+      "Close: tools on shadow board, FOD sweep done, chocks/covers on, doors latched, alarm/set-up routine"
+    ]},
+    { id:"cl-firstflight", title:"First flight of the day", note:"Short-field, low-stripage version for a local hop from KLOU.", items:[
+      "Weather & NOTAMs for KLOU checked; runway 6/24 or 15/33 suitability noted",
+      "Preflight complete (use the preflight list); fuel sumps after any refuelling",
+      "Engine start & run-up: oil P/T normal, mag drop normal, idle clean",
+      "Takeoff brief: abort points, experimental passenger brief if carrying anyone",
+      "After flight: log Hobbs/hours, note any new squawk the moment it lands"
+    ]}
+  ];
+}
+
+const PLAYBOOKS = [
+  {title:"Oil service & screen inspection", body:"Warm engine → drain + analysis sample → cut filter open & spread pleats → inspect suction/pressure screens (bronze check if in AD 2024-21-02 window) → new filter & oil → ground-run leak check → log with Hobbs and findings. Cadence: 50 hrs / 4 months (SB 480F).", link:"https://www.lycoming.com/content/oil-and-filter-change-recommendations"},
+  {title:"Condition-inspection season", body:"Start 6–8 weeks out. Book the A&P early, then do the owner prep: compression, plugs/mags, spar SB areas, controls, fuel seeps, FWF hoses, gear/brakes, wiring chafe. Photograph anything odd. The sign-off entry needs App D wording, total time, date and certificate details.", link:"https://www.eaa.org/eaa/aircraft-building/intro-to-aircraft-building/frequently-asked-questions/condition-inspection"},
+  {title:"Compression & mag day", body:"Warm engine, differential tester with master orifice, squirt-of-oil isolation only if a cylinder reads low. Then buzz-box sync and timing-disk verification against your mag manual; plugs cleaned, gapped, rotated. Log every cylinder — trends beat single readings.", link:"https://www.kitplanes.com/top-ten-favorite-tools-for-maintenance/"},
+  {title:"Firewall-forward hose refresh", body:"Inventory every FWF hose's age/chafe/weep points. Order integral-firesleeve direct replacements (Aircraft Specialty) by Van's numbers or duplicate-the-old-hose. Replace oil and fuel runs on separate leak-check cycles. AN is 37° — never mate to 45° automotive flare.", link:"https://www.aircraftspecialty.com/RVHoses.html"},
+  {title:"Fuel-system leak hunt", body:"Most RV fuel grief is slow seeps: tank root ribs, sender screws/floats, ageing flex lines, selector seals. Sump tanks + gascolator after every refuelling, sniff the root ribs at each cowl-off, and keep a sender-float kit on the shelf if readings wander.", link:"https://vansairforce.net/"},
+  {title:"Return-to-service ritual", body:"Closedown discipline: every fastener counted, safetying done, FOD sweep, tool shadow board complete, fluids checked, ground run, then a local leak-check flight and a second look with the cowl off. The Checklists tab has the full sequence.", link:"#checklists"}
+];
+
+let state = null;
+let ui = { projectFilter:"All", invFilter:"All", resFilter:"All", selectedZone:null };
+
+/* ---------------- Derived helpers ---------------- */
+function oilDueInfo(){
+  const a = state.aircraft;
+  const dateDue = a.lastOilDate ? addMonths(a.lastOilDate,4) : "";
+  const hobbsDue = (a.lastOilHobbs!=="" && a.lastOilHobbs!=null && a.hobbs!=="") ? (Number(a.lastOilHobbs)+50) : null;
+  const hrsLeft = hobbsDue!=null ? (hobbsDue - Number(a.hobbs)) : null;
+  const daysLeft = dateDue ? daysUntil(dateDue) : null;
+  let level = "green", msg = "Oil service timing not set — enter last oil date/Hobbs in My Aircraft.";
+  if(hrsLeft!=null || daysLeft!=null){
+    if((hrsLeft!=null && hrsLeft<=0) || (daysLeft!=null && daysLeft<=0)){ level="red"; msg="Oil service is DUE (50 hrs / 4 months)."; }
+    else if((hrsLeft!=null && hrsLeft<=10) || (daysLeft!=null && daysLeft<=30)){ level="amber"; msg="Oil service coming due soon."; }
+    else { msg="Oil service comfortably in interval."; }
+  }
+  return {dateDue, hobbsDue, hrsLeft, daysLeft, level, msg};
+}
+function conditionDueInfo(){
+  const a = state.aircraft;
+  const due = a.lastConditionDate ? addMonths(a.lastConditionDate,12) : "";
+  const d = due ? daysUntil(due) : null;
+  let level = "green";
+  if(d!=null){ if(d<=0) level="red"; else if(d<=60) level="amber"; }
+  return {due, days:d, level};
+}
+function projProgress(p){ if(!p.tasks || !p.tasks.length) return 0; return Math.round(p.tasks.filter(t=>t.done).length/p.tasks.length*100); }
+function sevBadge(sev){ return sev==="Grounding" ? '<span class="badge red">Grounding</span>' : sev==="Caution" ? '<span class="badge amber">Caution</span>' : '<span class="badge grey">Monitor</span>'; }
+function statusBadgeProjects(s){
+  const map={"In Progress":"blue","Planned":"amber","Waiting on Parts":"amber","Blocked":"red","Done":"green","Idea":"grey","Monitor-only":"grey"};
+  return '<span class="badge '+(map[s]||"grey")+'">'+esc(s)+"</span>";
+}
+function yearNow(){ return new Date().getFullYear(); }
+
+/* ---------------- Rendering ---------------- */
+function renderAll(){
+  renderCounts(); renderDashboard(); renderAircraftForm(); renderDueCalc(); renderDocs();
+  renderProjects(); renderMaintenance(); renderSquawks(); renderFlights();
+  renderInventory(); renderTools(); renderHangar(); renderResources(); renderPlaybooks();
+  renderExpenses(); renderChecklists(); renderDataPage();
+}
+function renderCounts(){
+  document.getElementById("count-projects").textContent = state.projects.filter(p=>p.status!=="Done").length || "";
+  document.getElementById("count-squawks").textContent = state.squawks.filter(s=>s.status!=="Closed").length || "";
+  document.getElementById("count-inventory").textContent = state.inventory.filter(i=>Number(i.qty)<=Number(i.min)).length || "";
+  document.getElementById("count-tools").textContent = state.tools.filter(t=>t.status==="Loaned out").length || "";
+}
+function renderDashboard(){
+  const sb=document.getElementById("sampleBanner");
+  if(sb) sb.style.display = (state.settings && state.settings.hideSample) ? "none" : "";
+  const a = state.aircraft;
+  const reg = a.reg ? a.reg : "(add N-number)";
+  document.getElementById("heroTitle").textContent = "Pat's Hangar — " + (a.model||"RV-7") + "  ·  " + reg;
+  document.getElementById("todayLine").textContent = new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"}) + "  ·  Louisville, KY";
+  const oil = oilDueInfo(), cond = conditionDueInfo();
+  const openSquawks = state.squawks.filter(s=>s.status!=="Closed");
+  const grounding = openSquawks.filter(s=>s.sev==="Grounding").length;
+  const lowStock = state.inventory.filter(i=>Number(i.qty)<=Number(i.min));
+  const activeProj = state.projects.filter(p=>p.status!=="Done");
+
+  document.getElementById("kpiRow").innerHTML = `
+    <div class="kpi blue"><div class="label">Airframe / Hobbs time</div><div class="value">${Number(a.totalTime||0).toFixed(1)} / ${Number(a.hobbs||0).toFixed(1)} hrs</div><div class="sub">SMOH ${Number(a.smoh||0).toFixed(0)} hrs · ${esc(a.engine||"")}</div></div>
+    <div class="kpi ${oil.level==="red"?"red":oil.level==="amber"?"":"green"}"><div class="label">Oil service (50h / 4 mo)</div><div class="value">${oil.hrsLeft!=null? oil.hrsLeft.toFixed(1)+" hrs left" : "—"}</div><div class="sub">${oil.daysLeft!=null? oil.daysLeft+" days by calendar ("+fmtDate(oil.dateDue)+")" : "Set last-oil data in My Aircraft"}</div></div>
+    <div class="kpi ${cond.level==="red"?"red":cond.level==="amber"?"":"green"}"><div class="label">Condition inspection</div><div class="value">${cond.due? fmtDate(cond.due) : "Not set"}</div><div class="sub">${cond.days!=null? (cond.days<0? Math.abs(cond.days)+" days overdue" : cond.days+" days remaining") : "Enter last inspection date"}</div></div>
+    <div class="kpi ${grounding?"red":openSquawks.length?"":"green"}"><div class="label">Open squawks</div><div class="value">${openSquawks.length}${grounding? ' <span style="font-size:.85rem;color:var(--red)">('+grounding+' grounding)</span>' : ""}</div><div class="sub">${activeProj.length} active projects · ${lowStock.length} low-stock parts · ${state.tools.filter(t=>t.status==="Loaned out").length} tools out</div></div>`;
+
+  // Due / attention list
+  const items = [];
+  items.push({level:oil.level, html:"<b>Oil:</b> "+esc(oil.msg)+(oil.dateDue?" Due "+fmtDate(oil.dateDue)+(oil.hobbsDue!=null?" or at "+Number(oil.hobbsDue).toFixed(1)+" Hobbs":"")+".":"")});
+  if(cond.due) items.push({level:cond.level, html:"<b>Condition inspection:</b> "+(cond.days<0?"OVERDUE by "+Math.abs(cond.days)+" days":cond.days+" days left")+" — expires "+fmtDate(cond.due)+". Do not fly past it; prep starts a month ahead."});
+  openSquawks.filter(s=>s.sev==="Grounding").forEach(s=>items.push({level:"red", html:"<b>Grounding squawk:</b> "+esc(s.title)}));
+  lowStock.forEach(i=>items.push({level:"amber", html:"<b>Low stock:</b> "+esc(i.name)+" — "+i.qty+" on hand (reorder at "+i.min+")."}));
+  state.tools.filter(t=>t.status==="Loaned out").forEach(t=>items.push({level:"amber", html:"<b>Tool out:</b> "+esc(t.name)+" with "+esc(t.who||"someone")+" since "+fmtDate(t.outdate)+"."}));
+  const soonProjects = state.projects.filter(p=>p.due && p.status!=="Done" && daysUntil(p.due)!=null && daysUntil(p.due)<=45);
+  soonProjects.forEach(p=>items.push({level:"blue", html:"<b>Project target:</b> "+esc(p.title)+" — "+fmtDate(p.due)+" ("+daysUntil(p.due)+" days)."}));
+  if(items.length===0) items.push({level:"green", html:"All quiet in the hangar. Nothing due, nothing low, nothing loaned out."});
+  const order={red:0,amber:1,blue:2,green:3};
+  items.sort((x,y)=>order[x.level]-order[y.level]);
+  document.getElementById("dueList").innerHTML = items.map(i=>'<div class="alert '+i.level+'"><span>'+i.html+"</span></div>").join("");
+
+  // project progress
+  const pp = document.getElementById("projectProgress");
+  const list = [...state.projects].sort((x,y)=>projProgress(y)-projProgress(x)).slice(0,6);
+  pp.innerHTML = list.length ? list.map(p=>{
+    const pc = projProgress(p);
+    return '<div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--navy);font-size:.9rem">'+esc(p.title)+'</b><span class="small muted">'+pc+'%</span></div><div class="progress '+(pc===100?"green":"")+'" style="margin-top:4px"><i style="width:'+pc+'%"></i></div></div>';
+  }).join("") : '<div class="empty">No projects yet — add your first one.</div>';
+
+  // expenses mini chart
+  document.getElementById("dashExpenses").innerHTML = expenseChartHTML(yearNow(), true);
+
+  // activity
+  document.getElementById("activityList").innerHTML = state.activity.length
+    ? state.activity.slice(0,8).map(a=>'<div class="checkrow"><span><b>'+fmtDate(a.date)+'</b> — '+esc(a.text)+"</span></div>").join("")
+    : '<div class="empty">No activity yet. Log something!</div>';
+}
+function expenseChartHTML(year, compact){
+  const rows = state.expenses.filter(e=>String(e.date||"").startsWith(String(year)));
+  const byCat = {};
+  rows.forEach(e=>{ byCat[e.cat]=(byCat[e.cat]||0)+Number(e.amount||0); });
+  const entries = Object.entries(byCat).sort((x,y)=>y[1]-x[1]);
+  if(!entries.length) return '<p class="muted small">No expenses recorded for '+year+' yet.</p>';
+  const max = Math.max(...entries.map(e=>e[1]));
+  return entries.map(([cat,val])=>'<div class="bar-row"><span>'+esc(cat)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(val/max*100)+'%"></div></div><b>'+money(val)+"</b></div>").join("")
+    + '<p class="small muted" style="margin-top:8px">Total '+year+': <b>'+money(entries.reduce((s,e)=>s+e[1],0))+"</b></p>";
+}
+function renderAircraftForm(){
+  const a = state.aircraft, set=(id,v)=>{const el=document.getElementById(id); if(el) el.value = v==null?"":v;};
+  set("ac-reg",a.reg); set("ac-model",a.model); set("ac-gear",a.gear); set("ac-serial",a.serial);
+  set("ac-engine",a.engine); set("ac-engineSerial",a.engineSerial); set("ac-prop",a.prop); set("ac-base",a.base);
+  set("ac-hobbs",a.hobbs); set("ac-totalTime",a.totalTime); set("ac-smoh",a.smoh); set("ac-builder",a.builder);
+  set("ac-lastOilDate",a.lastOilDate); set("ac-lastOilHobbs",a.lastOilHobbs);
+  set("ac-lastConditionDate",a.lastConditionDate); set("ac-conditionBy",a.conditionBy); set("ac-avionics",a.avionics);
+}
+function renderDueCalc(){
+  const oil=oilDueInfo(), cond=conditionDueInfo(), a=state.aircraft;
+  document.getElementById("dueCalc").innerHTML =
+    '<div class="spec"><span>Next oil service (calendar, +4 mo)</span><b>'+fmtDate(oil.dateDue)+'</b></div>'
+    + '<div class="spec"><span>Next oil service (Hobbs, +50)</span><b>'+(oil.hobbsDue!=null? Number(oil.hobbsDue).toFixed(1)+" hrs":"Not set")+'</b></div>'
+    + '<div class="spec"><span>Hours left to oil due</span><b>'+(oil.hrsLeft!=null? Number(oil.hrsLeft).toFixed(1):"—")+'</b></div>'
+    + '<div class="spec"><span>Condition inspection expires</span><b>'+fmtDate(cond.due)+'</b></div>'
+    + '<div class="spec"><span>Signed by (last)</span><b>'+esc(a.conditionBy||"—")+'</b></div>';
+}
+function renderDocs(){
+  const d=state.documents||{};
+  const set=(id,v)=>{const el=document.getElementById(id); if(el) el.value=v||"";};
+  set("doc-reg",d.reg); set("doc-ins",d.ins); set("doc-xpdr",d.xpdr); set("doc-elt",d.elt); set("doc-fe",d.fe); set("doc-lease",d.lease);
+  const labels={reg:"Registration renewal",ins:"Insurance renewal",xpdr:"Transponder/ADS-B check",elt:"ELT battery due",fe:"Hangar extinguisher inspection",lease:"Hangar lease"};
+  const alerts=[];
+  Object.keys(labels).forEach(k=>{ const v=d[k]; if(!v) return; const dd=daysUntil(v);
+    if(dd!=null && dd<=60) alerts.push({l:dd<=0?"red":"amber", t:"<b>"+labels[k]+":</b> "+(dd<0?"overdue "+Math.abs(dd)+"d":dd+" days")+" — "+fmtDate(v)+"."});
+  });
+  document.getElementById("docAlerts").innerHTML = alerts.length? alerts.map(a=>'<div class="alert '+a.l+'"><span>'+a.t+"</span></div>").join("") : '<p class="small muted">No document expirations within 60 days (or none entered).</p>';
+}
+
+/* Projects */
+const PJ_STATUSES = ["All","Idea","Planned","In Progress","Waiting on Parts","Blocked","Monitor-only","Done"];
+function renderProjects(){
+  const f = ui.projectFilter;
+  document.getElementById("projectFilters").innerHTML = PJ_STATUSES.map(s=>'<button type="button" class="chip'+(s===f?" active":"")+'" data-pjfilter="'+esc(s)+'">'+esc(s)+"</button>").join("");
+  const list = state.projects.filter(p=> f==="All" ? true : p.status===f);
+  const el = document.getElementById("projectList");
+  if(!list.length){ el.innerHTML = '<div class="empty" style="grid-column:1/-1">No projects in this status. Add one above — even “clean the workbench” counts.</div>'; return; }
+  el.innerHTML = list.map(p=>{
+    const pc = projProgress(p);
+    const tasks = (p.tasks||[]).map(t=>`
+      <div class="checkrow ${t.done?"done":""}">
+        <input type="checkbox" data-task-toggle="${p.id}:${t.id}" ${t.done?"checked":""}>
+        <span style="flex:1">${esc(t.text)}</span>
+        <button type="button" class="iconbtn red" data-task-del="${p.id}:${t.id}" title="Remove task">✕</button>
+      </div>`).join("");
+    const parts = (p.parts||[]).filter(Boolean).length ? '<div class="meta" style="margin-top:8px"><b>Parts needed:</b><br>'+p.parts.filter(Boolean).map(x=>esc(x).replace(/\n/g,"<br>")).join("<br>")+"</div>" : "";
+    return `<div class="item">
+      <div class="itemhead"><h3>${esc(p.title)}</h3>${statusBadgeProjects(p.status)}</div>
+      <div class="meta">${esc(p.cat||"")} ${p.priority? "· Priority: "+esc(p.priority):""} ${p.due?"· Target: "+fmtDate(p.due):""} ${p.loc?"· "+esc(p.loc):""}</div>
+      <div class="meta" style="margin-top:3px">${p.hours? "Est. "+p.hours+" hrs · ":""}${p.cost? "Est. "+money(p.cost):""}</div>
+      ${p.desc? '<p style="margin-top:8px;font-size:.92rem">'+esc(p.desc)+"</p>":""}
+      ${parts}
+      <div style="margin-top:12px"><div style="display:flex;justify-content:space-between" class="small"><b style="color:var(--navy)">Tasks</b><span class="muted">${(p.tasks||[]).filter(t=>t.done).length}/${(p.tasks||[]).length} done · ${pc}%</span></div>
+      <div class="progress ${pc===100?"green":""}" style="margin:5px 0 8px"><i style="width:${pc}%"></i></div>
+      ${tasks || '<p class="small muted">No tasks yet.</p>'}
+      <div class="todo-add"><input type="text" id="newtask-${p.id}" placeholder="Add a task… (Enter)" data-task-input="${p.id}"><button type="button" class="btn ghost small" data-task-add="${p.id}">Add</button></div>
+      </div>
+      <div class="btn-row">
+        <select data-project-status="${p.id}" style="width:auto;padding:5px 9px;font-size:.83rem">
+          ${["Idea","Planned","In Progress","Waiting on Parts","Blocked","Monitor-only","Done"].map(s=>'<option '+(s===p.status?"selected":"")+">"+s+"</option>").join("")}
+        </select>
+        <button type="button" class="iconbtn" data-project-edit="${p.id}">Edit</button>
+        <button type="button" class="iconbtn red" data-project-del="${p.id}">Delete</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* Maintenance */
+function renderMaintenance(){
+  const rows=[...state.maintenance].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  document.getElementById("maintBody").innerHTML = rows.length ? rows.map(m=>`
+    <tr><td style="white-space:nowrap"><b>${fmtDate(m.date)}</b></td><td>${esc(m.type)}</td><td class="mono">${m.hobbs!==""&&m.hobbs!=null? Number(m.hobbs).toFixed(1):"—"}</td>
+    <td>${esc(m.notes)}</td><td>${esc(m.by||"—")}</td>
+    <td class="small">${m.nextDate? fmtDate(m.nextDate):"—"}${m.nextHobbs? "<br>@ "+Number(m.nextHobbs).toFixed(1)+" Hobbs":""}</td>
+    <td style="white-space:nowrap"><button class="iconbtn" data-maint-edit="${m.id}">Edit</button> <button class="iconbtn red" data-maint-del="${m.id}">✕</button></td></tr>`).join("")
+    : '<tr><td colspan="7" class="muted" style="text-align:center;padding:22px">No log entries yet.</td></tr>';
+}
+
+/* Squawks */
+function renderSquawks(){
+  const order={Grounding:0,Caution:1,Monitor:2};
+  const list=[...state.squawks].sort((x,y)=>(order[x.sev]-order[y.sev]) || String(y.date).localeCompare(String(x.date)));
+  const el=document.getElementById("squawkList");
+  if(!list.length){ el.innerHTML='<div class="empty" style="grid-column:1/-1">No squawks written up. The sky is clear — and so is the paperwork.</div>'; return; }
+  el.innerHTML=list.map(s=>`
+    <div class="item" style="border-left:5px solid ${s.sev==="Grounding"?"var(--red)":s.sev==="Caution"?"var(--amber)":"var(--line)"}">
+      <div class="itemhead"><h3 style="font-size:1rem">${esc(s.title)}</h3><span>${sevBadge(s.sev)} <span class="badge ${s.status==="Closed"?"green":"grey"}">${esc(s.status)}</span></span></div>
+      <div class="meta">Found ${fmtDate(s.date)} ${s.by?"· "+esc(s.by):""} ${s.hobbs?"· Hobbs "+Number(s.hobbs).toFixed(1):""}</div>
+      ${s.desc? '<p style="font-size:.92rem;margin-top:7px">'+esc(s.desc)+"</p>":""}
+      ${s.fix? '<p class="small" style="margin-top:6px"><b style="color:var(--navy)">Fix plan:</b> '+esc(s.fix)+"</p>":""}
+      <div class="btn-row">
+        <select data-squawk-status="${s.id}" style="width:auto;padding:5px 9px;font-size:.83rem">${["Open","Monitoring","Fixed — verify","Closed"].map(x=>'<option '+(x===s.status?"selected":"")+">"+x+"</option>").join("")}</select>
+        <button class="iconbtn" data-squawk-edit="${s.id}">Edit</button>
+        <button class="iconbtn red" data-squawk-del="${s.id}">Delete</button>
+      </div>
+    </div>`).join("");
+}
+
+/* Flights */
+function renderFlights(){
+  const rows=[...state.flights].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const totalHrs = state.flights.reduce((s,f)=>s+Math.max(0,(Number(f.in||0)-Number(f.out||0))),0);
+  const landings = state.flights.reduce((s,f)=>s+Number(f.landings||0),0);
+  const fuel = state.flights.reduce((s,f)=>s+Number(f.fuel||0),0);
+  document.getElementById("flightKpis").innerHTML = `
+    <div class="kpi blue"><div class="label">Logged flights</div><div class="value">${state.flights.length}</div><div class="sub">in this log</div></div>
+    <div class="kpi"><div class="label">Logged Hobbs hrs</div><div class="value">${totalHrs.toFixed(1)}</div><div class="sub">out → in sum</div></div>
+    <div class="kpi green"><div class="label">Landings</div><div class="value">${landings}</div><div class="sub">all logged</div></div>
+    <div class="kpi"><div class="label">Fuel added</div><div class="value">${fuel.toFixed(0)} gal</div><div class="sub">per flight entries</div></div>`;
+  document.getElementById("flightBody").innerHTML = rows.length ? rows.map(f=>{
+    const hrs = (f.in!==""&&f.out!=="") ? Math.max(0,Number(f.in)-Number(f.out)) : null;
+    return `<tr><td style="white-space:nowrap"><b>${fmtDate(f.date)}</b></td><td>${esc(f.route||"—")}</td><td>${esc(f.purpose||"—")}</td>
+    <td class="mono small">${f.out!==""&&f.out!=null?Number(f.out).toFixed(1):"—"} → ${f.in!==""&&f.in!=null?Number(f.in).toFixed(1):"—"}</td>
+    <td>${hrs!=null?hrs.toFixed(1):"—"}</td><td>${f.landings||0}</td><td class="small">${esc(f.notes||"")}${f.pax? "<br>Pax: "+f.pax:""}${f.fuel? "<br>Fuel: "+f.fuel+" gal":""}</td>
+    <td style="white-space:nowrap"><button class="iconbtn" data-flight-edit="${f.id}">Edit</button> <button class="iconbtn red" data-flight-del="${f.id}">✕</button></td></tr>`;
+  }).join("") : '<tr><td colspan="8" class="muted" style="text-align:center;padding:22px">No flights logged yet.</td></tr>';
+}
+
+/* Inventory */
+const INV_CATS=["All","Engine consumables","Ignition","Fuel system","Airframe hardware","Brakes / gear","Electrical","Exhaust","Fluids","Other"];
+function renderInventory(){
+  const f=ui.invFilter;
+  document.getElementById("invFilters").innerHTML = INV_CATS.map(c=>'<button type="button" class="chip'+(c===f?" active":"")+'" data-invfilter="'+esc(c)+'">'+esc(c)+"</button>").join("");
+  const rows=state.inventory.filter(i=> f==="All" ? true : i.cat===f).sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById("invBody").innerHTML = rows.length ? rows.map(i=>{
+    const low = Number(i.qty)<=Number(i.min);
+    return `<tr class="${low?"low":""}"><td><b>${esc(i.name)}</b><br><span class="small muted">${esc(i.cat||"")}</span></td><td class="mono small">${esc(i.pn||"—")}</td>
+    <td><b>${i.qty}</b> <span class="small muted">/ min ${i.min}</span> ${low?'<span class="badge amber">LOW</span>':""}
+      <div class="btn-row" style="margin-top:5px"><button class="iconbtn" data-inv-use="${i.id}" title="Use one">−1</button><button class="iconbtn" data-inv-add="${i.id}" title="Restock one">+1</button></div></td>
+    <td>${esc(i.loc||"—")}</td><td class="small">${esc(i.supplier||"—")}${i.expiry?"<br>"+esc(i.expiry):""}</td>
+    <td>${i.cost? money(Number(i.qty)*Number(i.cost)):"—"}</td>
+    <td style="white-space:nowrap"><button class="iconbtn" data-inv-edit="${i.id}">Edit</button> <button class="iconbtn red" data-inv-del="${i.id}">✕</button></td></tr>`;
+  }).join("") : '<tr><td colspan="7" class="muted" style="text-align:center;padding:22px">No parts in this category.</td></tr>';
+}
+function renderShoppingList(){
+  const low=state.inventory.filter(i=>Number(i.qty)<=Number(i.min));
+  const el=document.getElementById("shoppingList");
+  if(!low.length){ el.innerHTML='<div class="alert green"><span>Everything is above its reorder minimum. Well stocked, Pat.</span></div>'; return; }
+  el.innerHTML='<div class="card"><h3>Restock list — reorder soon</h3>'+low.map(i=>'<div class="checkrow"><span style="flex:1"><b>'+esc(i.name)+'</b> <span class="muted small">('+esc(i.pn||"no P/N")+' · '+esc(i.supplier||"supplier?")+') — '+i.qty+' on hand, reorder at '+i.min+'</span></span><span class="badge amber">LOW</span></div>').join("")+"</div>";
+}
+
+/* Tools */
+function renderTools(){
+  const calSoon = state.tools.filter(t=>t.caldate && daysUntil(t.caldate)!=null && daysUntil(t.caldate)<=90);
+  const card = t=>{
+    const out = t.status==="Loaned out";
+    const cal = t.caldate ? daysUntil(t.caldate) : null;
+    return `<div class="item">
+      <div class="itemhead"><h3 style="font-size:1rem">${esc(t.name)}</h3><span class="badge ${out?"amber":t.status==="Needs calibration / repair"?"red":"green"}">${esc(t.status)}</span></div>
+      <div class="meta">${esc(t.cat||"")} · ${esc(t.loc||"location not set")}</div>
+      ${out? '<div class="meta" style="margin-top:4px;color:var(--amber-dark)"><b>With:</b> '+esc(t.who||"—")+" since "+fmtDate(t.outdate)+"</div>":""}
+      ${t.caldate? '<div class="meta" style="margin-top:4px">Calibration due '+fmtDate(t.caldate)+(cal!=null && cal<=90? ' <span class="badge '+(cal<0?"red":"amber")+'">'+(cal<0?"OVERDUE":cal+"d")+"</span>":"")+"</div>":""}
+      ${t.notes? '<p class="small" style="margin-top:6px">'+esc(t.notes)+"</p>":""}
+      ${t.serial? '<div class="meta">Tag: '+esc(t.serial)+"</div>":""}
+      <div class="btn-row">
+        ${out? '<button class="btn ghost small" data-tool-return="'+t.id+'">Record return</button>' : '<button class="btn ghost small" data-tool-loan="'+t.id+'">Mark loaned out</button>'}
+        <button class="iconbtn" data-tool-edit="${t.id}">Edit</button>
+        <button class="iconbtn red" data-tool-del="${t.id}">Delete</button>
+      </div></div>`;
+  };
+  document.getElementById("toolList").innerHTML = state.tools.length ? state.tools.map(card).join("") : '<div class="empty" style="grid-column:1/-1">No tools logged yet.</div>';
+}
+
+/* Hangar */
+function renderHangar(){
+  const h=state.hangar||{};
+  const set=(id,v)=>{const el=document.getElementById(id); if(el) el.value=v||"";};
+  set("hg-unit",h.unit); set("hg-door",h.door); set("hg-elec",h.elec); set("hg-heat",h.heat); set("hg-water",h.water); set("hg-net",h.net); set("hg-fe",h.fe); set("hg-lease",h.lease);
+  const map=document.getElementById("hangarMap");
+  map.innerHTML = state.zones.map(z=>{
+    const invCount = state.inventory.filter(i=>(i.loc||"").toLowerCase().includes(z.name.split("—")[0].trim().toLowerCase().split(" ")[0])).length;
+    return '<button type="button" class="zone'+(ui.selectedZone===z.id?" selected":"")+'" data-zone="'+z.id+'"><b>'+esc(z.name)+'</b><span>'+ (invCount? invCount+" stocked item(s) nearby" : "Tap for details") +"</span></button>";
+  }).join("");
+  const zd=document.getElementById("zoneDetail");
+  const sel = state.zones.find(z=>z.id===ui.selectedZone) || state.zones[0];
+  if(sel){
+    zd.innerHTML='<div class="card" style="background:#fbf8f1"><h3>'+esc(sel.name)+'</h3><p class="small" style="margin-top:6px">'+esc(sel.detail)+"</p></div>";
+  }
+  document.getElementById("hangarJobs").innerHTML = state.hangarJobs.map(j=>`
+    <div class="checkrow ${j.done?"done":""}"><input type="checkbox" data-hangar-toggle="${j.id}" ${j.done?"checked":""}><span style="flex:1">${esc(j.text)}</span><span class="badge grey">${esc(j.season||"")}</span></div>`).join("");
+}
+
+/* Resources */
+const RES_CATS=["All","Van's Aircraft — factory","Lycoming / Engine","Community & forums","FAA / EAA — rules & inspections","Airport — KLOU & Louisville","Suppliers & parts","Tools & techniques","Books, videos & courses","Other"];
+function resourceLinkWarningsEnabled(){
+  return state.settings.warnUnverifiedResourceLinks !== false;
+}
+function isTrustedResourceLinkHost(hostname){
+  const host=hostname.toLowerCase().replace(/\.$/,"");
+  return host.endsWith(".gov") || host.endsWith(".org") ||
+    ["vansaircraft.com","lycoming.com"].some(domain=>host===domain || host.endsWith("."+domain));
+}
+function updateResourceLinkWarningControls(){
+  const enabled=resourceLinkWarningsEnabled();
+  document.querySelectorAll("[data-resource-link-warning]").forEach(toggle=>{ toggle.checked=enabled; });
+  document.querySelectorAll("[data-resource-link-warning-status]").forEach(status=>{ status.textContent=enabled?"On":"Off"; });
+  const pageStatus=document.getElementById("resourceLinkWarningStatus");
+  if(pageStatus) pageStatus.textContent=enabled?"On":"Off";
+}
+function renderPlaybooks(){
+  document.getElementById("playbooks").innerHTML = PLAYBOOKS.map(p=>{
+    const isHash = p.link.startsWith("#");
+    return '<div class="item" style="box-shadow:none"><h3 style="font-size:.98rem">'+esc(p.title)+'</h3><p class="small" style="margin-top:6px">'+esc(p.body)+'</p>'
+      + (isHash
+        ? '<button type="button" class="btn ghost small" data-goto="checklists" style="margin-top:8px">Open checklists</button>'
+        : '<a class="btn ghost small" style="margin-top:8px" href="'+esc(p.link)+'" target="_blank" rel="noopener">Primary source</a>')
+      + "</div>";
+  }).join("");
+}
+function renderResources(){
+  updateResourceLinkWarningControls();
+  const f=ui.resFilter;
+  document.getElementById("resFilters").innerHTML = RES_CATS.map(c=>'<button type="button" class="chip'+(c===f?" active":"")+'" data-resfilter="'+esc(c)+'">'+esc(c)+"</button>").join("");
+  const list=state.resources.filter(r=> f==="All" ? true : r.cat===f);
+  const el=document.getElementById("resourceList");
+  if(!list.length){ el.innerHTML='<div class="empty" style="grid-column:1/-1">Nothing in this category yet — add the first find above.</div>'; return; }
+  el.innerHTML=list.map(r=>{
+    const tagArr = Array.isArray(r.tags)? r.tags : String(r.tags||"").split(",").map(s=>s.trim()).filter(Boolean);
+    const tags=tagArr.length? '<div class="taglist">'+tagArr.map(t=>'<span class="badge grey">'+esc(t)+"</span>").join("")+"</div>":"";
+    return `<div class="item">
+      <div class="itemhead"><span class="badge">${esc(r.cat)}</span>${r.favorite?'<span class="badge amber">★ Bookmarked</span>':""}</div>
+      <h3 style="font-size:1rem;margin-top:8px">${r.url? '<a class="resource-link" href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.title)+"</a>" : esc(r.title)}</h3>
+      <p class="small" style="margin-top:5px">${esc(r.desc||"")}</p>
+      ${tags}
+      <div class="btn-row">
+        <button class="iconbtn" data-res-fav="${r.id}">${r.favorite?"★ Bookmarked":"☆ Bookmark"}</button>
+        <button class="iconbtn" data-res-edit="${r.id}">Edit</button>
+        <button class="iconbtn red" data-res-del="${r.id}">Delete</button>
+      </div></div>`;
+  }).join("");
+}
+
+/* Expenses */
+function renderExpenses(){
+  const y=yearNow();
+  document.getElementById("expYearLabel").textContent=y;
+  const ytd=state.expenses.filter(e=>String(e.date||"").startsWith(String(y))).reduce((s,e)=>s+Number(e.amount||0),0);
+  const thisMonth=state.expenses.filter(e=>String(e.date||"").startsWith(y+"-"+String(new Date().getMonth()+1).padStart(2,"0"))).reduce((s,e)=>s+Number(e.amount||0),0);
+  const allTime=state.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+  document.getElementById("expenseKpis").innerHTML=`
+    <div class="kpi"><div class="label">${y} total</div><div class="value">${money(ytd)}</div><div class="sub">calendar year to date</div></div>
+    <div class="kpi blue"><div class="label">This month</div><div class="value">${money(thisMonth)}</div><div class="sub">${state.expenses.length} entries logged all-time</div></div>
+    <div class="kpi green"><div class="label">All-time logged</div><div class="value">${money(allTime)}</div><div class="sub">everything in the book</div></div>
+    <div class="kpi"><div class="label">Avg / entry (${y})</div><div class="value">${money(state.expenses.filter(e=>String(e.date||"").startsWith(String(y))).length? ytd/state.expenses.filter(e=>String(e.date||"").startsWith(String(y))).length:0)}</div><div class="sub">${state.expenses.filter(e=>String(e.date||"").startsWith(String(y))).length} entries this year</div></div>`;
+  document.getElementById("expenseChart").innerHTML=expenseChartHTML(y,false);
+  const rows=[...state.expenses].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  document.getElementById("expBody").innerHTML=rows.length? rows.map(e=>`
+    <tr><td style="white-space:nowrap"><b>${fmtDate(e.date)}</b></td><td><b>${esc(e.cat)}</b><br><span class="small muted">${esc(e.note||"")}${e.vendor?" · "+esc(e.vendor):""}</span></td>
+    <td style="white-space:nowrap"><b>${money(e.amount)}</b></td>
+    <td style="white-space:nowrap"><button class="iconbtn" data-exp-edit="${e.id}">Edit</button> <button class="iconbtn red" data-exp-del="${e.id}">✕</button></td></tr>`).join("")
+    : '<tr><td colspan="4" class="muted" style="text-align:center;padding:22px">No expenses logged.</td></tr>';
+}
+
+/* Checklists */
+function renderChecklists(){
+  const grid=document.getElementById("checklistGrid");
+  grid.innerHTML=state.checklists.map(cl=>{
+    const st=state.checklistState[cl.id]||{};
+    const done=cl.items.filter((_,i)=>st[i]).length;
+    const pct=cl.items.length? Math.round(done/cl.items.length*100):0;
+    return `<div class="card" data-clcard="${cl.id}">
+      <div class="itemhead"><h3 style="font-size:1rem">${esc(cl.title)}</h3><span class="badge ${pct===100?"green":"grey"}">${done}/${cl.items.length} · ${pct}%</span></div>
+      ${cl.note? '<p class="small muted" style="margin-top:4px">'+esc(cl.note)+"</p>":""}
+      <div class="progress ${pct===100?"green":""}" style="margin:9px 0 6px"><i style="width:${pct}%"></i></div>
+      ${cl.items.map((it,i)=>'<div class="checkrow '+(st[i]?"done":"")+'"><input type="checkbox" data-cltoggle="'+cl.id+":"+i+'" '+(st[i]?"checked":"")+'><span>'+esc(it)+"</span></div>").join("")}
+      <div class="btn-row no-print"><button class="btn ghost small" data-clreset="${cl.id}">Reset this run</button></div>
+    </div>`;
+  }).join("");
+}
+
+/* Data page */
+function renderDataPage(){
+  const counts=[["Projects",state.projects.length],["Maintenance entries",state.maintenance.length],["Squawks",state.squawks.length],["Flights",state.flights.length],["Parts (line items)",state.inventory.length],["Tools",state.tools.length],["Expenses",state.expenses.length],["Resources",state.resources.length],["Checklists",state.checklists.length],["Hangar jobs",state.hangarJobs.length]];
+  document.getElementById("dataKpis").innerHTML=`
+    <div class="kpi green"><div class="label">Mode</div><div class="value" style="font-size:1.05rem;padding-top:6px">Local — this browser</div><div class="sub">No account, no server</div></div>
+    <div class="kpi"><div class="label">Changes awaiting sync</div><div class="value">${Store.pendingSync}</div><div class="sub">will push when a server is connected</div></div>
+    <div class="kpi blue"><div class="label">Schema version</div><div class="value">v${state.schema||SCHEMA}</div><div class="sub">export file carries this version</div></div>
+    <div class="kpi"><div class="label">Last saved</div><div class="value" style="font-size:1.05rem;padding-top:6px">${state.updatedAt? new Date(state.updatedAt).toLocaleString():"—"}</div><div class="sub">autosaved on every change</div></div>`;
+  document.getElementById("dataCounts").innerHTML=counts.map(c=>'<div class="spec"><span>'+esc(c[0])+'</span><b>'+c[1]+"</b></div>").join("");
+  const su=document.getElementById("serverUrl"); if(su && document.activeElement!==su) su.value=(state.settings&&state.settings.serverUrl)||"";
+  const ps=document.getElementById("pendingSync"); if(ps) ps.textContent=String(Store.pendingSync);
+}
+
+/* ---------------- Navigation & search ---------------- */
+function show(view){
+  document.querySelectorAll(".navbtn[data-nav]").forEach(b=>b.classList.toggle("active", b.dataset.nav===view));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+view));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function doSearch(q){
+  const box=document.getElementById("searchResults");
+  q=(q||"").trim().toLowerCase();
+  if(q.length<2){ box.style.display="none"; box.innerHTML=""; return; }
+  const hits=[];
+  const scan=(arr,title,view,fn)=>arr.forEach(x=>{ const s=fn(x).toLowerCase(); if(s.includes(q)) hits.push({title:title(x), sub:fn(x), view}); });
+  scan(state.projects,p=>p.title,"projects",p=>(p.title+" "+(p.desc||"")+" "+(p.cat||"")));
+  scan(state.squawks,s=>s.title,"squawks",s=>(s.title+" "+(s.desc||"")));
+  scan(state.inventory,i=>i.name,"inventory",i=>(i.name+" "+(i.pn||"")+" "+(i.cat||"")+" "+(i.loc||"")));
+  scan(state.tools,t=>t.name,"tools",t=>(t.name+" "+(t.cat||"")+" "+(t.loc||"")+" "+(t.notes||"")));
+  scan(state.resources,r=>r.title,"resources",r=>(r.title+" "+(r.desc||"")+" "+(r.cat||"")));
+  scan(state.maintenance,m=>m.type+" — "+fmtDate(m.date),"maintenance",m=>(m.type+" "+(m.notes||"")));
+  scan(state.expenses,e=>e.cat+" "+money(e.amount),"expenses",e=>(e.cat+" "+(e.note||"")+" "+(e.vendor||"")));
+  box.innerHTML = hits.length
+    ? '<h3 style="margin-bottom:6px">Search results for “'+esc(q)+'” ('+hits.length+")</h3>" + hits.slice(0,14).map(h=>'<a href="#" data-search-goto="'+h.view+'"><b>'+esc(h.title)+'</b> <span class="muted small">— '+esc(h.sub.slice(0,110))+"</span></a>").join("")
+    : '<p class="muted" style="margin:0">Nothing in the hangar matches “'+esc(q)+'”. Try a part number, a tool name, or a project word.</p>';
+  box.style.display="block";
+}
+
+/* ---------------- Form wiring ---------------- */
+function fillForm(ids, values){
+  Object.keys(values).forEach(k=>{ const el=document.getElementById(ids[k]); if(el) el.value = values[k]==null?"":values[k]; });
+}
+function setVal(id,v){ const el=document.getElementById(id); if(el) el.value=v==null?"":v; }
+function getVal(id){ const el=document.getElementById(id); return el? el.value.trim():""; }
+function num(id){ const v=getVal(id); return v===""? "" : Number(v); }
+function toggleEditUI(prefix, editing){
+  const sub=document.getElementById(prefix+"-submitBtn"), can=document.getElementById(prefix+"-cancelEdit");
+  if(sub){ if(!sub.dataset.orig) sub.dataset.orig=sub.textContent.trim(); sub.textContent = editing? "Save changes" : sub.dataset.orig; }
+  if(can) can.style.display = editing? "inline-flex":"none";
+}
+function openDetailsNear(formId){ const d=document.getElementById(formId); if(d) d.open=true; }
+
+function bindForms(){
+  if(document.body.dataset.patsFormsBound) return;
+  document.body.dataset.patsFormsBound = "1";
+  // defaults for date fields
+  const today=new Date().toISOString().slice(0,10);
+  ["mt-date","sq-date","fl-date","exp-date"].forEach(id=>{ const el=document.getElementById(id); if(el && !el.value) el.value=today; });
+
+  document.getElementById("aircraftForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const a=state.aircraft;
+    a.reg=getVal("ac-reg").toUpperCase(); a.model=getVal("ac-model"); a.gear=getVal("ac-gear"); a.serial=getVal("ac-serial");
+    a.engine=getVal("ac-engine"); a.engineSerial=getVal("ac-engineSerial"); a.prop=getVal("ac-prop"); a.base=getVal("ac-base");
+    a.hobbs=num("ac-hobbs"); a.totalTime=num("ac-totalTime"); a.smoh=num("ac-smoh"); a.builder=getVal("ac-builder");
+    a.lastOilDate=getVal("ac-lastOilDate"); a.lastOilHobbs=num("ac-lastOilHobbs");
+    a.lastConditionDate=getVal("ac-lastConditionDate"); a.conditionBy=getVal("ac-conditionBy"); a.avionics=getVal("ac-avionics");
+    logActivity("Aircraft record updated ("+(a.reg||"no N-number yet")+", Hobbs "+Number(a.hobbs||0).toFixed(1)+").");
+    save(); renderAll(); document.getElementById("acSavedNote").textContent="Saved ✓  "+new Date().toLocaleTimeString();
+    toast("Aircraft record saved. Due-date maths updated on the dashboard.");
+  });
+  document.getElementById("saveDocsBtn").addEventListener("click", ()=>{
+    state.documents={reg:getVal("doc-reg"),ins:getVal("doc-ins"),xpdr:getVal("doc-xpdr"),elt:getVal("doc-elt"),fe:getVal("doc-fe"),lease:getVal("doc-lease")};
+    logActivity("Document expiration dates updated."); save(); renderAll(); toast("Document dates saved.");
+  });
+  document.getElementById("saveHangarBtn").addEventListener("click", ()=>{
+    state.hangar={unit:getVal("hg-unit"),door:getVal("hg-door"),elec:getVal("hg-elec"),heat:getVal("hg-heat"),water:getVal("hg-water"),net:getVal("hg-net"),fe:getVal("hg-fe"),lease:getVal("hg-lease")};
+    logActivity("Hangar building record updated."); save(); renderAll(); toast("Hangar record saved.");
+  });
+
+  /* Projects */
+  document.getElementById("projectForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const id=getVal("pj-id");
+    const rec={ title:getVal("pj-title"), cat:getVal("pj-cat"), status:getVal("pj-status"), priority:getVal("pj-priority"),
+      due:getVal("pj-due"), cost:num("pj-cost"), hours:num("pj-hours"), loc:getVal("pj-loc"), desc:getVal("pj-desc"),
+      parts:getVal("pj-parts")? getVal("pj-parts").split("\n").map(s=>s.trim()).filter(Boolean):[] };
+    if(id){ const p=state.projects.find(x=>x.id===id); if(p) Object.assign(p,rec); logActivity("Project updated: "+rec.title); }
+    else { rec.id=uid("pj"); rec.tasks=[]; state.projects.unshift(rec); logActivity("New project started: "+rec.title); }
+    e.target.reset(); setVal("pj-id",""); toggleEditUI("pj",false); document.getElementById("projectFormWrap").open=false;
+    save(); renderAll(); toast(id?"Project updated.":"Project added — now add its first tasks.");
+  });
+  document.getElementById("pj-cancelEdit").addEventListener("click", ()=>{ document.getElementById("projectForm").reset(); setVal("pj-id",""); toggleEditUI("pj",false); });
+
+  /* Maintenance */
+  document.getElementById("maintForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const id=getVal("mt-id");
+    const rec={date:getVal("mt-date"),type:getVal("mt-type"),hobbs:num("mt-hobbs"),by:getVal("mt-by"),nextDate:getVal("mt-nextDate"),nextHobbs:num("mt-nextHobbs"),notes:getVal("mt-notes")};
+    if(id){ const m=state.maintenance.find(x=>x.id===id); if(m) Object.assign(m,rec); logActivity("Maintenance entry updated: "+rec.type); }
+    else { rec.id=uid("mt"); state.maintenance.unshift(rec); logActivity("Logged: "+rec.type+" ("+fmtDate(rec.date)+").");
+      // Keep aircraft anchors in sync when the logged work is oil/condition work
+      if(rec.type==="Oil & filter service"){ state.aircraft.lastOilDate=rec.date; if(rec.hobbs!=="") state.aircraft.lastOilHobbs=rec.hobbs; }
+      if(rec.type==="Condition inspection"){ state.aircraft.lastConditionDate=rec.date; if(rec.by) state.aircraft.conditionBy=rec.by; }
+      if(rec.hobbs!==""){ state.aircraft.hobbs=Math.max(Number(state.aircraft.hobbs||0), Number(rec.hobbs)); state.aircraft.totalTime=state.aircraft.hobbs; }
+    }
+    e.target.reset(); setVal("mt-id",""); setVal("mt-date",today); toggleEditUI("mt",false);
+    save(); renderAll(); toast("Maintenance logged.");
+  });
+  document.getElementById("mt-cancelEdit").addEventListener("click", ()=>{ document.getElementById("maintForm").reset(); setVal("mt-id",""); toggleEditUI("mt",false); });
+
+  /* Squawks */
+  document.getElementById("squawkForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const id=getVal("sq-id");
+    const rec={title:getVal("sq-title"),sev:getVal("sq-sev"),status:getVal("sq-status"),date:getVal("sq-date"),by:getVal("sq-by"),hobbs:num("sq-hobbs"),desc:getVal("sq-desc"),fix:getVal("sq-fix")};
+    if(id){ const s=state.squawks.find(x=>x.id===id); if(s) Object.assign(s,rec); logActivity("Squawk updated: "+rec.title); }
+    else { rec.id=uid("sq"); state.squawks.unshift(rec); logActivity("Squawk written up: "+rec.title+" ("+rec.sev+")."); }
+    e.target.reset(); setVal("sq-id",""); setVal("sq-date",today); toggleEditUI("sq",false);
+    save(); renderAll(); toast("Squawk saved.");
+  });
+  document.getElementById("sq-cancelEdit").addEventListener("click", ()=>{ document.getElementById("squawkForm").reset(); setVal("sq-id",""); toggleEditUI("sq",false); });
+
+  /* Flights */
+  document.getElementById("flightForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const id=getVal("fl-id");
+    const rec={date:getVal("fl-date"),route:getVal("fl-route"),purpose:getVal("fl-purpose"),out:num("fl-out"),in:num("fl-in"),landings:num("fl-landings")||0,fuel:num("fl-fuel"),pax:num("fl-pax"),notes:getVal("fl-notes")};
+    if(id){ const f=state.flights.find(x=>x.id===id); if(f) Object.assign(f,rec); }
+    else { rec.id=uid("fl"); state.flights.unshift(rec); logActivity("Flight logged: "+fmtDate(rec.date)+" "+(rec.route||"local")+".");
+      if(rec.in!==""){ state.aircraft.hobbs=Math.max(Number(state.aircraft.hobbs||0),Number(rec.in)); state.aircraft.totalTime=state.aircraft.hobbs; } }
+    e.target.reset(); setVal("fl-id",""); setVal("fl-date",today); toggleEditUI("fl",false);
+    save(); renderAll(); toast("Flight logged.");
+  });
+  document.getElementById("fl-cancelEdit").addEventListener("click", ()=>{ document.getElementById("flightForm").reset(); setVal("fl-id",""); toggleEditUI("fl",false); });
+
+  /* Inventory */
+  document.getElementById("invForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const id=getVal("inv-id");
+    const rec={name:getVal("inv-name"),pn:getVal("inv-pn"),cat:getVal("inv-cat"),qty:num("inv-qty")||0,min:num("inv-min")||0,cost:num("inv-cost"),loc:getVal("inv-loc"),supplier:getVal("inv-supplier"),expiry:getVal("inv-expiry")};
+    if(id){ const i=state.inventory.find(x=>x.id===id); if(i) Object.assign(i,rec); }
+    else { rec.id=uid("inv"); state.inventory.unshift(rec); logActivity("Part added to inventory: "+rec.name); }
+    e.target.reset(); setVal("inv-id",""); toggleEditUI("inv",false);
+    save(); renderAll(); toast("Inventory saved.");
+  });
+  document.getElementById("inv-cancelEdit").addEventListener("click", ()=>{ document.getElementById("invForm").reset(); setVal("inv-id",""); toggleEditUI("inv",false); });
+  document.getElementById("restockBtn").addEventListener("click", ()=>{ renderShoppingList(); document.getElementById("shoppingList").scrollIntoView({behavior:"smooth"}); });
+
+  /* Tools */
+  document.getElementById("toolForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const id=getVal("tool-id");
+    const rec={name:getVal("tl-name"),cat:getVal("tl-cat"),status:getVal("tl-status"),loc:getVal("tl-loc"),who:getVal("tl-who"),outdate:getVal("tl-outdate"),caldate:getVal("tl-caldate"),serial:getVal("tl-serial"),notes:getVal("tl-notes")};
+    if(id){ const t=state.tools.find(x=>x.id===id); if(t) Object.assign(t,rec); }
+    else { rec.id=uid("tool"); state.tools.unshift(rec); logActivity("Tool added to crib: "+rec.name); }
+    e.target.reset(); setVal("tool-id",""); toggleEditUI("tool",false);
+    save(); renderAll(); toast("Tool crib updated.");
+  });
+  document.getElementById("tl-cancelEdit").addEventListener("click", ()=>{ document.getElementById("toolForm").reset(); setVal("tool-id",""); toggleEditUI("tool",false); });
+
+  /* Expenses */
+  document.getElementById("expForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const id=getVal("exp-id");
+    const rec={date:getVal("exp-date"),amount:num("exp-amount")||0,cat:getVal("exp-cat"),vendor:getVal("exp-vendor"),note:getVal("exp-note")};
+    if(id){ const x=state.expenses.find(x=>x.id===id); if(x) Object.assign(x,rec); }
+    else { rec.id=uid("exp"); state.expenses.unshift(rec); logActivity("Expense logged: "+money(rec.amount)+" — "+rec.cat+"."); }
+    e.target.reset(); setVal("exp-id",""); setVal("exp-date",today); toggleEditUI("exp",false);
+    save(); renderAll(); toast("Expense saved.");
+  });
+  document.getElementById("exp-cancelEdit").addEventListener("click", ()=>{ document.getElementById("expForm").reset(); setVal("exp-id",""); toggleEditUI("exp",false); });
+
+  /* Resources */
+  document.getElementById("resForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const id=getVal("res-id");
+    const rec={title:getVal("res-title"),cat:getVal("res-cat"),url:getVal("res-url"),desc:getVal("res-desc"),
+      tags:getVal("res-tags")? getVal("res-tags").split(",").map(s=>s.trim()).filter(Boolean):[]};
+    if(id){ const r=state.resources.find(x=>x.id===id); if(r) Object.assign(r,rec); }
+    else { rec.id=uid("res"); rec.favorite=false; state.resources.unshift(rec); logActivity("New resource added: "+rec.title); }
+    e.target.reset(); setVal("res-id",""); toggleEditUI("res",false);
+    save(); renderAll(); toast("Resource saved to the library.");
+  });
+  document.getElementById("res-cancelEdit").addEventListener("click", ()=>{ document.getElementById("resForm").reset(); setVal("res-id",""); toggleEditUI("res",false); });
+
+  /* Checklists print */
+  document.getElementById("printChecklistsBtn").addEventListener("click", ()=>window.print());
+
+  /* Sample banner dismiss */
+  const dsb=document.getElementById("dismissSampleBtn");
+  if(dsb) dsb.addEventListener("click", ()=>{ if(!state.settings) state.settings={}; state.settings.hideSample=true; save(); renderDashboard(); toast("Banner hidden. Sample data is still editable everywhere — Reset in Data & Sync restores it."); });
+
+  /* Search */
+  document.getElementById("globalSearch").addEventListener("input", e=>doSearch(e.target.value));
+  document.getElementById("clearSearchBtn").addEventListener("click", ()=>{ document.getElementById("globalSearch").value=""; doSearch(""); });
+
+  /* Data actions */
+  ["exportBtn","importFile","exportPersonalBtn","personalImportFile","overviewBtn","clearSamplesBtn","reloadSamplesBtn","saveServerBtn","resetBtn","clearBtn"].forEach(id=>{ const el=document.getElementById(id); if(el) el.dataset.bound="1"; });
+  document.getElementById("exportBtn").addEventListener("click", exportJSON);
+  document.getElementById("importFile").addEventListener("change", importJSON);
+  document.getElementById("exportPersonalBtn").addEventListener("click", exportPersonalData);
+  document.getElementById("personalImportFile").addEventListener("change", importPersonalData);
+  document.getElementById("overviewBtn").addEventListener("click", downloadDataOverview);
+  document.getElementById("clearSamplesBtn").addEventListener("click", clearSampleRecords);
+  document.getElementById("reloadSamplesBtn").addEventListener("click", reloadSampleRecords);
+  document.getElementById("saveServerBtn").addEventListener("click", ()=>{
+    state.settings.serverUrl=getVal("serverUrl"); save(); renderDataPage();
+    document.getElementById("serverNote").innerHTML="<b>Server URL saved for later.</b> Nothing connects yet — when you're ready, the ApiAdapter in the Store will use this address. Until then, everything stays local and export/import is your backup path.";
+    toast("Server URL noted for the future. Still running fully local.");
+  });
+  document.getElementById("resetBtn").addEventListener("click", ()=>confirmAction("resetArea", "Replace everything with the original sample data?", ()=>{
+    state = seedData(); persist(); renderAll(); bindFormDefaults(); toast("Full workspace reset to defaults.");
+  }));
+  document.getElementById("clearBtn").addEventListener("click", ()=>confirmAction("resetArea", "Clear every record? The aircraft profile, settings, checklist templates, and hangar layout will remain. (Export a backup first!)", ()=>{
+    state = blankData(); persist(); renderAll(); bindFormDefaults(); toast("Records cleared; profile and app templates retained.");
+  }));
+}
+function bindFormDefaults(){ bindForms(); }
+function blankData(){
+  const s=seedData();
+  s.aircraft={reg:"",model:"RV-7",gear:"Conventional (taildragger)",serial:"",engine:"Lycoming O/IO-360 — edit to your exact model",engineSerial:"",prop:"",base:"Bowman Field (KLOU), Louisville, KY",hobbs:"",totalTime:"",smoh:"",builder:"",lastOilDate:"",lastOilHobbs:"",lastConditionDate:"",conditionBy:"",avionics:""};
+  Object.keys(s).forEach(key=>{ if(Array.isArray(s[key]) && !["checklists","zones"].includes(key)) s[key]=[]; });
+  s.activity=[{id:uid("act"),date:new Date().toISOString().slice(0,10),text:"Blank hangar created in Pat's Hangar."}];
+  s.checklistState={};
+  return s;
+}
+function confirmAction(areaId, question, fn){
+  const area=document.getElementById(areaId); if(!area) return;
+  const orig=area.innerHTML;
+  area.innerHTML='<div class="alert red"><span><b>'+esc(question)+'</b><br>This cannot be undone without a backup.</span></div>'
+    +'<div class="btn-row"><button class="btn danger" id="confirmYes" type="button">Yes, do it</button><button class="btn ghost" id="confirmNo" type="button">Cancel</button></div>';
+  document.getElementById("confirmNo").addEventListener("click", ()=>{ area.innerHTML=orig; bindDataButtonsSoft(); });
+  document.getElementById("confirmYes").addEventListener("click", ()=>{ fn(); area.innerHTML=orig; bindDataButtonsSoft(); renderDataPage(); });
+}
+function bindDataButtonsSoft(){ /* rebind only freshly-restored buttons (dataset.bound guards duplicates) */
+  const bind=(id,ev,fn)=>{ const el=document.getElementById(id); if(el && !el.dataset.bound){ el.dataset.bound="1"; el.addEventListener(ev,fn); } };
+  bind("exportBtn","click",exportJSON);
+  bind("importFile","change",importJSON);
+  bind("exportPersonalBtn","click",exportPersonalData);
+  bind("personalImportFile","change",importPersonalData);
+  bind("overviewBtn","click",downloadDataOverview);
+  bind("clearSamplesBtn","click",clearSampleRecords);
+  bind("reloadSamplesBtn","click",reloadSampleRecords);
+  bind("saveServerBtn","click",()=>{ state.settings.serverUrl=getVal("serverUrl"); save(); renderDataPage(); toast("Server URL noted."); });
+  bind("resetBtn","click",()=>confirmAction("resetArea","Replace everything with the original sample data?", ()=>{ state=seedData(); persist(); renderAll(); toast("Sample data restored."); }));
+  bind("clearBtn","click",()=>confirmAction("resetArea","Clear every record? The aircraft profile, settings, checklist templates, and hangar layout will remain.", ()=>{ state=blankData(); persist(); renderAll(); toast("Records cleared; profile and app templates retained."); }));
+}
+function dataCopy(value){ return JSON.parse(JSON.stringify(value)); }
+function dataCanonical(value){
+  if(Array.isArray(value)) return value.map(dataCanonical);
+  if(value && typeof value==="object"){
+    const out={};
+    Object.keys(value).filter(k=>!["id","createdAt","updatedAt","_demoRecord","_demoFingerprint"].includes(k)).sort().forEach(k=>Object.defineProperty(out,k,{value:dataCanonical(value[k]),enumerable:true,writable:true,configurable:true}));
+    return out;
+  }
+  return value;
+}
+function dataFingerprint(value){ return JSON.stringify(dataCanonical(value)); }
+function dataStripDemoMeta(value){
+  if(Array.isArray(value)) return value.map(dataStripDemoMeta);
+  if(value && typeof value==="object"){
+    const out={};
+    Object.keys(value).filter(k=>!["_demoRecord","_demoFingerprint"].includes(k)).forEach(k=>Object.defineProperty(out,k,{value:dataStripDemoMeta(value[k]),enumerable:true,writable:true,configurable:true}));
+    return out;
+  }
+  return value;
+}
+function dataTaggedSeed(seed){
+  const out=dataCopy(seed);
+  Object.keys(out).forEach(key=>{
+    if(Array.isArray(out[key])) out[key]=out[key].map(item=>{
+      if(!item || typeof item!=="object" || Array.isArray(item)) return item;
+      const row=dataStripDemoMeta(item);
+      return {...row,_demoRecord:true,_demoFingerprint:dataFingerprint(row)};
+    });
+  });
+  return out;
+}
+function dataSplitRows(rows, seedRows){
+  const remaining=new Map();
+  (Array.isArray(seedRows)?seedRows:[]).forEach(row=>{
+    const fp=dataFingerprint(row); remaining.set(fp,(remaining.get(fp)||0)+1);
+  });
+  const demo=[], personal=[];
+  (Array.isArray(rows)?rows:[]).forEach(row=>{
+    const fp=dataFingerprint(row);
+    const tagged=!!(row && typeof row==="object" && row._demoRecord===true && row._demoFingerprint===fp);
+    const count=remaining.get(fp)||0;
+    if(tagged || count>0){
+      demo.push(dataStripDemoMeta(row));
+      if(count>0) remaining.set(fp,count-1);
+    }else personal.push(dataStripDemoMeta(row));
+  });
+  return {demo,personal};
+}
+function dataPersonalState(current, seed){
+  const out=dataStripDemoMeta(dataCopy(current));
+  Object.keys(current).forEach(key=>{
+    if(Array.isArray(current[key]) && ["checklists","zones"].includes(key)){
+      out[key]=dataStripDemoMeta(current[key]);
+    }else if(Array.isArray(current[key])){
+      out[key]=dataSplitRows(current[key],seed[key]).personal;
+    }
+  });
+  return out;
+}
+function dataPreserveResources(currentRows, seedRows){
+  const resources=(Array.isArray(currentRows)?currentRows:[]).map(dataStripDemoMeta);
+  const keyOf=resource=>JSON.stringify([
+    resource&&typeof resource==="object"?(resource.title||resource.t||""):"",
+    resource&&typeof resource==="object"?(resource.url||resource.u||""):""
+  ]);
+  const present=new Set(resources.map(keyOf));
+  (Array.isArray(seedRows)?seedRows:[]).forEach(resource=>{
+    const clean=dataStripDemoMeta(resource), key=keyOf(clean);
+    if(!present.has(key)){ resources.push(clean); present.add(key); }
+  });
+  return resources;
+}
+function dataDescriptions(data){
+  const known={
+    aircraft:"Aircraft identity, configuration, and user-entered operating details.",
+    settings:"Personal application preferences and local workspace settings.",
+    projects:"User projects and their associated tasks, status, and planning details.",
+    maintenance:"Maintenance and inspection records entered into the workspace.",
+    squawks:"Discrepancies, their status, and resolution notes.",
+    flights:"Flight records and associated time, route, and notes.",
+    inventory:"Parts and consumables tracked by the user.",
+    tools:"Tools, equipment, and calibration or service details.",
+    expenses:"User-entered costs, categories, vendors, and notes.",
+    resources:"Personal resource entries and notes; unchanged built-in sample links are omitted.",
+    checklists:"User-editable checklist templates; completion state is retained with them.",
+    checklistState:"Completion status for the retained checklist templates.",
+    zones:"Hangar layout areas used by the app; retained as workspace configuration.",
+    hangarJobs:"Hangar work and upkeep records.",
+    activity:"Workspace activity entries."
+  };
+  return Object.fromEntries(Object.keys(data).map(key=>[key,known[key]||"User-editable workspace data stored under this category."]));
+}
+function dataPayload(){
+  const seed=dataTaggedSeed(seedData()), data=dataPersonalState(state,seed);
+  return {format:"pats-hanger-personal-data",version:1,app:"agent",exportedAt:new Date().toISOString(),
+    annotations:{purpose:"Personal records only; unchanged demo records are omitted.",sections:dataDescriptions(data),
+      commonFields:{id:"Record identifier.",notes:"User-entered notes.",status:"Current user-selected status.",date:"Associated date."}},
+    data};
+}
+function dataDownload(name, content, type){
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportPersonalData(){
+  const payload=dataPayload();
+  dataDownload("pats-hangar-agent-personal-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(payload,null,2),"application/json");
+  toast("Annotated personal data downloaded.");
+}
+function dataEscapeHtml(value){
+  return String(value==null?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function downloadDataOverview(){
+  const payload=dataPayload(), sections=Object.entries(payload.data).map(([key,value])=>{
+    const title=key.replace(/([A-Z])/g," $1").replace(/^./,c=>c.toUpperCase()), desc=payload.annotations.sections[key];
+    const rows=Array.isArray(value)?value.map((record,index)=>{
+      const item=record&&typeof record==="object"?record:{value:record};
+      const label=item.title||item.name||item.text||item.id||("Entry "+(index+1));
+      const fields=Object.entries(item).map(([field,val])=>`<tr><th>${dataEscapeHtml(field)}</th><td><pre>${dataEscapeHtml(typeof val==="object"&&val!==null?JSON.stringify(val,null,2):val)}</pre></td></tr>`).join("");
+      return `<details><summary>${dataEscapeHtml(label)}</summary><table>${fields}</table></details>`;
+    }).join("")||"<p>None.</p>":value&&typeof value==="object"?`<table>${Object.entries(value).map(([field,val])=>`<tr><th>${dataEscapeHtml(field)}</th><td><pre>${dataEscapeHtml(typeof val==="object"&&val!==null?JSON.stringify(val,null,2):val)}</pre></td></tr>`).join("")}</table>`:`<p>${dataEscapeHtml(value)}</p>`;
+    return `<section><h2>${dataEscapeHtml(title)} <small>(${Array.isArray(value)?value.length:""})</small></h2><p>${dataEscapeHtml(desc)}</p>${rows}</section>`;
+  }).join("");
+  const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pat's Hanger Agent data overview</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#17212b}h1{border-bottom:2px solid #526779;padding-bottom:.5rem}section{margin:2rem 0}details{margin:.6rem 0;border:1px solid #ccd5dc;padding:.7rem}summary{cursor:pointer;font-weight:650}table{border-collapse:collapse;width:100%;margin-top:.6rem}th,td{border:1px solid #d7dfe5;padding:.5rem;text-align:left;vertical-align:top}th{width:20%;background:#f2f5f7}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}small{color:#637381;font-size:.75em}</style></head><body><h1>Pat's Hanger — Agent Personal Data Overview</h1><p>Generated ${dataEscapeHtml(payload.exportedAt)}. This self-contained report includes personal records and user-editable profile/settings. Unchanged demo records are omitted; edits or records with uncertain origin are retained as personal.</p>${sections}</body></html>`;
+  dataDownload("pats-hangar-agent-overview-"+new Date().toISOString().slice(0,10)+".html",html,"text/html");
+  toast("Self-contained overview report downloaded.");
+}
+function dataRestorePersonal(current, seed, payload){
+  if(!payload || payload.format!=="pats-hanger-personal-data" || payload.version!==1 || payload.app!=="agent" || !payload.data || typeof payload.data!=="object" || Array.isArray(payload.data)) throw new Error("This is not a supported Agent personal-data file.");
+  const next=dataCopy(current), input=payload.data;
+  const unknown=Object.keys(input).filter(key=>!Object.prototype.hasOwnProperty.call(seed,key) && !["createdAt","updatedAt"].includes(key));
+  if(unknown.length) throw new Error("Unsupported data section: "+unknown[0]);
+  Object.keys(seed).forEach(key=>{
+    if(!Object.prototype.hasOwnProperty.call(input,key)) throw new Error("Missing data section: "+key);
+    const expected=seed[key], value=input[key];
+    if(Array.isArray(expected)){
+      if(!Array.isArray(value) || value.some(item=>!item || typeof item!=="object" || Array.isArray(item))) throw new Error("Missing or invalid collection: "+key);
+      next[key]=["checklists","zones"].includes(key) ? value.map(dataStripDemoMeta) : [...dataSplitRows(current[key],seed[key]).demo,...value.map(dataStripDemoMeta)];
+    }else if(Object.prototype.hasOwnProperty.call(input,key)){
+      if(expected && typeof expected==="object"){
+        if(!value || typeof value!=="object" || Array.isArray(value)) throw new Error("Invalid data section: "+key);
+      }else if(typeof value!==typeof expected) throw new Error("Invalid data field: "+key);
+      next[key]=dataStripDemoMeta(value);
+    }
+  });
+  return next;
+}
+function importPersonalData(event){
+  const file=event.target.files&&event.target.files[0]; if(!file)return;
+  const msg=document.getElementById("personalImportMsg");
+  file.text().then(text=>{
+    try{
+      const payload=JSON.parse(text), seed=dataTaggedSeed(seedData());
+      const next=dataRestorePersonal(state,seed,payload);
+      state=next; persist(); renderAll(); bindDataButtonsSoft();
+      msg.innerHTML='<div class="alert green"><span>Personal data replaced; existing demo records were kept ('+esc(file.name)+').</span></div>';
+      toast("Personal data imported.");
+    }catch(err){ msg.innerHTML='<div class="alert red"><span>Import failed; nothing was changed ('+esc(err.message||"invalid file")+').</span></div>'; }
+    event.target.value="";
+  }).catch(()=>{ msg.innerHTML='<div class="alert red"><span>The selected file could not be read. Nothing was changed.</span></div>'; event.target.value=""; });
+}
+function clearSampleRecords(){
+  if(!confirm("Clear unchanged sample/demo records? Edited or uncertain records, built-in resources and references, aircraft profile, settings, checklist templates, and hangar layout will be preserved.")) return;
+  const seed=dataTaggedSeed(seedData()), out=dataPersonalState(state,seed);
+  out.resources=dataPreserveResources(state.resources,seed.resources);
+  state=out; persist(); renderAll(); bindDataButtonsSoft(); toast("Sample data cleared; built-in resources and references retained.");
+}
+function reloadSampleRecords(){
+  if(!confirm("Reload sample/demo records? Personal records and edits to sample records will be preserved as personal records. An edited sample may remain alongside a fresh sample copy.")) return;
+  const seed=dataTaggedSeed(seedData()), out=dataCopy(state);
+  Object.keys(seed).forEach(key=>{
+    if(Array.isArray(seed[key]) && !["checklists","zones"].includes(key)){
+      const split=dataSplitRows(state[key],seed[key]);
+      out[key]=[...dataCopy(seed[key]),...split.personal];
+    }
+  });
+  state=out; persist(); renderAll(); bindDataButtonsSoft(); toast("Sample records reloaded.");
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  const stamp=new Date().toISOString().slice(0,10);
+  a.href=url; a.download="pats-hangar-backup-"+stamp+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),800);
+  const le=document.getElementById("lastExport"); if(le) le.textContent=new Date().toLocaleString()+" (this device)";
+  logActivity("Backup exported (pats-hangar-backup-"+stamp+".json).");
+  save(); Store.pendingSync=0; renderDataPage(); toast("Backup downloaded. Store it somewhere safe.");
+}
+function importJSON(e){
+  const file=e.target.files && e.target.files[0]; if(!file) return;
+  const msg=document.getElementById("importMsg");
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(!data || typeof data!=="object" || !data.aircraft || !Array.isArray(data.projects)) throw new Error("not a Pat's Hangar backup");
+      state = Object.assign(seedData(), data);
+      state.schema = data.schema||SCHEMA;
+      persist(); renderAll(); bindDataButtonsSoft();
+      msg.innerHTML='<div class="alert green"><span>Backup imported successfully ('+esc(file.name)+'). Double-check My Aircraft, then you\'re set.</span></div>';
+      logActivity("Backup imported: "+file.name);
+      toast("Import complete.");
+    }catch(err){
+      msg.innerHTML='<div class="alert red"><span>That file doesn\'t look like a Pat\'s Hangar backup ('+esc(err.message)+'). Nothing was changed.</span></div>';
+    }
+    e.target.value="";
+  };
+  reader.readAsText(file);
+}
+function persist(){ Store.save(state); }
+function save(){ persist(); }
+
+/* ---------------- Global click delegation ---------------- */
+document.addEventListener("click", e=>{
+  const resourceLink=e.target.closest("#view-resources a[href]");
+  if(resourceLink){
+    let linkUrl;
+    try{ linkUrl=new URL(resourceLink.href,window.location.href); }
+    catch{ e.preventDefault(); window.alert("This resource link has an invalid address and was blocked."); return; }
+    if(linkUrl.protocol!=="http:" && linkUrl.protocol!=="https:"){
+      e.preventDefault();
+      window.alert("This resource link does not use HTTP or HTTPS and was blocked.");
+      return;
+    }
+    if(resourceLinkWarningsEnabled() && !isTrustedResourceLinkHost(linkUrl.hostname)){
+      if(!window.confirm("This link has not been checked by a human. Continue only if you trust this destination:\n\n"+linkUrl.href)){
+        e.preventDefault();
+        return;
+      }
+    }
+  }
+  const nav=e.target.closest("[data-nav]"); if(nav){ show(nav.dataset.nav); return; }
+  const go=e.target.closest("[data-goto]"); if(go){ show(go.dataset.goto); return; }
+  const sg=e.target.closest("[data-search-goto]"); if(sg){ e.preventDefault(); show(sg.dataset.searchGoto); document.getElementById("searchResults").style.display="none"; return; }
+  const pf=e.target.closest("[data-pjfilter]"); if(pf){ ui.projectFilter=pf.dataset.pjfilter; renderProjects(); return; }
+  const inf=e.target.closest("[data-invfilter]"); if(inf){ ui.invFilter=inf.dataset.invfilter; renderInventory(); return; }
+  const rf=e.target.closest("[data-resfilter]"); if(rf){ ui.resFilter=rf.dataset.resfilter; renderResources(); return; }
+  const zone=e.target.closest("[data-zone]"); if(zone){ ui.selectedZone=zone.dataset.zone; renderHangar(); return; }
+
+  const taskAdd=e.target.closest("[data-task-add]");
+  if(taskAdd){ addTask(taskAdd.dataset.taskAdd); return; }
+  const taskDel=e.target.closest("[data-task-del]");
+  if(taskDel){ const [pid,tid]=taskDel.dataset.taskDel.split(":"); const p=state.projects.find(x=>x.id===pid); if(p){ p.tasks=p.tasks.filter(t=>t.id!==tid); logActivity("Task removed from “"+p.title+"”."); save(); renderAll(); } return; }
+
+  const del=(sel,arr,label)=>{
+    const el=e.target.closest(sel); if(!el) return false;
+    const id=el.dataset[Object.keys(el.dataset).find(k=>k.startsWith(sel.slice(1).replace(/-/g,"")))||""];
+    return {el,id};
+  };
+  // generic deletes/edits handled explicitly below for reliability
+
+  const pdel=e.target.closest("[data-project-del]"); if(pdel){ state.projects=state.projects.filter(x=>x.id!==pdel.dataset.projectDel); logActivity("Project deleted."); save(); renderAll(); toast("Project deleted."); return; }
+  const pedit=e.target.closest("[data-project-edit]"); if(pedit){ const p=state.projects.find(x=>x.id===pedit.dataset.projectEdit); if(p){ fillForm({id:"pj-id",title:"pj-title",cat:"pj-cat",status:"pj-status",priority:"pj-priority",due:"pj-due",cost:"pj-cost",hours:"pj-hours",loc:"pj-loc",desc:"pj-desc",parts:"pj-parts"},{id:p.id,title:p.title,cat:p.cat,status:p.status,priority:p.priority,due:p.due,cost:p.cost,hours:p.hours,loc:p.loc,desc:p.desc,parts:(p.parts||[]).join("\n")}); toggleEditUI("pj",true); document.getElementById("projectFormWrap").open=true; document.getElementById("projectFormWrap").scrollIntoView({behavior:"smooth"}); } return; }
+
+  const mdel=e.target.closest("[data-maint-del]"); if(mdel){ state.maintenance=state.maintenance.filter(x=>x.id!==mdel.dataset.maintDel); save(); renderAll(); toast("Entry deleted."); return; }
+  const medit=e.target.closest("[data-maint-edit]"); if(medit){ const m=state.maintenance.find(x=>x.id===medit.dataset.maintEdit); if(m){ fillForm({id:"mt-id",date:"mt-date",type:"mt-type",hobbs:"mt-hobbs",by:"mt-by",nextDate:"mt-nextDate",nextHobbs:"mt-nextHobbs",notes:"mt-notes"},m); toggleEditUI("mt",true); window.scrollTo({top:0,behavior:"smooth"}); } return; }
+
+  const sdel=e.target.closest("[data-squawk-del]"); if(sdel){ state.squawks=state.squawks.filter(x=>x.id!==sdel.dataset.squawkDel); logActivity("Squawk deleted."); save(); renderAll(); toast("Squawk deleted."); return; }
+  const sedit=e.target.closest("[data-squawk-edit]"); if(sedit){ const s=state.squawks.find(x=>x.id===sedit.dataset.squawkEdit); if(s){ fillForm({id:"sq-id",title:"sq-title",sev:"sq-sev",status:"sq-status",date:"sq-date",by:"sq-by",hobbs:"sq-hobbs",desc:"sq-desc",fix:"sq-fix"},s); toggleEditUI("sq",true); window.scrollTo({top:0,behavior:"smooth"}); } return; }
+
+  const fdel=e.target.closest("[data-flight-del]"); if(fdel){ state.flights=state.flights.filter(x=>x.id!==fdel.dataset.flightDel); save(); renderAll(); toast("Flight deleted."); return; }
+  const fedit=e.target.closest("[data-flight-edit]"); if(fedit){ const f=state.flights.find(x=>x.id===fedit.dataset.flightEdit); if(f){ fillForm({id:"fl-id",date:"fl-date",route:"fl-route",purpose:"fl-purpose",out:"fl-out",in:"fl-in",landings:"fl-landings",fuel:"fl-fuel",pax:"fl-pax",notes:"fl-notes"},f); toggleEditUI("fl",true); window.scrollTo({top:0,behavior:"smooth"}); } return; }
+
+  const idel=e.target.closest("[data-inv-del]"); if(idel){ state.inventory=state.inventory.filter(x=>x.id!==idel.dataset.invDel); save(); renderAll(); toast("Part removed."); return; }
+  const iedit=e.target.closest("[data-inv-edit]"); if(iedit){ const i=state.inventory.find(x=>x.id===iedit.dataset.invEdit); if(i){ fillForm({id:"inv-id",name:"inv-name",pn:"inv-pn",cat:"inv-cat",qty:"inv-qty",min:"inv-min",cost:"inv-cost",loc:"inv-loc",supplier:"inv-supplier",expiry:"inv-expiry"},i); toggleEditUI("inv",true); window.scrollTo({top:0,behavior:"smooth"}); } return; }
+  const iuse=e.target.closest("[data-inv-use]"); if(iuse){ const i=state.inventory.find(x=>x.id===iuse.dataset.invUse); if(i){ i.qty=Math.max(0,Number(i.qty)-1); save(); renderAll(); } return; }
+  const iadd=e.target.closest("[data-inv-add]"); if(iadd){ const i=state.inventory.find(x=>x.id===iadd.dataset.invAdd); if(i){ i.qty=Number(i.qty)+1; save(); renderAll(); } return; }
+
+  const tdel=e.target.closest("[data-tool-del]"); if(tdel){ state.tools=state.tools.filter(x=>x.id!==tdel.dataset.toolDel); save(); renderAll(); toast("Tool removed from crib."); return; }
+  const tedit=e.target.closest("[data-tool-edit]"); if(tedit){ const t=state.tools.find(x=>x.id===tedit.dataset.toolEdit); if(t){ fillForm({id:"tool-id",name:"tl-name",cat:"tl-cat",status:"tl-status",loc:"tl-loc",who:"tl-who",outdate:"tl-outdate",caldate:"tl-caldate",serial:"tl-serial",notes:"tl-notes"},t); toggleEditUI("tool",true); window.scrollTo({top:0,behavior:"smooth"}); } return; }
+  const tloan=e.target.closest("[data-tool-loan]"); if(tloan){ const t=state.tools.find(x=>x.id===tloan.dataset.toolLoan); if(t){ t.status="Loaned out"; t.outdate=new Date().toISOString().slice(0,10); logActivity(t.name+" marked loaned out."); save(); renderAll(); toast("Marked loaned out — add the borrower via Edit."); } return; }
+  const treturn=e.target.closest("[data-tool-return]"); if(treturn){ const t=state.tools.find(x=>x.id===treturn.dataset.toolReturn); if(t){ t.status="In hangar"; t.who=""; t.outdate=""; logActivity(t.name+" returned to the hangar."); save(); renderAll(); toast("Welcome back, tool."); } return; }
+
+  const xdel=e.target.closest("[data-exp-del]"); if(xdel){ state.expenses=state.expenses.filter(x=>x.id!==xdel.dataset.expDel); save(); renderAll(); toast("Expense deleted."); return; }
+  const xedit=e.target.closest("[data-exp-edit]"); if(xedit){ const x=state.expenses.find(x=>x.id===xedit.dataset.expEdit); if(x){ fillForm({id:"exp-id",date:"exp-date",amount:"exp-amount",cat:"exp-cat",vendor:"exp-vendor",note:"exp-note"},x); toggleEditUI("exp",true); window.scrollTo({top:0,behavior:"smooth"}); } return; }
+
+  const rdel=e.target.closest("[data-res-del]"); if(rdel){ state.resources=state.resources.filter(x=>x.id!==rdel.dataset.resDel); save(); renderAll(); toast("Resource removed."); return; }
+  const rfav=e.target.closest("[data-res-fav]"); if(rfav){ const r=state.resources.find(x=>x.id===rfav.dataset.resFav); if(r){ r.favorite=!r.favorite; save(); renderResources(); } return; }
+  const redit=e.target.closest("[data-res-edit]"); if(redit){ const r=state.resources.find(x=>x.id===redit.dataset.resEdit); if(r){ fillForm({id:"res-id",title:"res-title",cat:"res-cat",url:"res-url",desc:"res-desc",tags:"res-tags"},{id:r.id,title:r.title,cat:r.cat,url:r.url,desc:r.desc,tags:(Array.isArray(r.tags)? r.tags.join(", ") : (r.tags||""))}); toggleEditUI("res",true); window.scrollTo({top:0,behavior:"smooth"}); } return; }
+
+  const clreset=e.target.closest("[data-clreset]"); if(clreset){ state.checklistState[clreset.dataset.clreset]={}; save(); renderChecklists(); toast("Checklist run reset. Fresh eyes, fresh ticks."); return; }
+});
+function addTask(pid){
+  const inp=document.getElementById("newtask-"+pid); if(!inp) return;
+  const text=inp.value.trim(); if(!text){ inp.focus(); return; }
+  const p=state.projects.find(x=>x.id===pid); if(!p) return;
+  p.tasks.push({id:uid("task"), text:text, done:false});
+  save(); renderAll();
+  const again=document.getElementById("newtask-"+pid); if(again) again.focus();
+}
+document.addEventListener("change", e=>{
+  const resourceLinkWarning=e.target.closest("[data-resource-link-warning]");
+  if(resourceLinkWarning){
+    state.settings.warnUnverifiedResourceLinks=resourceLinkWarning.checked;
+    updateResourceLinkWarningControls();
+    save();
+    return;
+  }
+  const tt=e.target.closest("[data-task-toggle]");
+  if(tt){ const [pid,tid]=tt.dataset.taskToggle.split(":"); const p=state.projects.find(x=>x.id===pid); if(p){ const t=p.tasks.find(x=>x.id===tid); if(t){ t.done=tt.checked; if(tt.checked && projProgress(p)===100){ p.status="Done"; logActivity("Project completed: "+p.title);} save(); renderAll(); } } return; }
+  const ps=e.target.closest("[data-project-status]");
+  if(ps){ const p=state.projects.find(x=>x.id===ps.dataset.projectStatus); if(p){ p.status=ps.value; logActivity("“"+p.title+"” → "+ps.value+"."); save(); renderAll(); } return; }
+  const ss=e.target.closest("[data-squawk-status]");
+  if(ss){ const s=state.squawks.find(x=>x.id===ss.dataset.squawkStatus); if(s){ s.status=ss.value; logActivity("Squawk “"+s.title+"” → "+ss.value+"."); save(); renderAll(); } return; }
+  const ht=e.target.closest("[data-hangar-toggle]");
+  if(ht){ const j=state.hangarJobs.find(x=>x.id===ht.dataset.hangarToggle); if(j){ j.done=ht.checked; save(); renderHangar(); } return; }
+  const ct=e.target.closest("[data-cltoggle]");
+  if(ct){ const [clid,idx]=ct.dataset.cltoggle.split(":"); if(!state.checklistState[clid]) state.checklistState[clid]={}; state.checklistState[clid][idx]=ct.checked; save(); renderChecklists(); return; }
+});
+document.addEventListener("keydown", e=>{
+  if(e.target.matches("[data-task-input]") && e.key==="Enter"){ e.preventDefault(); addTask(e.target.dataset.taskInput); }
+});
+
+/* ---------------- Init ---------------- */
+(function init(){
+  const saved = Store.load();
+  state = (saved && saved.aircraft && Array.isArray(saved.projects)) ? saved : seedData();
+  if(!Array.isArray(state.resources)) state.resources = defaultResources();
+  if(!Array.isArray(state.checklists)) state.checklists = defaultChecklists();
+  if(!state.documents) state.documents={};
+  if(!state.hangar) state.hangar={};
+  if(!state.settings) state.settings={serverUrl:""};
+  if(!state.checklistState) state.checklistState={};
+  bindForms();
+  renderAll();
+  // first-run note
+  if(!saved){ persist(); }
+})();
+</script>
+  <a href="help.html" target="_blank" rel="noopener noreferrer" aria-label="Open Agent app help in a new tab" style="position: fixed; right: 1rem; bottom: 1rem; z-index: 10000; display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 1rem; border: 1px solid #334155; border-radius: 999px; background: #0f172a; color: #fff; font: 600 0.875rem/1 system-ui, sans-serif; text-decoration: none; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);">Help</a>
+</body>
+</html>

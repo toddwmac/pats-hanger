@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Help for the Pat's Hanger application hub.">
+  <title>Help - Pat's Hanger Application Hub</title>
+  <style>
+    :root {
+      --canvas:#f4f6f8; --surface:#fff; --surface-muted:#f8fafb;
+      --ink:#1d2939; --muted:#667085; --line:#e4e7ec;
+      --accent:#27665d; --accent-soft:#e8f2f0; --warning:#805b2e;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--canvas); color:var(--ink); font:400 15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:var(--accent); }
+    a:focus-visible, summary:focus-visible { outline:3px solid rgba(39,102,93,.35); outline-offset:3px; }
+    .shell { width:min(980px,calc(100% - 32px)); margin:0 auto; padding:24px 0 40px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:18px; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font-weight:750; }
+    .mark { display:grid; width:36px; height:36px; grid-template-columns:repeat(2,1fr); gap:3px; padding:7px; border-radius:10px; background:var(--accent); }
+    .mark span { border-radius:2px; background:#fff; }
+    .back { font-size:13px; }
+    nav { margin:20px 0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+    nav ul { display:flex; flex-wrap:wrap; gap:8px 18px; margin:0; padding:0; list-style:none; }
+    nav a { font-size:13px; text-decoration:none; }
+    nav a:hover { text-decoration:underline; }
+    main { display:grid; gap:16px; }
+    section { scroll-margin-top:16px; padding:22px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+    h1 { margin:0; font-size:clamp(30px,5vw,42px); line-height:1.12; letter-spacing:-.04em; }
+    h2 { margin:0 0 12px; font-size:20px; letter-spacing:-.02em; }
+    h3 { margin:18px 0 6px; font-size:16px; }
+    p { margin:8px 0; color:#475467; }
+    .lede { max-width:760px; margin-top:10px; color:var(--muted); font-size:16px; }
+    .eyebrow { margin:0 0 8px; color:var(--accent); font-size:11px; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+    .cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .card { min-width:0; padding:16px; border:1px solid var(--line); border-radius:10px; background:var(--surface-muted); }
+    .card h3 { margin-top:0; }
+    .card p { font-size:13px; }
+    .card a.launch { display:inline-block; margin-top:6px; padding:7px 10px; border-radius:7px; background:var(--accent); color:#fff; font-size:12px; font-weight:650; text-decoration:none; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { padding:10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { color:#344054; font-size:12px; }
+    td { color:#475467; font-size:13px; }
+    kbd { display:inline-grid; min-width:22px; height:22px; place-items:center; border:1px solid #d0d5dd; border-radius:5px; background:#fff; color:#475467; font:600 11px/1 system-ui,sans-serif; box-shadow:0 1px 0 #d0d5dd; }
+    ol,ul { margin:8px 0 8px 22px; padding:0; color:#475467; }
+    li { margin:5px 0; }
+    .note { padding:10px 12px; border-left:4px solid #8eb4ac; border-radius:6px; background:var(--accent-soft); color:#315d56; }
+    .limit { color:var(--warning); }
+    footer { margin-top:16px; color:var(--muted); font-size:12px; }
+    @media(max-width:720px) { .cards { grid-template-columns:1fr; } table,thead,tbody,tr,th,td { display:block; } thead { display:none; } tr { padding:8px 0; border-bottom:1px solid var(--line); } td { border:0; padding:4px 8px; } td::before { content:attr(data-label)" "; display:block; color:#344054; font-weight:700; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="#top" aria-label="Pat's Hanger help page title">
+        <span class="mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>Pat's Hanger Help</span>
+      </a>
+      <a class="back" href="index.html">Return to the application hub</a>
+    </header>
+
+    <main id="top">
+      <section aria-labelledby="help-title">
+        <p class="eyebrow">Hub guide</p>
+        <h1 id="help-title">Pat's Hanger Application Hub</h1>
+        <p class="lede">The Hub is a local launcher for four separate Hanger Management HTML applications. It presents application cards and lets you keep a separate private note for each card. The Hub does not open or manage the applications' internal screens itself.</p>
+      </section>
+
+      <nav aria-label="Help sections">
+        <ul>
+          <li><a href="#cards">Application cards</a></li>
+          <li><a href="#notes">Card notes</a></li>
+          <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+          <li><a href="#workflows">Workflows</a></li>
+          <li><a href="#storage">Storage and limits</a></li>
+        </ul>
+      </nav>
+
+      <section id="cards" aria-labelledby="cards-title">
+        <h2 id="cards-title">Application cards and links</h2>
+        <p>The Applications section shows four cards numbered 01–04. Each card has an Open button that uses the browser's new-tab behavior. This help page does not inspect or document the internal behavior of these applications.</p>
+        <div class="cards">
+          <article class="card" id="agent-card">
+            <h3>01 — Agent</h3>
+            <p>Publisher shown on the Hub: Arena.ai. The card copy mentions dashboards, maintenance records, projects, tools, resources, and data-management controls.</p>
+            <a class="launch" href="apps/agent/index.html" target="_blank" rel="noopener noreferrer">Open Agent in a new tab</a>
+          </article>
+          <article class="card" id="hydrogen-card">
+            <h3>02 — Hydrogen</h3>
+            <p>Publisher shown on the Hub: Arena.ai. The card copy mentions flexible display, maintenance and project views, inventory, resources, and local data tools.</p>
+            <a class="launch" href="apps/hydrogen/index.html" target="_blank" rel="noopener noreferrer">Open Hydrogen in a new tab</a>
+          </article>
+          <article class="card" id="luna-card">
+            <h3>03 — Luna</h3>
+            <p>Publisher shown on the Hub: Arena.ai. The card copy mentions a workspace for records, compliance items, projects, tools, and saved references.</p>
+            <a class="launch" href="apps/luna/index.html" target="_blank" rel="noopener noreferrer">Open Luna in a new tab</a>
+          </article>
+          <article class="card" id="sonnet-card">
+            <h3>04 — Sonnet</h3>
+            <p>Publisher shown on the Hub: Arena.ai. The card copy mentions activity, projects, maintenance, inventory, and resource links.</p>
+            <a class="launch" href="apps/sonnet/index.html" target="_blank" rel="noopener noreferrer">Open Sonnet in a new tab</a>
+          </article>
+        </div>
+      </section>
+
+      <section id="notes" aria-labelledby="notes-title">
+        <h2 id="notes-title">Per-card notes</h2>
+        <p>Each card has a labeled <strong>Your note</strong> text area. Notes are Hub data, separate from the four applications: the Hub does not send them to an app.</p>
+        <table>
+          <thead><tr><th>Card</th><th>Field</th><th>Maximum and storage key</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Card">Agent</td><td data-label="Field"><code>note-agent</code></td><td data-label="Limit/key">2,000 characters; <code>agent</code> property in <code>pats-hanger-hub-notes-v1</code></td></tr>
+            <tr><td data-label="Card">Hydrogen</td><td data-label="Field"><code>note-hydrogen</code></td><td data-label="Limit/key">2,000 characters; <code>hydrogen</code> property</td></tr>
+            <tr><td data-label="Card">Luna</td><td data-label="Field"><code>note-luna</code></td><td data-label="Limit/key">2,000 characters; <code>luna</code> property</td></tr>
+            <tr><td data-label="Card">Sonnet</td><td data-label="Field"><code>note-sonnet</code></td><td data-label="Limit/key">2,000 characters; <code>sonnet</code> property</td></tr>
+          </tbody>
+        </table>
+        <h3>Editing and saving</h3>
+        <ol>
+          <li>Select a card's text area.</li>
+          <li>Type up to 2,000 characters. The counter shows the current character count.</li>
+          <li>The Hub displays <strong>Saving...</strong>, then attempts to save after a short 350 ms pause.</li>
+          <li>Leaving the text area immediately saves any pending edit and changes the status to <strong>Saved in this browser</strong> or <strong>Not saved</strong>.</li>
+        </ol>
+        <p>The <strong>Clear</strong> button is disabled while the field is empty. Clicking it for a nonempty note asks for confirmation, clears the field, and immediately saves the resulting empty value.</p>
+      </section>
+
+      <section id="shortcuts" aria-labelledby="shortcuts-title">
+        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+        <p>While focus is not on a text field or interactive control, press:</p>
+        <ul>
+          <li><kbd>1</kbd> — open Agent</li>
+          <li><kbd>2</kbd> — open Hydrogen</li>
+          <li><kbd>3</kbd> — open Luna</li>
+          <li><kbd>4</kbd> — open Sonnet</li>
+        </ul>
+        <p>The shortcut handler ignores <kbd>Ctrl</kbd>, <kbd>Meta</kbd>, <kbd>Alt</kbd>, and <kbd>Shift</kbd> combinations. It also does not run while focus is in an input, textarea, select, button, or link. Each valid digit opens the matching link in a new tab and briefly shows an opening toast.</p>
+      </section>
+
+      <section id="workflows" aria-labelledby="workflows-title">
+        <h2 id="workflows-title">Supported workflows</h2>
+        <h3>Launch an application</h3>
+        <ol>
+          <li>Review the four cards in the Applications section.</li>
+          <li>Select <strong>Open Agent</strong>, <strong>Open Hydrogen</strong>, <strong>Open Luna</strong>, or <strong>Open Sonnet</strong>.</li>
+          <li>The selected app opens in a browser tab; the Hub remains open.</li>
+        </ol>
+        <p class="note">As an alternative, press 1–4 when focus is outside a text field or interactive control.</p>
+
+        <h3>Keep a reminder for one card</h3>
+        <ol>
+          <li>Locate the card's <strong>Your note</strong> area.</li>
+          <li>Enter a reminder or note.</li>
+          <li>Wait for the saving status or move focus out of the field.</li>
+          <li>Reopen this Hub in the same browser profile to load the saved value.</li>
+        </ol>
+
+        <h3>Remove a card note</h3>
+        <ol>
+          <li>Confirm the desired card's note field contains text.</li>
+          <li>Select <strong>Clear</strong> beside <strong>Your note</strong>.</li>
+          <li>Approve the browser confirmation prompt.</li>
+          <li>The Hub empties the field, disables Clear, and saves the empty value.</li>
+        </ol>
+      </section>
+
+      <section id="storage" aria-labelledby="storage-title">
+        <h2 id="storage-title">Storage and limitations</h2>
+        <ul>
+          <li>Notes are stored in browser <code>localStorage</code> under <code>pats-hanger-hub-notes-v1</code>. This Hub code uses no remote service for Hub notes.</li>
+          <li>Each card uses one string property: <code>agent</code>, <code>hydrogen</code>, <code>luna</code>, or <code>sonnet</code>.</li>
+          <li>On load, the Hub validates the saved object and string values and truncates any note to 2,000 characters.</li>
+          <li>If browser storage is unavailable, a note remains visible on the current page but may not remain after the page closes. If saved data cannot be read or has the wrong format, the Hub shows a warning.</li>
+          <li>Clearing browser storage or using a different browser/profile may remove or hide notes.</li>
+          <li>There is no Hub import, export, or reset-all control. Resetting a note is done with that card's Clear button.</li>
+          <li>The Hub does not create, edit, import, or delete data inside the four applications.</li>
+          <li>The Hub card descriptions and feature tags are card copy. Their application-specific capabilities were not confirmed by inspecting the other apps in this task.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      This page documents only the root <code>index.html</code> Hub implementation.
+    </footer>
+  </div>
+</body>
+</html>

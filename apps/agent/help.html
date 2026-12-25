@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pat's Hangar — Help</title>
+  <style>
+    :root {
+      --paper:#f4f0e6; --card:#fff; --ink:#1b2733; --muted:#687482;
+      --navy:#143142; --navy2:#0f2739; --amber:#c67c1b; --amber-dark:#9c5f0e;
+      --amber-soft:#fdf0dc; --line:#ddd2bd; --line2:#e8e2d3;
+      --green:#1f7a4d; --green-soft:#e2f2e7; --red:#b42318; --red-soft:#fde8e5;
+      --blue:#1d5f7a; --blue-soft:#e0eef4;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      margin:0; font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+      background:var(--paper); color:var(--ink); line-height:1.55;
+    }
+    a { color:var(--blue); }
+    a:focus-visible, button:focus-visible { outline:3px solid var(--amber); outline-offset:3px; }
+    header {
+      background:var(--navy); color:#eaf2f6; padding:24px 28px;
+      border-bottom:5px solid var(--amber);
+    }
+    header h1 { margin:0 0 4px; color:#fff; }
+    header p { margin:0; max-width:820px; color:#c3d7e2; }
+    .toplink {
+      display:inline-block; margin-top:12px; color:#fff; font-weight:700;
+      border:1px solid #6f8b99; border-radius:8px; padding:7px 12px; text-decoration:none;
+    }
+    .layout { max-width:1180px; margin:auto; display:grid; grid-template-columns:230px 1fr; gap:20px; padding:20px; }
+    nav {
+      position:sticky; top:20px; align-self:start; background:var(--navy2); border-radius:12px;
+      padding:12px;
+    }
+    nav h2 { color:#fff; font-size:.9rem; margin:4px 8px 8px; }
+    nav a { display:block; color:#dce8ef; text-decoration:none; padding:7px 8px; border-radius:7px; }
+    nav a:hover { background:#1a3a4f; }
+    main { min-width:0; }
+    section { background:var(--card); border:1px solid var(--line2); border-radius:12px; padding:18px 20px; margin-bottom:16px; }
+    h2, h3 { color:var(--navy); line-height:1.25; }
+    h2 { margin-top:0; }
+    h3 { margin-bottom:4px; }
+    ul, ol { padding-left:1.35rem; }
+    li { margin:.25rem 0; }
+    .notice { border-left:4px solid var(--amber); background:var(--amber-soft); padding:10px 12px; border-radius:8px; }
+    .important { border-left:4px solid var(--red); background:var(--red-soft); padding:10px 12px; border-radius:8px; }
+    .good { border-left:4px solid var(--green); background:var(--green-soft); padding:10px 12px; border-radius:8px; }
+    code { background:#edf0f1; border-radius:4px; padding:1px 5px; overflow-wrap:anywhere; }
+    table { width:100%; border-collapse:collapse; }
+    th, td { text-align:left; vertical-align:top; border:1px solid var(--line2); padding:8px; }
+    th { background:#f3eee0; color:var(--navy); }
+    .two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    footer { max-width:1180px; margin:auto; padding:0 20px 24px; color:var(--muted); font-size:.86rem; }
+    @media (max-width:760px) {
+      .layout { grid-template-columns:1fr; padding:12px; }
+      nav { position:relative; top:0; }
+      .two { grid-template-columns:1fr; }
+      header { padding:20px 16px; }
+    }
+    @media print {
+      nav { display:none; }
+      .layout { display:block; padding:0; }
+      section { break-inside:avoid; box-shadow:none; }
+      .toplink { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pat's Hangar Help</h1>
+    <p>User guide for the local-first RV-7 hangar and project manager in this app.</p>
+    <a class="toplink" href="index.html">Open Pat's Hangar</a>
+  </header>
+
+  <div class="layout">
+    <nav aria-label="Help sections">
+      <h2>Contents</h2>
+      <a href="#overview">Overview</a>
+      <a href="#screens">Screen guide</a>
+      <a href="#custom-data">Custom data</a>
+      <a href="#workflows">Workflows</a>
+      <a href="#backup">Backup and reset</a>
+      <a href="#limitations">Limits and safety</a>
+    </nav>
+
+    <main>
+      <section id="overview">
+        <h2>Overview</h2>
+        <p>Pat's Hangar keeps aircraft details, maintenance, discrepancies, flights, parts, tools, hangar records, resources, expenses, projects, and checklists together for a Van's RV-7 based at Bowman Field (KLOU). Use the left navigation to move between screens.</p>
+        <p class="good"><strong>Storage:</strong> the app loads and saves the complete workspace in this browser under the local-storage key <code>patsHangar.v1</code>. It does not create an account or send records to a server in its current implementation.</p>
+        <p>Use the header search for projects, parts, tools, resources, maintenance entries, and expenses. A search needs at least two characters. Each result opens its matching screen.</p>
+      </section>
+
+      <section id="screens">
+        <h2>Screen guide</h2>
+
+        <div class="two">
+          <div>
+            <h3>Dashboard</h3>
+            <p>Shows Hobbs and airframe totals, SMOH, oil timing, condition-inspection expiry, open squawks, low-stock parts, tools on loan, project progress, current-year expense totals, and recent activity. Quick buttons open Projects, Squawks, Maintenance, Checklists, or Resources.</p>
+
+            <h3>My Aircraft</h3>
+            <p>Edit the N-number, RV-7 model/gear configuration, serials, engine, propeller, base, Hobbs, total time, SMOH, builder, last oil and condition-inspection details, and avionics notes. Save document dates for registration, insurance, transponder/ADS-B, ELT, extinguisher, and hangar lease.</p>
+            <p>Aircraft values drive oil and condition-inspection reminders. The oil reminder considers four months and 50 Hobbs hours; the condition-reminder adds 12 calendar months to the last inspection date.</p>
+
+            <h3>Projects</h3>
+            <p>Add or edit projects with category, status, priority, target date, estimated cost and hours, location, plan, and one-part-per-line needs. Each project can contain named tasks with individual checkboxes and a computed progress bar. Status filters and project status controls are included.</p>
+
+            <h3>Maintenance Log</h3>
+            <p>Add, edit, or delete entries for oil/filter service, condition inspection, periodic inspection, compression, ignition timing, AD/SB review, spark plugs, gear/brakes, fuel, exhaust, electrical, or other maintenance. Each entry includes date, Hobbs, performer, work/findings, and next-date/Hobbs.</p>
+            <p>When a new entry is an oil service or condition inspection, the app updates the corresponding aircraft date and, where provided, oil Hobbs or inspector name. A Hobbs value also raises the saved Hobbs and total-time fields.</p>
+          </div>
+
+          <div>
+            <h3>Squawks &amp; Discrepancies</h3>
+            <p>Record title, severity (Monitor, Caution, Grounding), status (Open, Monitoring, Fixed—verify, Closed), date, finder/context, Hobbs, description, and fix plan. Open squawks appear on the Dashboard; grounding squawks are separated for attention.</p>
+
+            <h3>Flight Log</h3>
+            <p>Log date, route, purpose, Hobbs out/in, landings, fuel, passengers, and notes. The list calculates flight hours from Hobbs out/in and updates the current Hobbs when a new entry has a higher Hobbs-in value. The page says to keep the official logbook current too.</p>
+
+            <h3>Parts Inventory</h3>
+            <p>Add name, part number, category, quantity, reorder minimum, unit cost, location, supplier, and shelf/expiry note. Use −1/+1 controls to change quantity. A line is considered low stock when quantity is less than or equal to its minimum. “Shopping list: low stock only” shows matching lines and needed quantity.</p>
+
+            <h3>Tool Crib</h3>
+            <p>Track tool category, location, status, borrower, out date, calibration date, serial/asset tag, and notes. “Loaned out” and “Return to hangar” actions update status. Loaned tools and tool counts are shown in the Dashboard and navigation badge.</p>
+          </div>
+        </div>
+
+        <div class="two">
+          <div>
+            <h3>The Hangar</h3>
+            <p>Browse a built-in KLOU/Bowman Field quick reference, fill the hangar/unit building record, tap a zone on the floor-plan index, and check off seasonal hangar jobs. The building record stores unit, door dimensions, electrical, heat/cooling, water, internet/cell, fire-extinguisher locations, and lease notes.</p>
+
+            <h3>Resource Library</h3>
+            <p>Use category filters and favorites, add or edit resources, and open project playbooks. A playbook may point to a checklist or a primary-source URL. Unverified external URLs are subject to a confirmation prompt; the header toggle controls this warning. For HTTP/HTTPS-only resource links, the app blocks links that do not use those protocols.</p>
+          </div>
+
+          <div>
+            <h3>Expenses</h3>
+            <p>Add date, amount, category, vendor, and note. Categories roll into current-year totals and a category chart on the Expenses page and a dashboard chart. Edit and delete actions are available in the expense table.</p>
+
+            <h3>Checklists</h3>
+            <p>Run the built-in Preflight, Oil Service, Condition Inspection Prep, Return to Service, Hangar Opening/Closing, and First Flight checklists. Ticks and progress are saved for the current run. “Reset this run” clears ticks for one checklist; “Print checklists” uses the browser print dialog.</p>
+
+            <h3>Data &amp; Sync</h3>
+            <p>Review record counts and export, import, reset, or clear the workspace. The future-server section only saves a server URL for later; it does not connect to or send data to that URL now.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="custom-data">
+        <h2>Custom and personal data</h2>
+        <p>All workspace records are stored together as a single JSON object in browser local storage. A failed local-storage write is intentionally left in memory only, so export is the durable backup path.</p>
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Where entered or edited</th><th>Where and how used</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Aircraft profile, document dates, Hobbs, SMOH, engine and airframe fields</td><td>My Aircraft</td><td>Local workspace JSON; Dashboard and due-date calculations, plus document reminders</td></tr>
+            <tr><td>Projects, tasks, parts needed, estimates</td><td>Projects</td><td>Local workspace JSON; filters, progress bars, Dashboard project progress and global search</td></tr>
+            <tr><td>Maintenance entries</td><td>Maintenance Log</td><td>Local workspace JSON; log table, Dashboard, global search, and oil/condition aircraft anchors</td></tr>
+            <tr><td>Squawks and status/severity</td><td>Squawks &amp; Discrepancies</td><td>Local workspace JSON; open-squawk and grounding KPIs, attention list, global search</td></tr>
+            <tr><td>Flights and Hobbs totals</td><td>Flight Log</td><td>Local workspace JSON; flight hours/landings KPIs and current Hobbs update</td></tr>
+            <tr><td>Inventory quantities and minimums</td><td>Parts Inventory</td><td>Low-stock count, Dashboard, shopping list, and global search</td></tr>
+            <tr><td>Tool loans and calibration dates</td><td>Tool Crib</td><td>Loan status, loan count, Dashboard attention list, and global search</td></tr>
+            <tr><td>Hangar building details, zones, seasonal jobs</td><td>The Hangar</td><td>Hangar record, zone display, and seasonal job state in the local workspace</td></tr>
+            <tr><td>Resources and tags</td><td>Resource Library</td><td>Filtered/favorite library, playbooks, and global search</td></tr>
+            <tr><td>Expense records</td><td>Expenses</td><td>Year totals, category chart, Dashboard chart, and global search</td></tr>
+            <tr><td>Checklist tick state and templates</td><td>Checklists</td><td>Saved run progress and print output</td></tr>
+            <tr><td>Settings and server URL</td><td>App header and Data &amp; Sync</td><td>Link-warning preference and future-server field; no server use is implemented</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Sample data and personal changes</h3>
+        <p>The app seeds the workspace with clearly identified sample aircraft values, projects, maintenance entries, squawks, flights, inventory, tools, expenses, resources, hangar zones/jobs, and activity. Sample values are editable; any edit or record differing from the seed is treated as personal or uncertain.</p>
+        <p>The personal-data export is annotated JSON: unchanged demo records are omitted, while the aircraft profile, settings, checklist templates, hangar configuration, and non-demo records are included. The overview downloads a self-contained HTML report of those personal sections.</p>
+      </section>
+
+      <section id="workflows">
+        <h2>Supported workflows</h2>
+
+        <h3>Make the app yours</h3>
+        <ol>
+          <li>Open <strong>My Aircraft</strong> and replace the registration, exact engine model/serial, propeller, Hobbs, SMOH, oil dates/Hobbs, condition-inspection date/signoff, and avionics.</li>
+          <li>Save the aircraft record. Review the computed oil and condition-inspection values.</li>
+          <li>Replace or delete sample squawks and flights, then correct sample inventory quantities and tool locations.</li>
+          <li>Open <strong>Data &amp; Sync</strong> and export a full backup.</li>
+        </ol>
+
+        <h3>Log oil or condition work</h3>
+        <ol>
+          <li>Open <strong>Maintenance Log</strong> and choose “Log maintenance.”</li>
+          <li>Enter date, type, Hobbs, performer, next due, and work/findings.</li>
+          <li>Add the entry. For oil or condition work, the app also updates My Aircraft's corresponding date and the oil Hobbs or signed-by field.</li>
+          <li>Return to Dashboard to verify the recalculated reminder.</li>
+        </ol>
+
+        <h3>Take a squawk to closure</h3>
+        <ol>
+          <li>Open <strong>Squawks &amp; Discrepancies</strong> and add a title, severity, initial status, date/context, description, and fix plan.</li>
+          <li>Edit the entry as diagnosis or parts change. Change status to Fixed—verify, then Closed after verification.</li>
+          <li>Dashboard open-squawk counts exclude Closed entries.</li>
+        </ol>
+
+        <h3>Track an RV-7 project</h3>
+        <ol>
+          <li>Create a project under <strong>Projects</strong>, including status and target date.</li>
+          <li>Add tasks individually and check them off as work is completed.</li>
+          <li>Use status controls and filters to identify planned, blocked, waiting-on-parts, or completed work.</li>
+          <li>The Dashboard progress and active-project counts reflect the project's task completion and status.</li>
+        </ol>
+
+        <h3>Run a parts and tool check</h3>
+        <ol>
+          <li>Add parts and set current quantity plus reorder minimum.</li>
+          <li>Use −1/+1 after taking or replacing stock. Open the low-stock shopping list for items at or below minimum.</li>
+          <li>Add tools with calibration and loan details. Loan or return a tool from its card; edit to add the borrower and out date.</li>
+        </ol>
+
+        <h3>Run a preflight or post-maintenance sequence</h3>
+        <ol>
+          <li>Open <strong>Checklists</strong> and choose the relevant list.</li>
+          <li>Tick each completed line. Progress is saved under that checklist.</li>
+          <li>Use “Reset this run” only when starting again, or “Print checklists” for a printed sheet.</li>
+        </ol>
+      </section>
+
+      <section id="backup">
+        <h2>Backup, import, sample controls, and reset</h2>
+        <ul>
+          <li><strong>Export backup (.json):</strong> downloads the full current workspace as <code>pats-hangar-backup-YYYY-MM-DD.json</code>.</li>
+          <li><strong>Import backup:</strong> replaces the current workspace after the file passes a basic object/aircraft/projects check. It first merges imported fields over seeded defaults, then saves locally.</li>
+          <li><strong>Export personal data:</strong> downloads annotated personal-only JSON; unchanged demo records are excluded.</li>
+          <li><strong>Import personal data:</strong> accepts only the app-specific personal-data format and keeps existing unchanged demo records. Unsupported sections or invalid format cause no change.</li>
+          <li><strong>Download overview (.html):</strong> downloads a self-contained review/report of personal sections, not a PDF or printed report.</li>
+          <li><strong>Clear sample records:</strong> removes unchanged demo rows while preserving edited or uncertain records, profile, settings, checklist templates, and hangar layout.</li>
+          <li><strong>Reload sample records:</strong> adds seeded demo rows for any remaining collection where applicable; personal records and edits are kept, and an edited sample may appear alongside a fresh seed copy.</li>
+          <li><strong>Full reset:</strong> requires confirmation and replaces the entire workspace with original seed defaults.</li>
+          <li><strong>Clear all records:</strong> requires confirmation and clears collections, but keeps the aircraft profile, settings, checklist templates, hangar layout, zones, and hangar building record.</li>
+        </ul>
+        <p class="important"><strong>Browser-data warning:</strong> clearing browser storage or using a different browser/device opens a different local workspace. Clearing browser data can remove it; export a backup before resetting or switching devices.</p>
+      </section>
+
+      <section id="limitations">
+        <h2>Limits and safety</h2>
+        <ul>
+          <li>The app has no server, account, automatic cloud sync, or cross-device synchronization in the current implementation.</li>
+          <li>The “Future server mode” controls are informational only. Saving a URL changes local settings; it does not send or retrieve records.</li>
+          <li>The app is a reminder and recordkeeping tool, not a certification or compliance system. Confirm maintenance sources and sign-offs through the exact aircraft/engine documentation and authorized personnel.</li>
+          <li>Built-in dates, Hobbs values, costs, registration, and vendor entries are sample data unless replaced.</li>
+          <li>The 50-hour/4-month oil and 12-calendar-month condition-inspection calculations follow the app's coded summaries. They do not replace manufacturer requirements or applicable operating limitations.</li>
+          <li>Resource links are pointers and may require external verification. The app's confirmation warning is based on a host allowlist and can be turned off.</li>
+          <li>The flight log is described in the app as a hangar copy; official flight records remain separate.</li>
+          <li>The personal overview is a data report. It does not produce a maintenance log, certificate, FAA form, or approved airworthiness submission.</li>
+          <li>Print and PDF behavior depends on the browser. The app explicitly provides a browser print action for checklists.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer>Pat's Hangar Agent app help · Local static HTML · No external assets or services required</footer>
+</body>
+</html>
