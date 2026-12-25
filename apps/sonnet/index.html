@@ -1550,7 +1550,6 @@ function render(){
   const key = (location.hash || "#/board").replace("#/","");
   route = ROUTES[key] ? key : "board";
   const r = ROUTES[route];
-  document.title = "Pat's Hanger — " + r.t;
   $("#crumb").textContent = r.t;
   $$("#nav a").forEach(a=>a.classList.toggle("active", a.getAttribute("href")==="#/"+route));
   $("#railN").textContent = S.aircraft.n;
