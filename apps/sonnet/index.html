@@ -951,17 +951,16 @@ function viewBoard(){
   <div class="form-bar"><a class="btn gh" href="#/maintenance">Full logbook</a>
     <button class="btn pri" data-act="open-log">+ Log entry</button></div>`;
 
-  return spread(1,"Dispatch","Data plate, gauges and status are computed from the meters and inspection records — <b>edit them in §02 and §03</b> and this board moves.", plate + gauges)
-       + spread(2,"Status",`Thresholds: <b>12 hours</b> or <b>30 days</b> turns a placard orange. Nothing here overrides your operating limitations.`, placards + squawks)
-       + spread(3,"Field & shop",`The field card is the part you check before engine start; the hangar strip is what you check before you lock the door.`, field)
-       + spread(4,"Last entries","Three most recent logbook lines. Every entry names who signed it — 14 CFR 91.417 expects a record, not a memory.", recent)
-       + spread(5,"Board data guide","This guide stays below the Board content. As records are added above, it moves down with the page.",
+  return spread(1,"Dispatch",`Dispatch → <a href="#/aircraft">Aircraft & meters</a>; countdowns also use <a href="#/maintenance">inspection records</a>.`, plate + gauges)
+       + spread(2,"Status",`Status → <a href="#/maintenance">inspections &amp; squawks</a>. Orange thresholds are reminders, not operating limitations.`, placards + squawks)
+       + spread(3,"Field & shop",`Field &amp; shop → KLOU reference data and the <a href="#/hangar">Hangar close-out checklist</a>.`, field)
+       + spread(4,"Last entries",`Last entries → <a href="#/maintenance">Maintenance log</a>; newest entries appear first.`, recent)
+       + spread(5,"Board data guide","Each guide heading maps a source area to its matching Board section. This guide stays below the Board content as it grows.",
          `<div class="cols-3">
-           <div class="panel"><div class="kicker">Aircraft & meters</div><p>The Aircraft section's profile supplies the data plate. Saved meters provide total time and tach readings.</p><a class="btn gh sm" href="#/aircraft">Open Aircraft</a></div>
-           <div class="panel"><div class="kicker">Inspection status</div><p>Maintenance inspection records drive the hour/day countdowns for 100-hour, condition, oil, ELT, and transponder items. Missing entries show <b>Not set</b>.</p><a class="btn gh sm" href="#/maintenance">Open Maintenance</a></div>
-           <div class="panel"><div class="kicker">Squawks</div><p>The status panel counts saved squawks, open items, and high-priority items from their status and priority fields.</p><a class="btn gh sm" href="#/maintenance">Open Maintenance</a></div>
-           <div class="panel"><div class="kicker">Recent log entries</div><p>The Board shows up to the three newest saved maintenance/log entries.</p><a class="btn gh sm" href="#/maintenance">Open Maintenance</a></div>
-           <div class="panel"><div class="kicker">Field & close-out</div><p>The KLOU card uses the app's saved field reference data. The close-out count comes from completed items in the Hangar checklist.</p><a class="btn gh sm" href="#/hangar">Open Hangar</a></div>
+           <div class="panel"><div class="kicker">Aircraft &amp; meters → Dispatch</div><p>The Aircraft profile supplies the data plate; saved meters provide total time and tach readings. The dispatch gauges also use matching Maintenance inspection records.</p><a class="btn gh sm" href="#/aircraft">Open Aircraft</a></div>
+           <div class="panel"><div class="kicker">Inspections &amp; squawks → Status</div><p>Maintenance inspection records drive hour/day countdowns. Squawk status and priority drive open and high-priority counts. Missing inspection entries show <b>Not set</b>.</p><a class="btn gh sm" href="#/maintenance">Open Maintenance</a></div>
+           <div class="panel"><div class="kicker">KLOU reference &amp; checklist → Field &amp; shop</div><p>The field card uses KLOU reference data; the close-out count comes from completed items in the Hangar checklist.</p><a class="btn gh sm" href="#/hangar">Open Hangar</a></div>
+           <div class="panel"><div class="kicker">Maintenance log → Last entries</div><p>The Board shows up to the three newest saved log entries, with the latest entry first.</p><a class="btn gh sm" href="#/maintenance">Open Maintenance</a></div>
            <div class="panel"><div class="kicker">Not shown on this Board</div><p>Projects, AD/SB tracking, resources, tools, parts, and consumables are managed in their own sections and do not currently feed these Board panels.</p></div>
          </div>
          <p class="hint" style="margin-top:12px">Some captions and hangar-description text are fixed app copy, not live measurements. Review the underlying records before relying on any displayed value.</p>`);
