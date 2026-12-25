@@ -774,13 +774,14 @@ function fmtDate(iso){
 }
 function inspState(i){
   const out = {unit:"hr", rem:null, pct:0, warn:false, over:false, due:""};
+  if(!i) return out;
   if(i.dueH != null){
     out.rem = +(i.dueH - S.meters.tach).toFixed(1);
     const span = (i.dueH - (i.lastH||0)) || 100;
     out.pct = clamp((S.meters.tach - (i.lastH||0)) / span);
     out.due = "due at " + i.dueH.toFixed(1) + " hr";
     out.warn = out.rem <= 12;
-  } else {
+  } else if(i.due) {
     const d = daysTo(i.due);
     out.unit = "days"; out.rem = d;
     out.pct = clamp((365 - d) / 365);
@@ -839,18 +840,29 @@ function gauge(id,label,sub,pct,footL,footR,warn){
 /* ═══════════ VIEW: BOARD ═══════════ */
 function viewBoard(){
   const a=S.aircraft, m=S.meters;
-  const i100 = inspState(S.inspections.find(i=>i.id==="hr100"));
-  const icond = inspState(S.inspections.find(i=>i.id==="cond"));
+  const inspections = Array.isArray(S.inspections) ? S.inspections : [];
+  const inspection = id => inspections.find(item=>item.id===id);
+  const i100Record = inspection("hr100"), conditionRecord = inspection("cond");
+  const oilRecord = inspection("oil"), eltRecord = inspection("elt"), transponderRecord = inspection("xpdr");
+  const i100 = inspState(i100Record), icond = inspState(conditionRecord);
+  const oil = inspState(oilRecord), elt = inspState(eltRecord), transponder = inspState(transponderRecord);
+  const hours = value => value.rem == null ? "Not set" : value.rem.toFixed(1)+" hr";
+  const days = value => value.rem == null ? "Not set" : value.rem+" days";
+  const basis = record => record?.basis || "Add an inspection record under Maintenance.";
+  const squawkRecords = Array.isArray(S.squawks) ? S.squawks : [];
+  const checklist = Array.isArray(S.checklist) ? S.checklist : [];
+  const logEntries = Array.isArray(S.logs) ? S.logs : [];
   const pl = [
-    {k:"100-hour (voluntary)", v:i100.rem.toFixed(1)+" hr", s:"tach 182.4 · due 196.4", w:i100.warn},
-    {k:"Condition inspection", v:icond.rem+" days", s:"12 calendar months · operating limitations", w:icond.warn},
-    {k:"Oil & filter", v:inspState(S.inspections.find(i=>i.id==="oil")).rem.toFixed(1)+" hr", s:"last 168.4 hr · 25 hr interval", w:true},
-    {k:"ELT battery", v:daysTo(S.inspections.find(i=>i.id==="elt").due)+" days", s:"36-month item · order now", w:true},
-    {k:"Transponder 91.413", v:daysTo(S.inspections.find(i=>i.id==="xpdr").due)+" days", s:"Class D required · 24 months", w:false}
+    {k:"100-hour (voluntary)", v:hours(i100), s:basis(i100Record), w:i100.warn},
+    {k:"Condition inspection", v:days(icond), s:basis(conditionRecord), w:icond.warn},
+    {k:"Oil & filter", v:hours(oil), s:basis(oilRecord), w:oil.warn},
+    {k:"ELT battery", v:days(elt), s:basis(eltRecord), w:elt.warn},
+    {k:"Transponder 91.413", v:days(transponder), s:basis(transponderRecord), w:transponder.warn}
   ];
-  const open = S.squawks.filter(s=>!s.done);
+  const open = squawkRecords.filter(s=>!s.done);
   const k = S.klou;
-  const closed = S.checklist.filter(c=>c.done).length;
+  const closed = checklist.filter(c=>c.done).length;
+  const checklistPct = checklist.length ? closed/checklist.length*100 : 0;
 
   const plate = `<div class="plate">
     <i class="rivet tl"></i><i class="rivet tr"></i><i class="rivet bl"></i><i class="rivet br"></i>
@@ -873,11 +885,11 @@ function viewBoard(){
 
   const gauges = `<div class="gauges">
     ${gauge("g1","Tach to 100-hour","196.4 hr interval", i100.pct,
-      `<div>Remaining<br><b data-count="${i100.rem.toFixed(1)}" data-dec="1">0.0</b> hr</div>`,
-      `<div style="text-align:right">Tach ${m.tach.toFixed(1)}<br>Last 96.4</div>`, i100.warn)}
+      `<div>Remaining<br>${i100.rem == null ? "<b>Not set</b>" : `<b data-count="${i100.rem.toFixed(1)}" data-dec="1">0.0</b> hr`}</div>`,
+      `<div style="text-align:right">Tach ${m.tach.toFixed(1)}<br>Last ${i100Record?.lastH ?? m.last100 ?? "—"}</div>`, i100.warn)}
     ${gauge("g2","Condition inspection","365 day cycle", icond.pct,
-      `<div>Remaining<br><b data-count="${icond.rem}" data-dec="0">0</b> days</div>`,
-      `<div style="text-align:right">${fmtDate(S.inspections.find(i=>i.id==="cond").due)}<br>Last ${fmtDate(S.inspections.find(i=>i.id==="cond").last)}</div>`, icond.warn)}
+      `<div>Remaining<br>${icond.rem == null ? "<b>Not set</b>" : `<b data-count="${icond.rem}" data-dec="0">0</b> days`}</div>`,
+      `<div style="text-align:right">${fmtDate(conditionRecord?.due)}<br>Last ${fmtDate(conditionRecord?.last)}</div>`, icond.warn)}
   </div>`;
 
   const placards = `<div class="placards">${pl.map(p=>`
@@ -888,7 +900,7 @@ function viewBoard(){
     </div>`).join("")}</div>`;
 
   const squawks = `<div class="panel" style="padding:0;margin-top:14px">
-    <div class="panel-h"><span>Open squawks — ${open.length} of ${S.squawks.length}</span>
+    <div class="panel-h"><span>Open squawks — ${open.length} of ${squawkRecords.length}</span>
       <span class="tag">${open.filter(s=>s.p==="HIGH").length} high priority</span></div>
     ${open.length ? open.map(s=>`<div class="squawk">
         <span class="tag ${s.p==="HIGH"?"hot":(s.p==="MED"?"":"mut")}">${esc(s.p)}</span>
@@ -896,7 +908,7 @@ function viewBoard(){
              <div class="sq-m">opened ${fmtDate(s.opened)} · ${daysTo(s.opened)*-1} days on the list</div></div>
         <a class="btn xs gh" href="#/maintenance">Open</a>
       </div>`).join("")
-      : `<div class="empty">Nothing open. Rare — enjoy it.</div>`}
+      : `<div class="empty">${squawkRecords.length ? "Nothing open. Rare — enjoy it." : "No squawk records yet. Add one under Maintenance."}</div>`}
   </div>`;
 
   const field = `<div class="cols" style="margin-top:14px">
@@ -916,25 +928,25 @@ function viewBoard(){
       </div>
     </div>
     <div class="panel" style="padding:0;display:flex;flex-direction:column">
-      <div class="panel-h"><span>Hangar close-out</span><span class="tag">${closed}/${S.checklist.length}</span></div>
+      <div class="panel-h"><span>Hangar close-out</span><span class="tag">${closed}/${checklist.length}</span></div>
       <div class="mono" style="padding:12px 13px;font-size:12px">
         <div style="font-size:11.5px;line-height:1.7;color:var(--ink-2)">
           Door · bi-fold, 22 ft clear · not heated<br>
           Occupancy · 1 aircraft + 1 project + 1 engine on stand<br>
           Striping · aircraft spot re-painted D(-30)
         </div>
-        <div class="bar" style="margin-top:12px"><i style="width:${(closed/S.checklist.length*100).toFixed(0)}%"></i></div>
-        <div style="font-size:11px;margin-top:8px;color:var(--ink-3)">Close-out checklist ${closed} of ${S.checklist.length} complete</div>
+        <div class="bar" style="margin-top:12px"><i style="width:${checklistPct.toFixed(0)}%"></i></div>
+        <div style="font-size:11px;margin-top:8px;color:var(--ink-3)">Close-out checklist ${closed} of ${checklist.length} complete</div>
         <a class="btn pri sm" style="margin-top:12px" href="#/hangar">Open hangar plan</a>
       </div>
     </div>
   </div>`;
 
   const recent = `<div class="log" style="margin-top:14px">
-    ${S.logs.slice(0,3).map(l=>`<div class="log-e">
+    ${logEntries.slice(0,3).map(l=>`<div class="log-e">
       <div class="l-d"><b>${fmtDate(l.date)}</b>tach ${l.tach.toFixed(1)}</div>
       <div><span class="tag l-c">${esc(l.cat)}</span><div class="l-t">${esc(l.txt)}</div><div class="l-s">signed — ${esc(l.by)}</div></div>
-    </div>`).join("")}
+    </div>`).join("") || `<div class="empty">No log entries yet. Add one under Maintenance.</div>`}
   </div>
   <div class="form-bar"><a class="btn gh" href="#/maintenance">Full logbook</a>
     <button class="btn pri" data-act="open-log">+ Log entry</button></div>`;
@@ -942,7 +954,17 @@ function viewBoard(){
   return spread(1,"Dispatch","Data plate, gauges and status are computed from the meters and inspection records — <b>edit them in §02 and §03</b> and this board moves.", plate + gauges)
        + spread(2,"Status",`Thresholds: <b>12 hours</b> or <b>30 days</b> turns a placard orange. Nothing here overrides your operating limitations.`, placards + squawks)
        + spread(3,"Field & shop",`The field card is the part you check before engine start; the hangar strip is what you check before you lock the door.`, field)
-       + spread(4,"Last entries","Three most recent logbook lines. Every entry names who signed it — 14 CFR 91.417 expects a record, not a memory.", recent);
+       + spread(4,"Last entries","Three most recent logbook lines. Every entry names who signed it — 14 CFR 91.417 expects a record, not a memory.", recent)
+       + spread(5,"Board data guide","This guide stays below the Board content. As records are added above, it moves down with the page.",
+         `<div class="cols-3">
+           <div class="panel"><div class="kicker">Aircraft & meters</div><p>The Aircraft section's profile supplies the data plate. Saved meters provide total time and tach readings.</p><a class="btn gh sm" href="#/aircraft">Open Aircraft</a></div>
+           <div class="panel"><div class="kicker">Inspection status</div><p>Maintenance inspection records drive the hour/day countdowns for 100-hour, condition, oil, ELT, and transponder items. Missing entries show <b>Not set</b>.</p><a class="btn gh sm" href="#/maintenance">Open Maintenance</a></div>
+           <div class="panel"><div class="kicker">Squawks</div><p>The status panel counts saved squawks, open items, and high-priority items from their status and priority fields.</p><a class="btn gh sm" href="#/maintenance">Open Maintenance</a></div>
+           <div class="panel"><div class="kicker">Recent log entries</div><p>The Board shows up to the three newest saved maintenance/log entries.</p><a class="btn gh sm" href="#/maintenance">Open Maintenance</a></div>
+           <div class="panel"><div class="kicker">Field & close-out</div><p>The KLOU card uses the app's saved field reference data. The close-out count comes from completed items in the Hangar checklist.</p><a class="btn gh sm" href="#/hangar">Open Hangar</a></div>
+           <div class="panel"><div class="kicker">Not shown on this Board</div><p>Projects, AD/SB tracking, resources, tools, parts, and consumables are managed in their own sections and do not currently feed these Board panels.</p></div>
+         </div>
+         <p class="hint" style="margin-top:12px">Some captions and hangar-description text are fixed app copy, not live measurements. Review the underlying records before relying on any displayed value.</p>`);
 }
 
 /* ═══════════ VIEW: AIRCRAFT ═══════════ */
